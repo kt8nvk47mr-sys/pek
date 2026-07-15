@@ -1,0 +1,7 @@
+formula_id;contract_id;supplier_id;formula_type;base_price_component;base_price_value;currency;indexation_method;indexation_index;indexation_frequency;premium_or_discount;premium_pct;volume_discount_threshold_tons;volume_discount_pct;penalty_per_day_pct;logistics_included;logistics_cost_per_ton;currency_hedge;valid_from;valid_to;is_active;notes
+FP-001;KC-2025-001;SUP-001;fixed;фиксированная;44000;RUB;none;;;0;0;1000;2.0;0.1;да;3500;нет;2025-01-01;2025-12-31;true;Рамочный контракт, фиксированная цена на год
+FP-002;KC-2025-002;SUP-002;floating;привязка к котировке;42000;RUB;CPI + биржевая котировка;Индекс цен производителей;ежеквартально;0;0;500;1.5;0.15;да;2800;нет;2025-01-01;2025-06-30;true;Плавающая формула с привязкой к ИЦП
+FP-003;KC-2025-003;SUP-003;floating;базовая + премия;460;USD;FX + сырьё;LME алюминий + курс USD/RUB;ежемесячно;-2.5;0;200;3.0;0.3;нет;0;нет;2025-02-01;2025-12-31;true;Импортный контракт, премия за качество -2.5%
+FP-004;KC-2025-004;SUP-004;hybrid;фиксированная + float;490;USD;сырьё;Platts coke;ежеквартально;0;0;300;2.5;0.2;да;5200;нет;2025-03-01;2025-12-31;true;Гибридная: 70% фикс + 30% float по Platts
+FP-005;KC-2025-005;SUP-005;fixed;фиксированная;43200;RUB;none;;;0;0;800;1.0;0.1;да;4200;нет;2025-01-01;2025-12-31;true;Внутрироссийский, фикс на год
+FP-006;KC-2025-006;SUP-006;floating;привязка к котировке;41500;RUB;сырьё;Средняя цена КУП (Россия);ежемесячно;0;0;1000;2.0;0.12;да;3100;нет;2025-04-01;2025-12-31;true;Привязка к биржевому индексу КУП

@@ -1,0 +1,41 @@
+coke_id;date;supplier_id;supplier_name;coke_type;volume_tons;price_per_ton;currency;sulfur_pct;ash_content_pct;volatile_matter_pct;real_density;cte_coefficient;status
+CKE-2024-001;2025-12-23;SUP-012;Лукойл;needle;932.0;427.89;USD;3.06;0.28;8.4;2.12;2.3;delivered
+CKE-2024-002;2024-07-17;SUP-012;Лукойл;fuel;1578.0;105.47;USD;2.54;0.74;12.0;1.97;2.77;delivered
+CKE-2024-003;2025-12-21;SUP-008;ExxonMobil;fuel;1982.0;122.49;USD;2.47;0.54;10.2;2.1;2.16;delivered
+CKE-2024-004;2025-06-19;SUP-008;ExxonMobil;sponge;1442.0;233.95;USD;0.34;0.22;11.9;2.12;2.48;delivered
+CKE-2024-005;2025-01-03;SUP-011;Rosneft;sponge;1664.0;225.47;USD;0.55;0.31;9.9;2.01;2.2;delivered
+CKE-2024-006;2025-10-28;SUP-012;Лукойл;sponge;1470.0;232.14;USD;0.25;0.22;10.2;2.13;2.54;delivered
+CKE-2024-007;2025-06-13;SUP-011;Rosneft;sponge;1246.0;228.4;USD;0.44;0.17;12.9;2.06;2.12;delivered
+CKE-2024-008;2025-06-01;SUP-008;ExxonMobil;sponge;1404.0;223.77;USD;0.55;0.16;10.1;2.15;2.07;delivered
+CKE-2024-009;2024-09-15;SUP-008;ExxonMobil;needle;1702.0;377.97;USD;3.45;0.27;8.2;1.96;2.58;delivered
+CKE-2024-010;2025-07-06;SUP-010;Reliance Industries;needle;549.0;413.4;USD;3.41;0.22;11.4;2.06;2.2;delivered
+CKE-2024-011;2025-03-13;SUP-010;Reliance Industries;sponge;779.0;226.28;USD;0.48;0.3;9.3;2.07;2.49;delivered
+CKE-2024-012;2025-01-21;SUP-011;Rosneft;sponge;611.0;227.63;USD;0.59;0.31;13.9;2.08;2.51;delivered
+CKE-2024-013;2025-04-24;SUP-012;Лукойл;sponge;1568.0;235.25;USD;0.25;0.25;9.2;1.98;2.59;delivered
+CKE-2024-014;2025-07-05;SUP-008;ExxonMobil;fuel;1201.0;109.57;USD;2.5;0.57;12.3;2.05;2.21;delivered
+CKE-2024-015;2024-09-14;SUP-011;Rosneft;sponge;1464.0;220.7;USD;0.51;0.33;11.8;1.99;2.77;delivered
+CKE-2024-016;2025-11-27;SUP-011;Rosneft;sponge;1277.0;252.28;USD;0.34;0.29;13.6;2.13;2.65;delivered
+CKE-2024-017;2025-01-18;SUP-010;Reliance Industries;fuel;1438.0;115.42;USD;3.85;0.67;8.9;2.08;2.52;delivered
+CKE-2024-018;2025-06-11;SUP-012;Лукойл;fuel;1796.0;108.98;USD;2.93;0.71;11.7;1.96;2.69;delivered
+CKE-2024-019;2025-04-23;SUP-012;Лукойл;sponge;1707.0;226.85;USD;0.26;0.29;10.5;2.04;2.14;delivered
+CKE-2024-020;2025-05-17;SUP-009;Saudi Aramco;sponge;1791.0;233.16;USD;0.3;0.17;8.7;2.04;1.94;delivered
+CKE-2024-021;2025-04-24;SUP-008;ExxonMobil;needle;1127.0;428.25;USD;1.97;0.29;9.0;2.15;2.27;delivered
+CKE-2024-022;2025-11-22;SUP-010;Reliance Industries;sponge;1090.0;234.06;USD;0.22;0.22;11.0;2.13;2.45;delivered
+CKE-2024-023;2025-04-19;SUP-011;Rosneft;fuel;661.0;107.98;USD;2.41;1.26;10.4;2.06;1.99;delivered
+CKE-2024-024;2025-04-22;SUP-012;Лукойл;sponge;1176.0;224.63;USD;0.59;0.17;10.4;2.11;2.14;delivered
+CKE-2024-025;2024-11-25;SUP-010;Reliance Industries;sponge;1102.0;237.18;USD;0.39;0.22;10.7;2.07;2.32;delivered
+CKE-2024-026;2025-05-23;SUP-010;Reliance Industries;sponge;1425.0;225.53;USD;0.4;0.25;11.4;2.04;1.82;delivered
+CKE-2024-027;2024-10-21;SUP-010;Reliance Industries;needle;1695.0;428.79;USD;3.14;0.2;13.8;2.07;2.03;delivered
+CKE-2024-028;2025-11-04;SUP-008;ExxonMobil;sponge;1582.0;244.19;USD;0.24;0.34;8.1;2.01;1.95;delivered
+CKE-2024-029;2025-08-25;SUP-009;Saudi Aramco;fuel;1881.0;112.38;USD;2.9;1.02;14.0;2.05;2.18;delivered
+CKE-2024-030;2025-10-14;SUP-009;Saudi Aramco;fuel;1031.0;119.62;USD;2.12;0.69;11.3;1.99;2.77;delivered
+CKE-2024-031;2025-04-22;SUP-010;Reliance Industries;sponge;1234.0;231.53;USD;0.31;0.31;8.7;2.09;2.18;delivered
+CKE-2024-032;2025-06-19;SUP-011;Rosneft;sponge;931.0;223.84;USD;0.5;0.28;9.3;2.12;2.07;delivered
+CKE-2024-033;2025-04-05;SUP-012;Лукойл;sponge;1611.0;217.93;USD;0.46;0.26;8.3;2.03;2.52;delivered
+CKE-2024-034;2024-11-18;SUP-008;ExxonMobil;sponge;1967.0;245.49;USD;0.59;0.19;9.9;2.08;2.71;delivered
+CKE-2024-035;2025-02-23;SUP-008;ExxonMobil;fuel;1775.0;121.37;USD;3.83;1.34;8.2;2.12;2.59;delivered
+CKE-2024-036;2025-04-23;SUP-009;Saudi Aramco;sponge;1352.0;216.08;USD;0.42;0.35;11.0;2.14;2.65;delivered
+CKE-2024-037;2025-04-06;SUP-011;Rosneft;sponge;996.0;233.82;USD;0.33;0.15;9.8;2.08;1.99;delivered
+CKE-2024-038;2025-08-20;SUP-012;Лукойл;needle;630.0;398.13;USD;3.84;0.25;8.0;2.03;2.25;delivered
+CKE-2024-039;2025-06-03;SUP-010;Reliance Industries;sponge;1359.0;230.12;USD;0.25;0.16;9.8;2.03;2.3;delivered
+CKE-2024-040;2024-10-29;SUP-010;Reliance Industries;sponge;831.0;230.98;USD;0.35;0.35;12.2;2.13;2.56;delivered

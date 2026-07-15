@@ -1,0 +1,8 @@
+supplier_id;name;country;city;production_capacity_tons_year;reliability_score;payment_terms_days;quality_rating;certifications;contact_person;contact_email;contract_types;is_active;notes
+SUP-001;РусКокс;Россия;Новосибирск;120000;87.5;30;4.2;ISO 9001|ISO 14001;Петров П.П.;info@ruskoks.ru;поставка|рамочный;true;Крупнейший в Сибири
+SUP-002;КузбассКокс;Россия;Прокопьевск;80000;82.0;30;3.9;ISO 9001;Сидоров С.С.;sales@kuzbasskokс.ru;поставка;true;Региональный поставщик
+SUP-003;Himadri Speciality;Индия;Калькутта;200000;90.0;45;4.5;ISO 9001|ISO 14001;Rajesh Kumar;export@himadri.com;поставка;true;Крупнейший в Азии
+SUP-004;Deza;Чехия;Одоловице;60000;85.0;60;4.1;ISO 9001;Jan Novak;deza@deza.cz;поставка;true;Европейский поставщик
+SUP-005;Rain Carbon;США;Хьюстон;150000;88.0;45;4.3;ISO 9001|OHSAS 18001;John Smith;sales@raincarbon.com;поставка;true;Глобальный поставщик
+SUP-006;Кoppers;США;Питтсбург;100000;86.0;30;4.0;ISO 9001;Mike Brown;koppers@koppers.com;поставка;false;Временно приостановлен
+SUP-007;ЕВРАЗ-ЗапСибКокс;Россия;Нижний Тагил;95000;83.5;30;4.0;ISO 9001;Козлов К.К.;zapSib@evraz.com;поставка|рамочный;true;Внутригрупповой
