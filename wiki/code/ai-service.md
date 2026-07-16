@@ -1,0 +1,104 @@
+---
+title: AI Service — NL→SQL движок
+type: code
+created: 2026-07-16
+updated: 2026-07-16
+sources:
+  - backend/services/ai_service.py
+  - knowledge/TERMINOLOGY.md
+  - knowledge/QUALITY_STANDARDS.md
+  - knowledge/SQL_PATTERNS.md
+tags: [ai, nl2sql, openai, gpt, промпт, few-shot]
+---
+
+# AI Service — NL→SQL движок
+
+## Архитектура
+
+`backend/services/ai_service.py` — превращает вопрос на естественном языке в SQL-запрос к БД.
+
+```
+Вопрос пользователя
+    │
+    ▼
+build_messages() ─── SYSTEM_PROMPT (98 строк)
+    │                + load_knowledge() (3 MD-файла)
+    │                + get_schema_description() (текущая схема)
+    │                + 24 few-shot примера (question → SQL)
+    │
+    ▼
+OpenAI GPT-4o (temperature=0.1, max_tokens=2000)
+    │
+    ▼
+extract_sql() ─── regex: ```sql ... ``` или裸 SELECT
+    │
+    ▼
+validate_sql() ─── блокирует DROP/DELETE/UPDATE/INSERT/ALTER/CREATE/TRUNCATE
+    │
+    ▼
+run_query(sql) → DataFrame → list[dict]
+    │
+    ▼
+ChatResponse { sql, answer, data, error }
+```
+
+## SYSTEM_PROMPT — структура промпта
+
+98-строчный системный промпт содержит:
+
+1. **Доменная модель** — цепочка "уголь → пек → анод → электролиз → алюминий"
+2. **Формулы потребности** — пек = Al × 0.154, кокс = Al × 0.396 тонн на тонну Al
+3. **Стандарты качества** — ТУ 14-1-53-95 для пека, ГОСТ для кокса, пороговые значения
+4. **Описание всех 11 таблиц** с полным перечнем колонок и связями
+5. **SQL-правила** (8 штук): фильтр по статусу, время, валюты, % брака, доля поставщика, потребность, остатки, единицы
+6. **Multi-plant анализ** — БААЗ, СААЗ, БрАЗ
+7. **Формат ответа** — 4 секции: вывод → SQL-блок → таблица → рекомендация
+
+## Knowledge base
+
+Загружается из `knowledge/` при каждом запросе:
+
+| Файл | Содержание |
+|------|-----------|
+| `TERMINOLOGY.md` | Глоссарий: КУП, кокс, анод, ТУ, инкотермс и др. |
+| `QUALITY_STANDARDS.md` | Нормы качества ТУ и ГОСТ с интерпретацией результатов |
+| `SQL_PATTERNS.md` | Типовые SQL-паттерны (321 строка) |
+
+## Few-shot примеры
+
+24 примера вопрос→SQL, покрывающие:
+
+- Базовые агрегации КУП, брак, тренды, контракты
+- Сравнение с рынком, топ поставщиков, нарушения ТУ
+- Нефтяной кокс (sponge/needle/fuel), качество кокса
+- Inventory (остатки, safety stock, дней до исчерпания)
+- Logistics (в пути, задержки, причины)
+- Multi-plant (сравнение по заводам, потребность)
+- Риски (HHI-индекс концентрации поставщиков)
+- Формулы ценообразования (6 запросов)
+- Экспортный паритет и нетбэки
+
+## Безопасность
+
+| Мера | Реализация |
+|------|-----------|
+| Только SELECT | `validate_sql()` блокирует все DML/DDL |
+| Минимальная креативность | `temperature=0.1` |
+| Лимит токенов | `max_tokens=2000` |
+| Regex-extract | Парсит SQL из markdown-блоков или裸 SELECT |
+
+## Ключевые функции
+
+| Функция | Назначение |
+|---------|-----------|
+| `load_knowledge()` | Загрузка MD из knowledge/ |
+| `extract_sql(response_text)` | Regex-извлечение SQL из ответа LLM |
+| `validate_sql(sql)` | Базовая санитизация — только SELECT |
+| `build_messages(question, schema, knowledge)` | Сборка messages[] для OpenAI API |
+| `generate_answer(question, model)` | Полный цикл: вопрос → SQL → выполнение → ответ |
+
+## Связь с доменом
+
+Движок понимает контекст [[domains/procurement]]: закупки, поставщики, контракты, инкотермс. Знает стандарты [[domains/quality]] (ТУ, ГОСТ). Умеет работать с [[domains/pricing]] формулами и [[domains/budget]] данными.
+
+Связанные страницы: [[code/backend-overview]] · [[code/routers]] · [[code/database]]
