@@ -95,7 +95,7 @@ final_price = base_price + indexation + premium_discount − volume_discount + l
 
 ## Тесты
 
-`backend/tests/test_pricing_service.py` — 783 строки, 10 классов, ~45 тестов.
+`backend/tests/test_pricing_service.py` — 10 классов, 62 тестов.
 
 | Класс | Тестов | Что проверяет |
 |-------|--------|--------------|
@@ -103,12 +103,12 @@ final_price = base_price + indexation + premium_discount − volume_discount + l
 | TestCalculatePrice | 12 | Базовая, премия, скидка, volume, logistics, penalty, комбинации |
 | TestCalcIndexation | 7 | CPI, FX, commodity, без индексации, пустые индексы |
 | TestCalculatePriceWithIndexation | 4 | Floating+FX, floating+CPI+premium, fixed игнорирует, hybrid |
-| TestSensitivityAnalysis | 6 | Base, premium, FX, logistics, без компонентов, фильтр параметров |
+| TestSensitivityAnalysis | 7 | Base, premium, FX, logistics, без компонентов, фильтр параметров |
 | TestBacktestFormula | 5 | Ежемесячные результаты, diff, savings, нет savings для floating |
 | TestCompareFormulas | 5 | Сортировка, компоненты, пропуск несуществующих, cheapest/most_expensive |
-| TestAnalyzeVolumeDiscounts | 5 | Нет скидки, есть, tiers, 0% |
+| TestAnalyzeVolumeDiscounts | 6 | Нет скидки, есть, tiers, 0% |
 | TestCloneFormula | 3 | Клон сохраняет, независимость, None optional |
-| TestEdgeCases | 9 | Нулевой/огромный объём, большая скидка, деление на ноль, округление |
+| TestEdgeCases | 8 | Нулевой/огромный объём, большая скидка, деление на ноль, округление |
 
 ### Fixtures (`conftest.py`)
 

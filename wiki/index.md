@@ -32,10 +32,10 @@ tags: [wiki, index]
 |----------|----------|
 | [[code/backend-overview]] | Backend: FastAPI, SQLite, сервисы, архитектура |
 | [[code/ai-service]] | NL→SQL движок: промпт, few-shot, безопасность |
-| [[code/pricing-engine]] | Формулы ценообразования, расчёты, 45 тестов |
+| [[code/pricing-engine]] | Формулы ценообразования, расчёты, 62 теста |
 | [[code/routers]] | Обзор 14 роутеров и ~35 эндпоинтов |
 | [[code/frontend-overview]] | React SPA: компоненты, маршруты, API-клиент |
-| [[code/database]] | Схема SQLite: 13 таблиц, связи, колонки |
+| [[code/database]] | Схема SQLite: 12 таблиц, связи, колонки |
 
 ## ADR
 

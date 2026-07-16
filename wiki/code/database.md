@@ -20,7 +20,7 @@ tags: [database, sqlite, схема, таблицы, миграции]
 
 ORM нет — все запросы через прямой SQL + pandas DataFrame.
 
-## Таблицы (13)
+## Таблицы (12)
 
 ### `purchases` — Закупки КУП (60 rows)
 
@@ -217,4 +217,4 @@ purchases ←── logistics
 
 Папка `backend/migrations/` пуста — схема создаётся при инициализации БД.
 
-Связанные страницы: [[code/backend-overview]] · [[code/data-service]] · [[domains/procurement]] · [[domains/quality]]
+Связанные страницы: [[code/backend-overview]] · [[domains/procurement]] · [[domains/quality]]
