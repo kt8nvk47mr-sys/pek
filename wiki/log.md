@@ -2,7 +2,7 @@
 title: Wiki Log
 type: spec
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-07-17
 sources: []
 tags: [wiki, log]
 ---
@@ -52,3 +52,11 @@ Append-only лог всех wiki-операций. Формат:
 ## [2026-07-16 14:00] update | code/pricing-engine.md | dataclasses: исправлены поля PricingFormula, PriceCalculation, SensitivityResult
 ## [2026-07-16 14:00] update | code/database.md | добавлены колонки: production_plan+notes, contracts+4, inventory+notes, logistics+2, contract_pricing_formulas+8, petroleum_coke+7
 ## [2026-07-16 14:00] update | code/frontend-overview.md | типы: 30+→25 в types + 5 в client, API: добавлены 10 функций
+## [2026-07-16 15:00] create | adr/001-stack-choice.md | ADR: выбор стека FastAPI + SQLite + vanilla JS
+## [2026-07-16 15:00] create | adr/002-agent-architecture.md | ADR: архитектура из 16 специализированных агентов
+## [2026-07-16 15:00] create | adr/003-wiki-pattern.md | ADR: wiki по паттерну Karpathy LLM Wiki
+## [2026-07-16 15:00] create | adr/004-single-developer.md | ADR: git-backed wiki для одного разработчика
+## [2026-07-16 15:00] create | specs/pricing-engine.md | спецификация pricing engine: формулы, sensitivity, backtest
+## [2026-07-16 15:00] create | specs/nl-to-sql.md | спецификация NL→SQL движка: промпт, few-shot, безопасность
+## [2026-07-16 15:00] create | specs/orchestrator.md | спецификация оркестратора: маршрутизация, multi-agent синтез
+## [2026-07-16 15:00] update | index.md | добавлены 4 ADR и 3 спеки в каталог

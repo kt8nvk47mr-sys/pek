@@ -2,7 +2,7 @@
 title: Wiki Index
 type: spec
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-07-17
 sources: []
 tags: [wiki, index]
 ---
@@ -41,6 +41,10 @@ tags: [wiki, index]
 
 | Страница | Описание |
 |----------|----------|
+| [[adr/001-stack-choice]] | Выбор стека FastAPI + SQLite + vanilla JS |
+| [[adr/002-agent-architecture]] | Почему 16 специализированных агентов |
+| [[adr/003-wiki-pattern]] | Wiki по паттерну Karpathy LLM Wiki |
+| [[adr/004-single-developer]] | Git-backed wiki для одного разработчика |
 
 ## Bugs
 
@@ -52,3 +56,6 @@ tags: [wiki, index]
 | Страница | Описание |
 |----------|----------|
 | [[specs/sql-patterns]] | Типовые SQL-паттерны для аналитики закупок |
+| [[specs/pricing-engine]] | Формулы fixed/floating/hybrid, sensitivity, backtest |
+| [[specs/nl-to-sql]] | Движок генерации SQL из NL, промпты, валидация |
+| [[specs/orchestrator]] | Маршрутизация, multi-agent синтез, Actor tool |
