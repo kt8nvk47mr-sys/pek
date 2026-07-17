@@ -93,7 +93,7 @@ ThemeProvider (ThemeContext)
 
 Axios instance, baseURL: `/api`, timeout: 30s. Все функции: `.then(r => r.data)`.
 
-Ключевые функции: `getKPI()`, `sendChat()`, `getInventory()`, `getLogistics()`, `getPricingFormulas()`, `calculatePrice()`, `runSensitivity()`, `runBacktest()`, `compareContracts()`, `getBudget()`, `getForecast()`.
+Ключевые функции: `getKPI()`, `sendChat()`, `getInventory()`, `getLogistics()`, `getPricingFormulas()`, `getFormulaDetail()`, `calculatePrice()`, `runSensitivity()`, `runBacktest()`, `compareContracts()`, `getVolumeDiscount()`, `getBudget()`, `getForecast()`, `getAlerts()`, `getAlertsSummary()`, `getSupplierComparison()`, `getPriceTrend()`, `getMarketComparison()`, `getDigestNews()`, `getDigestMarket()`, `generateDigest()`.
 
 ## Ключевые особенности
 
@@ -106,7 +106,7 @@ Axios instance, baseURL: `/api`, timeout: 30s. Все функции: `.then(r =
 
 ## Типы (`types/index.ts`)
 
-30+ интерфейсов: KPIMetrics, ForecastResult, InventoryItem, LogisticsItem, ChatResponse, PricingFormula (16 типов для pricing), BudgetResult, Alert.
+25 интерфейсов в `types/index.ts` + 5 в `api/client.ts`: KPIMetrics, ForecastResult, InventoryItem, LogisticsItem, ChatResponse, PricingFormula, FormulaDetail, PriceCalcResult, SensitivityResult, CompareResult, BacktestResult, VolumeDiscountResult, BudgetResult, Alert, AlertsSummary, DigestNewsItem, DigestMarket и др.
 
 ## Build
 

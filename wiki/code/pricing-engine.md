@@ -44,13 +44,13 @@ final_price = base_price + indexation + premium_discount − volume_discount + l
 
 ## Dataclasses
 
-| Класс | Назначение |
-|-------|-----------|
-| `FormulaComponent` | Один компонент цены (name, value, unit, description) |
-| `PricingFormula` | Полная формула (type, base_price, indexation, premium, volume, logistics, penalty) |
-| `PriceCalculation` | Результат расчёта: final_price, total_cost, breakdown[], components[] |
-| `SensitivityResult` | Sensitivity: items[] (parameter, original, varied, price_change, pct_change) |
-| `BacktestResult` | Backtest: months[], avg_savings, formula_avg, market_avg |
+| Класс | Ключевые поля |
+|-------|--------------|
+| `FormulaComponent` | name, value, unit, description |
+| `PricingFormula` | formula_id, contract_id, supplier_id, formula_type, base_price, indexation?, premium_discount?, volume_discount_threshold?, volume_discount_pct?, logistics_cost_per_ton?, logistics_included, penalty_per_day_pct?, currency, valid_from?, valid_to?, notes |
+| `PriceCalculation` | formula_id, contract_id, supplier_id, base_price_ton, indexation_adjustment, premium_discount_amount, volume_discount_amount, logistics_cost_ton, penalty_per_day, final_price_ton, currency, volume_tons, total_cost, components[] |
+| `SensitivityResult` | parameter, base_value, delta_pct, price_before, price_after, price_change, price_change_pct (плоский, не список) |
+| `BacktestResult` | period, formula_price_avg, market_price_avg, export_parity_avg, diff_rub, diff_pct, savings_if_fixed, currency |
 
 ## Типы формул
 

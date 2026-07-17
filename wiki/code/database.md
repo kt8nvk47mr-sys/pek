@@ -107,6 +107,7 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | pitch_demand_tons | REAL | Потребность в пеке |
 | actual_pitch_consumed_tons | REAL | Факт потребления |
 | efficiency_pct | REAL | Эффективность |
+| notes | TEXT | Заметки |
 
 ### `contracts` — Контракты (5 rows)
 
@@ -114,12 +115,18 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 |---------|-----|----------|
 | contract_id | TEXT PK | CTR-001..CTR-005 |
 | supplier_id | TEXT FK | → suppliers |
-| date_signed / date_start / date_end | TEXT | Период |
+| date_signed | TEXT | Дата подписания |
+| date_start | TEXT | Начало |
+| date_end | TEXT | Окончание |
 | volume_tons | INTEGER | Объём |
 | price_per_ton | INTEGER | Базовая цена |
 | currency | TEXT | Валюта |
 | payment_terms_days | INTEGER | Условия оплаты |
+| delivery_schedule | TEXT | График поставок |
+| quality_requirements | TEXT | Требования к качеству |
+| penalty_clause | TEXT | Штрафные санкции |
 | status | TEXT | active/expired |
+| notes | TEXT | Заметки |
 
 ### `inventory` — Склад (234 rows)
 
@@ -134,6 +141,7 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | min_safety_stock_tons | REAL | Мин. запас |
 | max_capacity_tons | REAL | Макс. вместимость |
 | days_of_stock | REAL | Дней запаса |
+| notes | TEXT | Заметки |
 
 Текущие остатки: `WHERE date = MAX(date)`.
 
@@ -147,8 +155,10 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | eta_date | TEXT | Ожидаемая дата |
 | actual_arrival_date | TEXT | Факт. дата |
 | transporter | TEXT | Перевозчик |
+| transport_number | TEXT | Номер транспорта |
 | deviation_days | INTEGER | Отклонение (дни) |
 | deviation_reason | TEXT | Причина задержки |
+| notes | TEXT | Заметки |
 
 ### `budget_plan` — Бюджет (22 rows)
 
@@ -160,18 +170,27 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | plant | TEXT | Площадка или ALL |
 | planned_volume_tons | REAL | Плановый объём |
 | planned_amount_rub | INTEGER | Плановая сумма (RUB) |
+| currency | TEXT | Валюта |
+| notes | TEXT | Заметки |
 
 ### `petroleum_coke` — Нефтяной кокс (40 rows)
 
 | Колонка | Тип | Описание |
 |---------|-----|----------|
 | coke_id | TEXT PK | |
+| date | TEXT | Дата закупки |
+| supplier_id | TEXT FK | → suppliers |
+| supplier_name | TEXT | Имя поставщика |
 | coke_type | TEXT | sponge/needle/fuel |
+| volume_tons | REAL | Объём в тоннах |
+| price_per_ton | REAL | Цена за тонну |
+| currency | TEXT | Валюта |
 | sulfur_pct | REAL | Сера (%) |
 | ash_content_pct | REAL | Зола (%) |
 | volatile_matter_pct | REAL | Летучие (%) |
 | real_density | REAL | Плотность |
 | cte_coefficient | REAL | КТР |
+| status | TEXT | delivered/in_transit/... |
 
 ### `contract_pricing_formulas` — Формулы цен (6 rows)
 
@@ -181,15 +200,24 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | contract_id | TEXT FK | → contracts |
 | supplier_id | TEXT FK | → suppliers |
 | formula_type | TEXT | fixed/floating/hybrid |
+| base_price_component | TEXT | Компонент базовой цены |
 | base_price_value | INTEGER | Базовая цена |
 | currency | TEXT | RUB/USD |
 | indexation_method | TEXT | CPI/FX/LME/сырьё |
+| indexation_index | TEXT | Конкретный индекс |
+| indexation_frequency | TEXT | Частота индексации |
 | premium_or_discount | REAL | Премия/скидка (%) |
+| premium_pct | REAL | % премии |
 | volume_discount_threshold_tons | INTEGER | Порог скидки |
 | volume_discount_pct | REAL | % скидки |
+| penalty_per_day_pct | REAL | Штраф за просрочку (%/день) |
 | logistics_included | TEXT | да/нет |
 | logistics_cost_per_ton | INTEGER | Стоимость логистики |
+| currency_hedge | TEXT | Хеджирование валюты |
+| valid_from | TEXT | Действует с |
+| valid_to | TEXT | Действует по |
 | is_active | INTEGER | Активна (0/1) |
+| notes | TEXT | Заметки |
 
 ### `global_trade_flows` — Торговые потоки (17 rows)
 

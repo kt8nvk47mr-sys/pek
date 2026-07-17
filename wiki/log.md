@@ -48,3 +48,7 @@ Append-only лог всех wiki-операций. Формат:
 ## [2026-07-16 13:00] update | code/pricing-engine.md | исправлено количество тестов: ~45 → 62
 ## [2026-07-16 13:00] update | code/database.md | исправлено количество таблиц: 13 → 12, удалена битая ссылка [[code/data-service]]
 ## [2026-07-16 13:00] update | index.md | исправлены описания: 45→62 тестов, 13→12 таблиц
+## [2026-07-16 14:00] update | code/ai-service.md | few-shot: 24→30 примеров (15 отправляется), SYSTEM_PROMPT 98→88 строк
+## [2026-07-16 14:00] update | code/pricing-engine.md | dataclasses: исправлены поля PricingFormula, PriceCalculation, SensitivityResult
+## [2026-07-16 14:00] update | code/database.md | добавлены колонки: production_plan+notes, contracts+4, inventory+notes, logistics+2, contract_pricing_formulas+8, petroleum_coke+7
+## [2026-07-16 14:00] update | code/frontend-overview.md | типы: 30+→25 в types + 5 в client, API: добавлены 10 функций

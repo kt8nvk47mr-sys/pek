@@ -21,10 +21,10 @@ tags: [ai, nl2sql, openai, gpt, промпт, few-shot]
 Вопрос пользователя
     │
     ▼
-build_messages() ─── SYSTEM_PROMPT (98 строк)
+build_messages() ─── SYSTEM_PROMPT (88 строк)
     │                + load_knowledge() (3 MD-файла)
     │                + get_schema_description() (текущая схема)
-    │                + 24 few-shot примера (question → SQL)
+    │                + 15 few-shot из 30 доступных (question → SQL)
     │
     ▼
 OpenAI GPT-4o (temperature=0.1, max_tokens=2000)
@@ -44,7 +44,7 @@ ChatResponse { sql, answer, data, error }
 
 ## SYSTEM_PROMPT — структура промпта
 
-98-строчный системный промпт содержит:
+88-строчный системный промпт содержит:
 
 1. **Доменная модель** — цепочка "уголь → пек → анод → электролиз → алюминий"
 2. **Формулы потребности** — пек = Al × 0.154, кокс = Al × 0.396 тонн на тонну Al
@@ -66,7 +66,7 @@ ChatResponse { sql, answer, data, error }
 
 ## Few-shot примеры
 
-24 примера вопрос→SQL, покрывающие:
+30 примеров вопрос→SQL в `FEW_SHOT_EXAMPLES`, из которых `build_messages()` отправляет первые 15. Покрывают:
 
 - Базовые агрегации КУП, брак, тренды, контракты
 - Сравнение с рынком, топ поставщиков, нарушения ТУ
