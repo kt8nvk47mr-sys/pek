@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Набор иконок для дайджеста -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- Цены -->
+  <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  </symbol>
+
+  <!-- Завод -->
+  <symbol id="icon-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 20h20"/>
+    <path d="M5 20V8l7-5 7 5v12"/>
+    <path d="M9 20v-6h6v6"/>
+    <path d="M10 10h4"/>
+  </symbol>
+
+  <!-- Масштаб -->
+  <symbol id="icon-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="3" x2="12" y2="21"/>
+    <polyline points="3 8 12 3 21 8"/>
+    <path d="M3 8l3 8h0a3 3 0 006 0h0l3-8"/>
+    <path d="M15 8l3 8h0a3 3 0 006 0h0l3-8"/>
+  </symbol>
+
+  <!-- Атом -->
+  <symbol id="icon-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="2"/>
+    <ellipse cx="12" cy="12" rx="10" ry="4"/>
+    <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/>
+    <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/>
+  </symbol>
+
+  <!-- Молния -->
+  <symbol id="icon-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+  </symbol>
+
+  <!-- Валюта -->
+  <symbol id="icon-currency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 6v12M8 10h8M8 14h8"/>
+  </symbol>
+
+  <!-- Корзина -->
+  <symbol id="icon-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+    <line x1="12" y1="22.08" x2="12" y2="12"/>
+  </symbol>
+
+  <!-- Логотип Al -->
+  <symbol id="icon-al" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="22" fill="#2563eb"/>
+    <g transform="translate(24,24)" stroke="#fff" stroke-width="1.5" fill="none">
+      <polygon points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" opacity="0.9"/>
+      <circle cx="0" cy="0" r="3" fill="#fff" opacity="0.9"/>
+      <circle cx="0" cy="-12" r="2" fill="#fff" opacity="0.7"/>
+      <circle cx="10.4" cy="-6" r="2" fill="#fff" opacity="0.7"/>
+      <circle cx="10.4" cy="6" r="2" fill="#fff" opacity="0.7"/>
+      <circle cx="0" cy="12" r="2" fill="#fff" opacity="0.7"/>
+      <circle cx="-10.4" cy="6" r="2" fill="#fff" opacity="0.7"/>
+      <circle cx="-10.4" cy="-6" r="2" fill="#fff" opacity="0.7"/>
+    </g>
+  </symbol>
+</svg>

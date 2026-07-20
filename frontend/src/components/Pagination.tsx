@@ -26,7 +26,7 @@ export default function Pagination({ page, pageSize, total, onChange }: Paginati
   const to = Math.min(page * pageSize, total)
 
   return (
-    <div className="flex items-center justify-between px-1 py-3">
+    <nav className="flex items-center justify-between px-1 py-3" role="navigation" aria-label="Пагинация">
       <p className="text-sm text-slate-500 dark:text-slate-400">
         {from}–{to} из {total.toLocaleString()}
       </p>
@@ -34,7 +34,7 @@ export default function Pagination({ page, pageSize, total, onChange }: Paginati
         <button
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
-          className="px-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          className="px-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 active:scale-95"
         >
           Назад
         </button>
@@ -45,10 +45,10 @@ export default function Pagination({ page, pageSize, total, onChange }: Paginati
             <button
               key={p}
               onClick={() => onChange(p)}
-              className={`w-9 h-9 text-sm rounded-lg transition ${
+              className={`w-9 h-9 text-sm rounded-lg transition-all duration-200 active:scale-95 ${
                 p === page
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  ? 'bg-blue-600 text-white shadow-sm scale-[1.05]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:shadow-sm'
               }`}
             >
               {p}
@@ -58,11 +58,11 @@ export default function Pagination({ page, pageSize, total, onChange }: Paginati
         <button
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
-          className="px-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          className="px-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 active:scale-95"
         >
           Далее
         </button>
       </div>
-    </div>
+    </nav>
   )
 }

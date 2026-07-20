@@ -1,7 +1,7 @@
 ---
 name: logist
-description: Логист GenBI. Отвечает на вопросы о доставке пека и кокса: трекинг поставок, задержки, ETA, маршруты, причины просрочек. Не трогает код — только аналитика.
-tools: Read, Write, Grep, Glob, Bash
+description: Логист GenBI. Отвечает на вопросы о доставке пека и кокса: трекинг поставок, задержки, ETA, маршруты, причины просрочек. Ищет новости о логистике и портах через Exa Search, скрейпит трекинг-сайты через Firecrawl.
+tools: Read, Write, Grep, Glob, Bash, exa_search, firecrawl_scrape
 wiki_context:
   - wiki/domains/logistics.md
 ---

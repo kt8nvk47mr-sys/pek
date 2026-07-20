@@ -2,12 +2,15 @@
 
 ## Обзор
 
-Приложение работает с 10 датасетами. Все файлы загружаются в `data/` директорию.
+Приложение работает с 17 датасетами. Все файлы загружаются в `data/` директорию.
 Форматы: CSV (UTF-8, разделитель `;`), XLSX, JSON.
 
 Датасеты делятся на два уровня:
 - **MVP (6 датасетов):** purchases, quality, suppliers, market_prices, production_plan, contracts
-- **Post-MVP (4 датасета):** inventory, logistics, budget_plan, contract_pricing_formulas
+- **Post-MVP (5 датасетов):** inventory, logistics, budget_plan, contract_pricing_formulas, petroleum_coke
+- **Внешние данные (3 датасета):** exchange_rates, baaninfo_prices, argus_prices
+- **Витрины (IT-отдел):** lme_prices, production_log
+- **Прочее (2 датасета):** global_trade_flows
 
 ---
 
@@ -64,7 +67,7 @@
 
 ## 3. Поставщики (`suppliers.csv`)
 
-**Назначение:** Справочник поставщиков пека.
+**Назначение:** Справочник поставщиков пека и нефтяного кокса. Единый справочник для всех типов сырья.
 
 | Поле | Тип | Описание | Обязательно | Пример |
 |---|---|---|---|---|
@@ -82,6 +85,13 @@
 | `contract_types` | string | Типы контрактов | Нет | `поставка, рамочный` |
 | `is_active` | boolean | Активен ли поставщик | Да | `true` |
 | `notes` | string | Примечания | Нет | `Крупнейший в Сибири` |
+
+**Поставщики (12 записей):**
+- Россия (5): РусКокс, КузбассКокс, ЕВРАЗ-ЗапСибКокс, Rosneft, Лукойл
+- США (3): Rain Carbon, Koppers, ExxonMobil, GrafTech
+- Индия (1): Himadri Speciality
+- Чехия (1): Deza
+- Япония (1): JFE Chemical
 
 ---
 
@@ -230,6 +240,89 @@
 
 ---
 
+## 11. Нефтяной кокс (`petroleum_coke.csv`)
+
+**Назначение:** История закупок нефтяного кокса — второе основное сырьё для производства алюминия. Аналог `purchases`, но для кокса.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `coke_id` | string | Уникальный ID закупки | Да | `CKE-2025-001` |
+| `date` | date | Дата закупки | Да | `2025-06-01` |
+| `supplier_id` | string | ID поставщика (ссылка на suppliers) | Да | `SUP-008` |
+| `supplier_name` | string | Название поставщика | Да | `ExxonMobil` |
+| `coke_type` | string | Тип кокса (sponge/needle/fuel) | Да | `sponge` |
+| `volume_tons` | float | Объём, тонн | Да | `1400.0` |
+| `price_per_ton` | float | Цена за тонну | Да | `225.00` |
+| `currency` | string | Валюта (RUB/USD) | Да | `USD` |
+| `sulfur_pct` | float | Сера, % | Нет | `0.55` |
+| `ash_content_pct` | float | Зольность, % | Нет | `0.22` |
+| `volatile_matter_pct` | float | Летучие вещества, % | Нет | `10.1` |
+| `real_density` | float | Истинная плотность, г/см³ | Нет | `2.15` |
+| `cte_coefficient` | float | Коэффициент теплового расширения (КТР) | Нет | `2.07` |
+| `status` | string | Статус (delivered/in_transit/cancelled/pending) | Да | `delivered` |
+
+**Связи:**
+- `petroleum_coke.supplier_id` → FK на `suppliers.supplier_id`
+- `petroleum_coke.supplier_name` → JOIN с `suppliers.name`
+
+---
+
+## 12. Цены LME (`lme_prices.csv`)
+
+**Назначение:** Ежедневные котировки алюминия на бирже LME для корреляционного анализа и индексации контрактов.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `date` | date | Дата котировки | Да | `2025-06-01` |
+| `metal` | string | Металл | Да | `aluminum` |
+| `contract_month` | string | Контрактный месяц (YYYY-MM) | Да | `2025-06` |
+| `price_usd_per_ton` | float | Цена закрытия, USD/тонна | Да | `2450.00` |
+| `currency` | string | Валюта | Да | `USD` |
+| `exchange` | string | Биржа | Да | `LME` |
+| `price_type` | string | Тип цены (settlement/cash/three_month) | Да | `settlement` |
+| `volume_tons` | float | Объём торгов, тонн | Нет | `125000.00` |
+| `open_interest` | float | Открытый интерес, контракты | Нет | `580000.00` |
+| `source` | string | Источник данных | Да | `LME Official` |
+| `notes` | string | Примечания | Нет | `—` |
+
+**Связи:**
+- `lme_prices.date` → JOIN с `market_prices.date` для корреляции с ценами пека
+- `lme_prices.contract_month` → JOIN с `contract_pricing_formulas` для индексации
+
+---
+
+## 13. Журнал инцидентов производства (`production_log.csv`)
+
+**Назначение:** Записи инцидентов/проблем на производстве алюминия для анализа корреляции между качеством сырья и проблемами на линии.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `incident_id` | string | Уникальный ID инцидента | Да | `PL-2025-001` |
+| `date` | date | Дата инцидента | Да | `2025-06-15` |
+| `plant` | string | Площадка/завод | Да | `БААЗ` |
+| `line` | string | Производственная линия | Нет | `Линия-1` |
+| `shift` | string | Смена (дневная/ночная) | Нет | `дневная` |
+| `incident_type` | string | Тип инцидента | Да | `зольность_выше_нормы` |
+| `severity` | string | Серьёзность (low/medium/high/critical) | Да | `high` |
+| `description` | string | Описание инцидента | Да | `Зольность пека 0.35% при норме 0.3%` |
+| `root_cause` | string | Предполагаемая причина | Нет | `Поставщик изменил технологию` |
+| `ash_content_pct` | float | Зольность пека на момент инцидента (%) | Нет | `0.35` |
+| `pitch_grade` | string | Марка пека | Нет | `ПЕК-А` |
+| `supplier_name` | string | Поставщик пека | Нет | `РусКокс` |
+| `downtime_hours` | float | Простой линии (часы) | Нет | `4.5` |
+| `defect_tons` | float | Брак продукции (тонн) | Нет | `12.0` |
+| `corrective_action` | string | Принятые меры | Нет | `Остановка линии, промывка печи` |
+| `status` | string | Статус (open/resolved/closed) | Да | `resolved` |
+| `resolved_date` | date | Дата решения | Нет | `2025-06-16` |
+| `notes` | string | Примечания | Нет | `—` |
+
+**Связи:**
+- `production_log.date` → JOIN с `quality.analysis_date` для сопоставления качества и инцидентов
+- `production_log.plant` → JOIN с `production_plan.plant` для контекста производства
+- `production_log.supplier_name` → JOIN с `suppliers.name` для анализа по поставщикам
+
+---
+
 ## Связи между датасетами
 
 ```
@@ -244,7 +337,81 @@ purchases.plant                    ←── inventory.plant
 purchases.plant                    ←── production_plan.plant
 budget_plan.plant                  ←── production_plan.plant
 budget_plan.category               ←── purchases (JOIN по типу сырья)
+lme_prices.date                    ←── market_prices.date (корреляция пек vs алюминий)
+lme_prices.contract_month          ←── contract_pricing_formulas (индексация LME)
+production_log.date                ←── quality.analysis_date (корреляция качество vs инциденты)
+production_log.plant               ←── production_plan.plant (контекст производства)
+production_log.supplier_name       ←── suppliers.name (анализ по поставщикам)
 ```
+
+---
+
+## 14. Торговые потоки (`global_trade_flows.csv`)
+
+**Назначение:** Международные потоки алюминия, глинозёма и бокситов для анализа рынка и рисков.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `source_country` | string | Страна-источник | Да | `Россия` |
+| `dest_country` | string | Страна назначения | Да | `Китай` |
+| `material` | string | Материал (алюминий/глинозём/бокситы) | Да | `алюминий` |
+| `volume_tons` | float | Объём, тонн | Да | `1200000` |
+| `year` | int | Год | Да | `2024` |
+
+---
+
+## 15. Курсы валют (`exchange_rates.csv`)
+
+**Назначение:** Ежедневные курсы валют для конвертации цен, расчёта экспортного паритета и индексации контрактов.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `date` | date | Дата курса | Да | `2025-06-01` |
+| `currency_pair` | string | Валютная пара | Да | `USD/RUB` |
+| `rate` | float | Курс | Да | `106.50` |
+| `source` | string | Источник (ЦБ РФ, Reuters) | Да | `ЦБ РФ` |
+| `notes` | string | Примечания | Нет | `—` |
+
+---
+
+## 16. Котировки BaanInfo (`baaninfo_prices.csv`)
+
+**Назначение:** Еженедельные котировки пека и кокса от BaanInfo для рыночного сравнения и индексации.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `date` | date | Дата котировки | Да | `2025-06-15` |
+| `product` | string | Продукт (pitch/coke) | Да | `pitch` |
+| `grade` | string | Марка/тип | Да | `алюминиевый` |
+| `region` | string | Регион | Да | `Россия` |
+| `price_usd_per_ton` | float | Цена, USD/тонна | Да | `505.00` |
+| `price_rub_per_ton` | float | Цена, RUB/тонна | Нет | `54136.00` |
+| `currency` | string | Валюта | Да | `USD` |
+| `basis` | string | Базис поставки (CIF/FOB) | Нет | `CIF` |
+| `source` | string | Источник | Да | `BaanInfo` |
+| `notes` | string | Примечания | Нет | `—` |
+
+---
+
+## 17. Котировки Argus (`argus_prices.csv`)
+
+**Назначение:** Еженедельные котировки пека, кокса и глинозёма от Argus Media для рыночного сравнения.
+
+| Поле | Тип | Описание | Обязательно | Пример |
+|---|---|---|---|---|
+| `date` | date | Дата котировки | Да | `2025-06-15` |
+| `product` | string | Продукт (pitch/coke/alumina) | Да | `pitch` |
+| `grade` | string | Марка/тип | Да | `calcined` |
+| `region` | string | Регион | Да | `Россия` |
+| `price_usd_per_ton` | float | Цена, USD/тонна | Да | `515.00` |
+| `price_rub_per_ton` | float | Цена, RUB/тонна | Нет | `55208.00` |
+| `currency` | string | Валюта | Да | `USD` |
+| `basis` | string | Базис поставки (CIF/FOB) | Нет | `CIF` |
+| `assessment` | string | Название оценки Argus | Да | `Argus Coke & Pitch` |
+| `source` | string | Источник | Да | `Argus Media` |
+| `notes` | string | Примечания | Нет | `—` |
+
+---
 
 ## Форматы файлов
 
@@ -293,3 +460,11 @@ budget_plan.category               ←── purchases (JOIN по типу сы�
 | 8 (важно post) | logistics | Трекинг поставок |
 | 9 (желательно post) | budget_plan | Годовой бюджет |
 | 10 (желательно post) | contract_pricing_formulas | Формулы цен по контрактам |
+| 11 (желательно post) | petroleum_coke | ≥20 записей за 6+ месяцев |
+| **Витрины (IT-отдел)** | | |
+| 12 (важно) | lme_prices | ≥500 записей за 2+ года (Greenplum) |
+| 13 (важно) | production_log | ≥250 записей за 1+ год (Greenplum) |
+| 14 (опционально) | global_trade_flows | ≥15 записей за 2+ года |
+| 15 (важно) | exchange_rates | ≥500 записей за 2+ года (ежедневные курсы) |
+| 16 (желательно) | baaninfo_prices | ≥50 записей за 2+ года (еженедельные котировки) |
+| 17 (желательно) | argus_prices | ≥50 записей за 2+ года (еженедельные котировки) |

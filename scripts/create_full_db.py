@@ -1,0 +1,461 @@
+"""
+Создание полной SQLite базы данных со всеми 14 таблицами и заполнение семплами.
+Запуск: python scripts/create_full_db.py
+"""
+import sqlite3
+import csv
+from pathlib import Path
+
+DB_PATH = Path(__file__).parent.parent / "pitch_bi.db"
+SAMPLE_DIR = Path(__file__).parent.parent / "data" / "sample"
+
+# Все таблицы и их CSV-файлы
+TABLES = {
+    "purchases": "purchases.csv",
+    "quality": "quality.csv",
+    "suppliers": "suppliers.csv",
+    "market_prices": "market_prices.csv",
+    "production_plan": "production_plan.csv",
+    "contracts": "contracts.csv",
+    "inventory": "inventory.csv",
+    "logistics": "logistics.csv",
+    "budget_plan": "budget_plan.csv",
+    "contract_pricing_formulas": "contract_pricing_formulas.csv",
+    "petroleum_coke": "petroleum_coke.csv",
+    "lme_prices": "lme_prices.csv",
+    "production_log": "production_log.csv",
+    "global_trade_flows": "global_trade_flows.csv",
+    "exchange_rates": "exchange_rates.csv",
+    "baaninfo_prices": "baaninfo_prices.csv",
+    "argus_prices": "argus_prices.csv",
+}
+
+# SQL для создания таблиц
+CREATE_TABLES = {
+    "purchases": """
+        CREATE TABLE IF NOT EXISTS purchases (
+            purchase_id TEXT PRIMARY KEY,
+            date TEXT,
+            supplier_id TEXT,
+            supplier_name TEXT,
+            material_grade TEXT,
+            volume_tons REAL,
+            price_per_ton REAL,
+            currency TEXT,
+            total_cost REAL,
+            delivery_date TEXT,
+            planned_delivery_date TEXT,
+            contract_id TEXT,
+            transport_type TEXT,
+            incoterm TEXT,
+            warehouse TEXT,
+            plant TEXT,
+            status TEXT,
+            notes TEXT
+        )
+    """,
+    "quality": """
+        CREATE TABLE IF NOT EXISTS quality (
+            purchase_id TEXT PRIMARY KEY,
+            analysis_date TEXT,
+            softening_temp_c REAL,
+            ash_content_pct REAL,
+            carbon_content_pct REAL,
+            toluene_insolubles_pct REAL,
+            quinoline_insolubles_pct REAL,
+            density_g_cm3 REAL,
+            moisture_pct REAL,
+            sulfur_pct REAL,
+            metanthracene_pct REAL,
+            pass_tu INTEGER,
+            tu_number TEXT,
+            lab_name TEXT,
+            non_conformance_note TEXT
+        )
+    """,
+    "suppliers": """
+        CREATE TABLE IF NOT EXISTS suppliers (
+            supplier_id TEXT PRIMARY KEY,
+            name TEXT,
+            country TEXT,
+            city TEXT,
+            production_capacity_tons_year INTEGER,
+            reliability_score REAL,
+            payment_terms_days INTEGER,
+            quality_rating REAL,
+            certifications TEXT,
+            contact_person TEXT,
+            contact_email TEXT,
+            contract_types TEXT,
+            is_active INTEGER,
+            notes TEXT
+        )
+    """,
+    "market_prices": """
+        CREATE TABLE IF NOT EXISTS market_prices (
+            date TEXT,
+            region TEXT,
+            grade TEXT,
+            price_usd_per_mt REAL,
+            price_rub_per_ton REAL,
+            source TEXT,
+            basis TEXT,
+            notes TEXT
+        )
+    """,
+    "production_plan": """
+        CREATE TABLE IF NOT EXISTS production_plan (
+            month TEXT,
+            plant TEXT,
+            aluminum_output_tons REAL,
+            anode_consumption_factor REAL,
+            pitch_content_in_anode_pct INTEGER,
+            pitch_demand_tons REAL,
+            actual_pitch_consumed_tons REAL,
+            efficiency_pct REAL,
+            notes TEXT
+        )
+    """,
+    "contracts": """
+        CREATE TABLE IF NOT EXISTS contracts (
+            contract_id TEXT PRIMARY KEY,
+            supplier_id TEXT,
+            date_signed TEXT,
+            date_start TEXT,
+            date_end TEXT,
+            volume_tons INTEGER,
+            price_per_ton INTEGER,
+            currency TEXT,
+            payment_terms_days INTEGER,
+            delivery_schedule TEXT,
+            quality_requirements TEXT,
+            penalty_clause TEXT,
+            status TEXT,
+            notes TEXT
+        )
+    """,
+    "inventory": """
+        CREATE TABLE IF NOT EXISTS inventory (
+            date TEXT,
+            plant TEXT,
+            warehouse TEXT,
+            material_type TEXT,
+            material_grade TEXT,
+            volume_tons REAL,
+            min_safety_stock_tons REAL,
+            max_capacity_tons REAL,
+            days_of_stock REAL,
+            notes TEXT
+        )
+    """,
+    "logistics": """
+        CREATE TABLE IF NOT EXISTS logistics (
+            purchase_id TEXT PRIMARY KEY,
+            ship_date TEXT,
+            current_status TEXT,
+            eta_date TEXT,
+            actual_arrival_date TEXT,
+            transporter TEXT,
+            transport_number TEXT,
+            deviation_days INTEGER,
+            deviation_reason TEXT,
+            notes TEXT
+        )
+    """,
+    "budget_plan": """
+        CREATE TABLE IF NOT EXISTS budget_plan (
+            year INTEGER,
+            quarter TEXT,
+            category TEXT,
+            plant TEXT,
+            planned_volume_tons REAL,
+            planned_amount_rub INTEGER,
+            currency TEXT,
+            notes TEXT
+        )
+    """,
+    "contract_pricing_formulas": """
+        CREATE TABLE IF NOT EXISTS contract_pricing_formulas (
+            formula_id TEXT PRIMARY KEY,
+            contract_id TEXT,
+            supplier_id TEXT,
+            formula_type TEXT,
+            base_price_component TEXT,
+            base_price_value INTEGER,
+            currency TEXT,
+            indexation_method TEXT,
+            indexation_index TEXT,
+            indexation_frequency TEXT,
+            premium_or_discount REAL,
+            premium_pct REAL,
+            volume_discount_threshold_tons INTEGER,
+            volume_discount_pct REAL,
+            penalty_per_day_pct REAL,
+            logistics_included TEXT,
+            logistics_cost_per_ton INTEGER,
+            currency_hedge TEXT,
+            valid_from TEXT,
+            valid_to TEXT,
+            is_active INTEGER,
+            notes TEXT
+        )
+    """,
+    "petroleum_coke": """
+        CREATE TABLE IF NOT EXISTS petroleum_coke (
+            coke_id TEXT PRIMARY KEY,
+            date TEXT,
+            supplier_id TEXT,
+            supplier_name TEXT,
+            coke_type TEXT,
+            volume_tons REAL,
+            price_per_ton REAL,
+            currency TEXT,
+            sulfur_pct REAL,
+            ash_content_pct REAL,
+            volatile_matter_pct REAL,
+            real_density REAL,
+            cte_coefficient REAL,
+            status TEXT
+        )
+    """,
+    "lme_prices": """
+        CREATE TABLE IF NOT EXISTS lme_prices (
+            date TEXT,
+            metal TEXT,
+            contract_month TEXT,
+            price_usd_per_ton REAL,
+            currency TEXT,
+            exchange TEXT,
+            price_type TEXT,
+            volume_tons REAL,
+            open_interest REAL,
+            source TEXT,
+            notes TEXT
+        )
+    """,
+    "production_log": """
+        CREATE TABLE IF NOT EXISTS production_log (
+            incident_id TEXT PRIMARY KEY,
+            date TEXT,
+            plant TEXT,
+            line TEXT,
+            shift TEXT,
+            incident_type TEXT,
+            severity TEXT,
+            description TEXT,
+            root_cause TEXT,
+            ash_content_pct REAL,
+            pitch_grade TEXT,
+            supplier_name TEXT,
+            downtime_hours REAL,
+            defect_tons REAL,
+            corrective_action TEXT,
+            status TEXT,
+            resolved_date TEXT,
+            notes TEXT
+        )
+    """,
+    "global_trade_flows": """
+        CREATE TABLE IF NOT EXISTS global_trade_flows (
+            source_country TEXT,
+            dest_country TEXT,
+            material TEXT,
+            volume_tons REAL,
+            year INTEGER
+        )
+    """,
+    "exchange_rates": """
+        CREATE TABLE IF NOT EXISTS exchange_rates (
+            date TEXT,
+            currency_pair TEXT,
+            rate REAL,
+            source TEXT,
+            notes TEXT
+        )
+    """,
+    "baaninfo_prices": """
+        CREATE TABLE IF NOT EXISTS baaninfo_prices (
+            date TEXT,
+            product TEXT,
+            grade TEXT,
+            region TEXT,
+            price_usd_per_ton REAL,
+            price_rub_per_ton REAL,
+            currency TEXT,
+            basis TEXT,
+            source TEXT,
+            notes TEXT
+        )
+    """,
+    "argus_prices": """
+        CREATE TABLE IF NOT EXISTS argus_prices (
+            date TEXT,
+            product TEXT,
+            grade TEXT,
+            region TEXT,
+            price_usd_per_ton REAL,
+            price_rub_per_ton REAL,
+            currency TEXT,
+            basis TEXT,
+            assessment TEXT,
+            source TEXT,
+            notes TEXT
+        )
+    """,
+}
+
+# Индексы
+INDEXES = [
+    "CREATE INDEX IF NOT EXISTS idx_purchases_date ON purchases(date)",
+    "CREATE INDEX IF NOT EXISTS idx_purchases_supplier ON purchases(supplier_id)",
+    "CREATE INDEX IF NOT EXISTS idx_purchases_plant ON purchases(plant)",
+    "CREATE INDEX IF NOT EXISTS idx_purchases_status ON purchases(status)",
+    "CREATE INDEX IF NOT EXISTS idx_quality_purchase ON quality(purchase_id)",
+    "CREATE INDEX IF NOT EXISTS idx_market_prices_date ON market_prices(date)",
+    "CREATE INDEX IF NOT EXISTS idx_market_prices_region ON market_prices(region)",
+    "CREATE INDEX IF NOT EXISTS idx_production_plan_plant ON production_plan(plant)",
+    "CREATE INDEX IF NOT EXISTS idx_production_plan_month ON production_plan(month)",
+    "CREATE INDEX IF NOT EXISTS idx_contracts_supplier ON contracts(supplier_id)",
+    "CREATE INDEX IF NOT EXISTS idx_inventory_date ON inventory(date)",
+    "CREATE INDEX IF NOT EXISTS idx_inventory_plant ON inventory(plant)",
+    "CREATE INDEX IF NOT EXISTS idx_logistics_status ON logistics(current_status)",
+    "CREATE INDEX IF NOT EXISTS idx_budget_plan_year ON budget_plan(year)",
+    "CREATE INDEX IF NOT EXISTS idx_contract_pricing_contract ON contract_pricing_formulas(contract_id)",
+    "CREATE INDEX IF NOT EXISTS idx_petroleum_coke_date ON petroleum_coke(date)",
+    "CREATE INDEX IF NOT EXISTS idx_petroleum_coke_supplier ON petroleum_coke(supplier_id)",
+    "CREATE INDEX IF NOT EXISTS idx_lme_prices_date ON lme_prices(date)",
+    "CREATE INDEX IF NOT EXISTS idx_lme_prices_metal ON lme_prices(metal)",
+    "CREATE INDEX IF NOT EXISTS idx_production_log_date ON production_log(date)",
+    "CREATE INDEX IF NOT EXISTS idx_production_log_plant ON production_log(plant)",
+    "CREATE INDEX IF NOT EXISTS idx_production_log_type ON production_log(incident_type)",
+    "CREATE INDEX IF NOT EXISTS idx_exchange_rates_date ON exchange_rates(date)",
+    "CREATE INDEX IF NOT EXISTS idx_exchange_rates_pair ON exchange_rates(currency_pair)",
+    "CREATE INDEX IF NOT EXISTS idx_baaninfo_date ON baaninfo_prices(date)",
+    "CREATE INDEX IF NOT EXISTS idx_baaninfo_product ON baaninfo_prices(product)",
+    "CREATE INDEX IF NOT EXISTS idx_argus_date ON argus_prices(date)",
+    "CREATE INDEX IF NOT EXISTS idx_argus_product ON argus_prices(product)",
+]
+
+
+def parse_csv_value(value: str, col_type: str = "TEXT"):
+    """Парсинг значения CSV с учётом типов."""
+    if value == "" or value is None:
+        return None
+    if col_type == "INTEGER":
+        try:
+            return int(float(value))
+        except (ValueError, TypeError):
+            return None
+    if col_type == "REAL":
+        try:
+            return float(value)
+        except (ValueError, TypeError):
+            return None
+    return value
+
+
+def detect_type(values: list):
+    """Определение типа столбца по значениям."""
+    for v in values:
+        if v == "" or v is None:
+            continue
+        try:
+            int(v)
+            return "INTEGER"
+        except (ValueError, TypeError):
+            pass
+        try:
+            float(v)
+            return "REAL"
+        except (ValueError, TypeError):
+            pass
+    return "TEXT"
+
+
+def create_database():
+    """Создание БД и импорт данных."""
+    # Удаляем старую БД если есть
+    if DB_PATH.exists():
+        DB_PATH.unlink()
+        print(f"Удалена старая БД: {DB_PATH}")
+
+    conn = sqlite3.connect(str(DB_PATH))
+    cur = conn.cursor()
+
+    # Включаем WAL mode для производительности
+    cur.execute("PRAGMA journal_mode=WAL")
+    cur.execute("PRAGMA synchronous=NORMAL")
+
+    # Создаём таблицы
+    print("Создание таблиц...")
+    for table_name, sql in CREATE_TABLES.items():
+        cur.execute(sql)
+        print(f"  ✓ {table_name}")
+
+    # Создаём индексы
+    print("\nСоздание индексов...")
+    for idx_sql in INDEXES:
+        cur.execute(idx_sql)
+    print(f"  ✓ {len(INDEXES)} индексов")
+
+    # Импортируем данные
+    print("\nИмпорт данных...")
+    total_rows = 0
+    for table_name, csv_file in TABLES.items():
+        csv_path = SAMPLE_DIR / csv_file
+        if not csv_path.exists():
+            print(f"  ⚠ {csv_file} не найден, пропуск")
+            continue
+
+        with open(csv_path, "r", encoding="utf-8") as f:
+            reader = csv.reader(f, delimiter=";")
+            headers = next(reader)
+            rows = list(reader)
+
+        if not rows:
+            print(f"  ⚠ {csv_file} пустой")
+            continue
+
+        # Определяем типы столбцов
+        col_types = []
+        for i in range(len(headers)):
+            col_values = [row[i] if i < len(row) else "" for row in rows]
+            col_types.append(detect_type(col_values))
+
+        # Вставляем данные
+        placeholders = ",".join(["?" for _ in headers])
+        insert_sql = f"INSERT INTO {table_name} ({','.join(headers)}) VALUES ({placeholders})"
+
+        inserted = 0
+        for row in rows:
+            # Дополняем строку до нужной длины
+            while len(row) < len(headers):
+                row.append("")
+            # Парсим значения
+            parsed = [parse_csv_value(row[i], col_types[i]) for i in range(len(headers))]
+            try:
+                cur.execute(insert_sql, parsed)
+                inserted += 1
+            except Exception as e:
+                print(f"  ⚠ Ошибка в {csv_file}: {e}")
+
+        total_rows += inserted
+        print(f"  ✓ {table_name}: {inserted} строк ({csv_file})")
+
+    conn.commit()
+
+    # Проверяем количество записей
+    print("\nПроверка данных:")
+    for table_name in TABLES:
+        cur.execute(f"SELECT COUNT(*) FROM {table_name}")
+        count = cur.fetchone()[0]
+        print(f"  {table_name}: {count} записей")
+
+    print(f"\n✓ Всего импортировано: {total_rows} строк")
+    print(f"✓ БД создана: {DB_PATH}")
+
+    conn.close()
+
+
+if __name__ == "__main__":
+    create_database()

@@ -3,11 +3,26 @@
 Использует экспоненциальное сглаживание (Holt-Winters) на месячных агрегатах.
 Без внешних ML-зависимостей — только pandas + sqlite3.
 """
+import re
 from dataclasses import dataclass
 
 import pandas as pd
 
 from .db import get_connection
+
+_ALLOWED_TABLES = frozenset({"purchases", "petroleum_coke", "market_prices"})
+_ALLOWED_DATE_COLS = frozenset({"date"})
+_ALLOWED_PRICE_COLS = frozenset({"price_per_ton", "price_rub_per_ton"})
+
+
+def _validate_where(where: str) -> None:
+    """Validate where clause — only allow simple equality conditions joined by AND."""
+    if where == "1=1":
+        return
+    parts = [p.strip() for p in where.split(" AND ")]
+    for part in parts:
+        if not re.match(r"^\w+\s*=\s*'[^']*'$", part):
+            raise ValueError(f"Invalid where clause: {part}")
 
 
 @dataclass
@@ -22,6 +37,13 @@ class ForecastResult:
 def _monthly_avg(table: str, price_col: str, date_col: str = "date",
                  where: str = "1=1") -> pd.DataFrame:
     """Агрегировать среднемесячные цены."""
+    if table not in _ALLOWED_TABLES:
+        raise ValueError(f"Table not allowed: {table}")
+    if date_col not in _ALLOWED_DATE_COLS:
+        raise ValueError(f"Date column not allowed: {date_col}")
+    if price_col not in _ALLOWED_PRICE_COLS:
+        raise ValueError(f"Price column not allowed: {price_col}")
+    _validate_where(where)
     conn = get_connection()
     try:
         df = pd.read_sql(

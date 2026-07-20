@@ -1,9 +1,21 @@
 """Общий модуль для подключения к БД."""
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent.parent.parent / "pitch_bi.db"
 
 
 def get_connection() -> sqlite3.Connection:
-    return sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn.execute("PRAGMA journal_mode=WAL")
+    return conn
+
+
+@contextmanager
+def get_conn():
+    conn = get_connection()
+    try:
+        yield conn
+    finally:
+        conn.close()

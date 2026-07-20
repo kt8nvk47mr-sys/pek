@@ -1,0 +1,437 @@
+{
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\main.py": {
+    "mtime": 1784143063.6447256,
+    "ast_hash": "40342752f75e52074c5ef5b8a9aebddf",
+    "semantic_hash": "40342752f75e52074c5ef5b8a9aebddf"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\models.py": {
+    "mtime": 1784144839.192896,
+    "ast_hash": "657d911177b0a5f380bf15116d0cfcc3",
+    "semantic_hash": "657d911177b0a5f380bf15116d0cfcc3"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\__init__.py": {
+    "mtime": 1784058369.9649346,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\alerts.py": {
+    "mtime": 1784141843.6921394,
+    "ast_hash": "9fd9a2951946b57d01ff243da2adf7af",
+    "semantic_hash": "9fd9a2951946b57d01ff243da2adf7af"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\analytics.py": {
+    "mtime": 1784059317.463882,
+    "ast_hash": "5df2bdfa1d651e47c6500e61c879115d",
+    "semantic_hash": "5df2bdfa1d651e47c6500e61c879115d"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\budget.py": {
+    "mtime": 1784143044.0539017,
+    "ast_hash": "76961d7a4d27c154c821a2ecc0106879",
+    "semantic_hash": "76961d7a4d27c154c821a2ecc0106879"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\chat.py": {
+    "mtime": 1784058427.077658,
+    "ast_hash": "c530c37b35c4116d2996398ca8b6c0d5",
+    "semantic_hash": "c530c37b35c4116d2996398ca8b6c0d5"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\coke.py": {
+    "mtime": 1784139571.540903,
+    "ast_hash": "638e491c0e13050fde5ab35938c7ce18",
+    "semantic_hash": "638e491c0e13050fde5ab35938c7ce18"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\export.py": {
+    "mtime": 1784143815.284674,
+    "ast_hash": "a12efc3efa172749f796f4410468c8e0",
+    "semantic_hash": "a12efc3efa172749f796f4410468c8e0"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\forecast.py": {
+    "mtime": 1784141499.2263987,
+    "ast_hash": "98a7508bc2f527e841b39b167cdd9afd",
+    "semantic_hash": "98a7508bc2f527e841b39b167cdd9afd"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\inventory.py": {
+    "mtime": 1784139980.977532,
+    "ast_hash": "8d02a2218b05ce22c6aaa79cc2f044e2",
+    "semantic_hash": "8d02a2218b05ce22c6aaa79cc2f044e2"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\logistics.py": {
+    "mtime": 1784139999.9239655,
+    "ast_hash": "de2be156d8f73ed0d5a491766cc4d747",
+    "semantic_hash": "de2be156d8f73ed0d5a491766cc4d747"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\pricing.py": {
+    "mtime": 1784062381.9671602,
+    "ast_hash": "b71ef56230ef66c82be7158e6b3ee185",
+    "semantic_hash": "b71ef56230ef66c82be7158e6b3ee185"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\purchases.py": {
+    "mtime": 1784139963.7424796,
+    "ast_hash": "18915ca109c55429f588d372910ed4d4",
+    "semantic_hash": "18915ca109c55429f588d372910ed4d4"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\quality.py": {
+    "mtime": 1784059312.2951107,
+    "ast_hash": "12c35c6d0ae39d9092e98271f0bab861",
+    "semantic_hash": "12c35c6d0ae39d9092e98271f0bab861"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\routers\\suppliers.py": {
+    "mtime": 1784059313.0425577,
+    "ast_hash": "2988165df2ec4b2ccf5de9cf738fe365",
+    "semantic_hash": "2988165df2ec4b2ccf5de9cf738fe365"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\__init__.py": {
+    "mtime": 1784058369.5926473,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\ai_service.py": {
+    "mtime": 1784075936.8783028,
+    "ast_hash": "f5bf89d2764a0615e870edd4e71b155e",
+    "semantic_hash": "f5bf89d2764a0615e870edd4e71b155e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\alerts_service.py": {
+    "mtime": 1784145374.9526658,
+    "ast_hash": "51da8f451eee036c9fce1593f18c38ea",
+    "semantic_hash": "51da8f451eee036c9fce1593f18c38ea"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\budget_service.py": {
+    "mtime": 1784145276.1950195,
+    "ast_hash": "89a71aed4dddaaf57f8f3cd268792ed3",
+    "semantic_hash": "89a71aed4dddaaf57f8f3cd268792ed3"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\data_service.py": {
+    "mtime": 1784145262.8775828,
+    "ast_hash": "ec90235007001108863bf968235e0cf4",
+    "semantic_hash": "ec90235007001108863bf968235e0cf4"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\db.py": {
+    "mtime": 1784145247.0162194,
+    "ast_hash": "fb9a43bc591300cfe453fcad2d76be4a",
+    "semantic_hash": "fb9a43bc591300cfe453fcad2d76be4a"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\forecast_service.py": {
+    "mtime": 1784145383.0345218,
+    "ast_hash": "6a4f9aa914987cd0a0e77589714b9775",
+    "semantic_hash": "6a4f9aa914987cd0a0e77589714b9775"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\services\\pricing_service.py": {
+    "mtime": 1784145367.2306042,
+    "ast_hash": "cd4a29867a9fef7a4b787edf7a037066",
+    "semantic_hash": "cd4a29867a9fef7a4b787edf7a037066"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\tests\\__init__.py": {
+    "mtime": 1784137994.2673576,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\tests\\conftest.py": {
+    "mtime": 1784138009.5027752,
+    "ast_hash": "5b3109acfd3d83376ccc7c90843358ca",
+    "semantic_hash": "5b3109acfd3d83376ccc7c90843358ca"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\tests\\test_pricing_service.py": {
+    "mtime": 1784145440.8230388,
+    "ast_hash": "dda9768ccfc932b389c5954163e0187f",
+    "semantic_hash": "dda9768ccfc932b389c5954163e0187f"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\data\\sample\\purchases.json": {
+    "mtime": 1784053488.8365068,
+    "ast_hash": "8865dacaa03a91ca6623749a06b52160",
+    "semantic_hash": "8865dacaa03a91ca6623749a06b52160"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\data\\validate_data.py": {
+    "mtime": 1784053870.4560444,
+    "ast_hash": "223098c421e4e58835bc304b3724671f",
+    "semantic_hash": "223098c421e4e58835bc304b3724671f"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\package.json": {
+    "mtime": 1784145048.4990067,
+    "ast_hash": "70d65c5f551f15aabdc906740e5fb6ad",
+    "semantic_hash": "70d65c5f551f15aabdc906740e5fb6ad"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\postcss.config.js": {
+    "mtime": 1784060465.4235752,
+    "ast_hash": "ef3ba2a81ba19f8ea5ddf625521e96f0",
+    "semantic_hash": "ef3ba2a81ba19f8ea5ddf625521e96f0"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\App.tsx": {
+    "mtime": 1784143266.3893037,
+    "ast_hash": "74b7fb5a13ae476cc0aed1945dcdd19e",
+    "semantic_hash": "74b7fb5a13ae476cc0aed1945dcdd19e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\api\\client.ts": {
+    "mtime": 1784145719.346353,
+    "ast_hash": "9d66dbfb83a827b71da5b1105c1ade2c",
+    "semantic_hash": "9d66dbfb83a827b71da5b1105c1ade2c"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\AlertsPanel.tsx": {
+    "mtime": 1784141930.6724844,
+    "ast_hash": "a8d15aa81179df55a622b12362231322",
+    "semantic_hash": "a8d15aa81179df55a622b12362231322"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Budget.tsx": {
+    "mtime": 1784145668.8313193,
+    "ast_hash": "6c5a002c7cddc91bf09616c30bc9b400",
+    "semantic_hash": "6c5a002c7cddc91bf09616c30bc9b400"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Chat.tsx": {
+    "mtime": 1784146096.550414,
+    "ast_hash": "36b7238990121527b7d48f6b57e510d5",
+    "semantic_hash": "36b7238990121527b7d48f6b57e510d5"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Dashboard.tsx": {
+    "mtime": 1784145620.6414871,
+    "ast_hash": "36f34b92ea52fa6ade6f2e9571ecdc22",
+    "semantic_hash": "36f34b92ea52fa6ade6f2e9571ecdc22"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\ExportButton.tsx": {
+    "mtime": 1784145739.1570654,
+    "ast_hash": "6c21533a3436157372d71dfb650ff5ba",
+    "semantic_hash": "6c21533a3436157372d71dfb650ff5ba"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Inventory.tsx": {
+    "mtime": 1784141173.7142563,
+    "ast_hash": "868246f0637ac335fe30f26b566ce5d2",
+    "semantic_hash": "868246f0637ac335fe30f26b566ce5d2"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\KPICard.tsx": {
+    "mtime": 1784145601.0466897,
+    "ast_hash": "c22c63b565f9dc1f0a659e50345ac494",
+    "semantic_hash": "c22c63b565f9dc1f0a659e50345ac494"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Layout.tsx": {
+    "mtime": 1784143280.51119,
+    "ast_hash": "63652a573e807fdda8a303c92b9ac463",
+    "semantic_hash": "63652a573e807fdda8a303c92b9ac463"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Logistics.tsx": {
+    "mtime": 1784141251.3909574,
+    "ast_hash": "8864022e64463c5f9e614327321fd5fc",
+    "semantic_hash": "8864022e64463c5f9e614327321fd5fc"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Pagination.tsx": {
+    "mtime": 1784140537.9862788,
+    "ast_hash": "dba3194adb038273ba91e438605a81ed",
+    "semantic_hash": "dba3194adb038273ba91e438605a81ed"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\Pricing.tsx": {
+    "mtime": 1784145940.9140444,
+    "ast_hash": "aec15ba2a2df09d1eb613539c8a7df2d",
+    "semantic_hash": "aec15ba2a2df09d1eb613539c8a7df2d"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\SearchInput.tsx": {
+    "mtime": 1784140514.3103838,
+    "ast_hash": "a4c1301c4a92c0efbebf17d06c2a2312",
+    "semantic_hash": "a4c1301c4a92c0efbebf17d06c2a2312"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\components\\pricing\\shared.tsx": {
+    "mtime": 1784145790.8650303,
+    "ast_hash": "ceb86f8b94138eef7cf721e9c32be803",
+    "semantic_hash": "ceb86f8b94138eef7cf721e9c32be803"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\context\\ThemeContext.tsx": {
+    "mtime": 1784140355.095372,
+    "ast_hash": "81e4afe7be0eaa4b6dc268f7d7121a32",
+    "semantic_hash": "81e4afe7be0eaa4b6dc268f7d7121a32"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\main.tsx": {
+    "mtime": 1784140377.5886195,
+    "ast_hash": "eb67f557df47e3ce5446b80679251225",
+    "semantic_hash": "eb67f557df47e3ce5446b80679251225"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\types\\index.ts": {
+    "mtime": 1784145817.4058573,
+    "ast_hash": "979c13d7ceba3b3a30c1ab0ea81d08d2",
+    "semantic_hash": "979c13d7ceba3b3a30c1ab0ea81d08d2"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\utils\\export.ts": {
+    "mtime": 1784145712.5901003,
+    "ast_hash": "b2f0947692d7940fd852bd2bfb46f45e",
+    "semantic_hash": "b2f0947692d7940fd852bd2bfb46f45e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\src\\utils\\theme.ts": {
+    "mtime": 1784145526.6061957,
+    "ast_hash": "b6aa025338ca37e1474d2214723deb7d",
+    "semantic_hash": "b6aa025338ca37e1474d2214723deb7d"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\tailwind.config.js": {
+    "mtime": 1784140308.8109112,
+    "ast_hash": "6023a2bd408bc9ec6d6758ada6ce1d88",
+    "semantic_hash": "6023a2bd408bc9ec6d6758ada6ce1d88"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\tsconfig.json": {
+    "mtime": 1784058460.0792875,
+    "ast_hash": "0ae30e40e3c5158b36aa279e47ca6e8c",
+    "semantic_hash": "0ae30e40e3c5158b36aa279e47ca6e8c"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\tsconfig.node.json": {
+    "mtime": 1784059497.4013684,
+    "ast_hash": "767b2e9abe6452170cdc399ca052cfbc",
+    "semantic_hash": "767b2e9abe6452170cdc399ca052cfbc"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\vite.config.ts": {
+    "mtime": 1784058458.5285518,
+    "ast_hash": "cd4c652da2111166bb6c15ba9e1e5468",
+    "semantic_hash": "cd4c652da2111166bb6c15ba9e1e5468"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\generate_data.py": {
+    "mtime": 1784144971.0715148,
+    "ast_hash": "57bdb244e0d5c40e888dc47f163dd619",
+    "semantic_hash": "57bdb244e0d5c40e888dc47f163dd619"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\start.sh": {
+    "mtime": 1784144975.2562573,
+    "ast_hash": "fb87f8a466cdc1372cf6a93d0f9ffdab",
+    "semantic_hash": "fb87f8a466cdc1372cf6a93d0f9ffdab"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\.agents\\skills\\ponytail-audit\\SKILL.md": {
+    "mtime": 1784144051.8433669,
+    "ast_hash": "741076540e91247a0bace7b89c27ac6b",
+    "semantic_hash": "741076540e91247a0bace7b89c27ac6b"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\.agents\\skills\\ponytail-debt\\SKILL.md": {
+    "mtime": 1784144051.8443832,
+    "ast_hash": "19c1eef33c9b109abb5805a762a545c8",
+    "semantic_hash": "19c1eef33c9b109abb5805a762a545c8"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\.agents\\skills\\ponytail-gain\\SKILL.md": {
+    "mtime": 1784144051.8453877,
+    "ast_hash": "8f9cd980326238785d2fc23a9cfddc96",
+    "semantic_hash": "8f9cd980326238785d2fc23a9cfddc96"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\.agents\\skills\\ponytail-help\\SKILL.md": {
+    "mtime": 1784144051.8463914,
+    "ast_hash": "25b3214341fdc2f0805d2f8a5da6fefd",
+    "semantic_hash": "25b3214341fdc2f0805d2f8a5da6fefd"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\.agents\\skills\\ponytail-review\\SKILL.md": {
+    "mtime": 1784144051.8473883,
+    "ast_hash": "52f93e973047baa9a906c6dc5879a4a6",
+    "semantic_hash": "52f93e973047baa9a906c6dc5879a4a6"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\.agents\\skills\\ponytail\\SKILL.md": {
+    "mtime": 1784144051.8485465,
+    "ast_hash": "33f013ce03c8c66a6002ef941a433b81",
+    "semantic_hash": "33f013ce03c8c66a6002ef941a433b81"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\AGENTS.md": {
+    "mtime": 1784144051.748321,
+    "ast_hash": "228d722e628b564a86e32fd78ed78df5",
+    "semantic_hash": "228d722e628b564a86e32fd78ed78df5"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\README.md": {
+    "mtime": 1784144981.7449808,
+    "ast_hash": "6e9596871b71842a152d9636dd424e97",
+    "semantic_hash": "6e9596871b71842a152d9636dd424e97"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\backend\\requirements.txt": {
+    "mtime": 1784145124.8712585,
+    "ast_hash": "6c5b0958c25c82a05390b6344a5a378d",
+    "semantic_hash": "6c5b0958c25c82a05390b6344a5a378d"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\data\\ALL_BUSINESS_QUESTIONS.md": {
+    "mtime": 1784061439.7984955,
+    "ast_hash": "8aa26bd5e7f5ac5a07f7b3572f8d2c9b",
+    "semantic_hash": "8aa26bd5e7f5ac5a07f7b3572f8d2c9b"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\data\\BUSINESS_QUESTIONS.md": {
+    "mtime": 1784053751.71281,
+    "ast_hash": "86997d7d9d229ec0010a85061fe75a32",
+    "semantic_hash": "86997d7d9d229ec0010a85061fe75a32"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\data\\DATA_SPEC.md": {
+    "mtime": 1784061508.7134674,
+    "ast_hash": "9bf1a7f273c772975aad9e7202cd232f",
+    "semantic_hash": "9bf1a7f273c772975aad9e7202cd232f"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\data\\QUESTION_DATA_MAPPING.md": {
+    "mtime": 1784061533.870616,
+    "ast_hash": "ed4e56d7e56fd6abbfed9fa25a97bcfd",
+    "semantic_hash": "ed4e56d7e56fd6abbfed9fa25a97bcfd"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\frontend\\index.html": {
+    "mtime": 1784058466.140742,
+    "ast_hash": "016c726f5a64623e8e932b5c73babc7f",
+    "semantic_hash": "016c726f5a64623e8e932b5c73babc7f"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\BUSINESS_PROCESSES.md": {
+    "mtime": 1784058220.4754803,
+    "ast_hash": "e2d423e7aedb3466b5fb3edcb909c833",
+    "semantic_hash": "e2d423e7aedb3466b5fb3edcb909c833"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\MATERIALS.md": {
+    "mtime": 1784058168.3641143,
+    "ast_hash": "4eb8ba90579215cfbca90c205a3f1f8e",
+    "semantic_hash": "4eb8ba90579215cfbca90c205a3f1f8e"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\QUALITY_STANDARDS.md": {
+    "mtime": 1784058191.5252094,
+    "ast_hash": "9f9a5365d729e9508b597a4377ffc45b",
+    "semantic_hash": "9f9a5365d729e9508b597a4377ffc45b"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\RISKS.md": {
+    "mtime": 1784058309.6012914,
+    "ast_hash": "7d65473ce02f6ad1fddaba3ad151e961",
+    "semantic_hash": "7d65473ce02f6ad1fddaba3ad151e961"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\SQL_PATTERNS.md": {
+    "mtime": 1784058256.1190948,
+    "ast_hash": "72f69609331dddd939bbb18b172b2f68",
+    "semantic_hash": "72f69609331dddd939bbb18b172b2f68"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\SUPPLIERS.md": {
+    "mtime": 1784058282.7254405,
+    "ast_hash": "e753fedb09e6f6ecd4fb66d45b4d87ea",
+    "semantic_hash": "e753fedb09e6f6ecd4fb66d45b4d87ea"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\TECHNOLOGY.md": {
+    "mtime": 1784058140.2508578,
+    "ast_hash": "fc2a97207b7b33c678c6154c9b92a7ba",
+    "semantic_hash": "fc2a97207b7b33c678c6154c9b92a7ba"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\knowledge\\TERMINOLOGY.md": {
+    "mtime": 1784058236.4103816,
+    "ast_hash": "057bda30b06cbfe0e9246b00001402cd",
+    "semantic_hash": "057bda30b06cbfe0e9246b00001402cd"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\requirements.txt": {
+    "mtime": 1784145122.8610098,
+    "ast_hash": "c0883aee812e7166f75ba162913c5b48",
+    "semantic_hash": "c0883aee812e7166f75ba162913c5b48"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\REPORT.md": {
+    "mtime": 1784053132.288774,
+    "ast_hash": "637382e93b008d733be910ce9ae0d3fc",
+    "semantic_hash": "637382e93b008d733be910ce9ae0d3fc"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\brief.md": {
+    "mtime": 1784052016.2854114,
+    "ast_hash": "c2a1ca26f17c0f4b07f589259bf97d48",
+    "semantic_hash": "c2a1ca26f17c0f4b07f589259bf97d48"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\findings\\F1.md": {
+    "mtime": 1784052520.958023,
+    "ast_hash": "aaa31970cca39fff5585676978884d6a",
+    "semantic_hash": "aaa31970cca39fff5585676978884d6a"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\findings\\F2.md": {
+    "mtime": 1784053004.804881,
+    "ast_hash": "537c292f13feb0d146a738c2bcbff40d",
+    "semantic_hash": "537c292f13feb0d146a738c2bcbff40d"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\findings\\F3.md": {
+    "mtime": 1784052506.0105753,
+    "ast_hash": "1878bb90042cb51f25b6805c445b6cac",
+    "semantic_hash": "1878bb90042cb51f25b6805c445b6cac"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\findings\\F4.md": {
+    "mtime": 1784052268.882388,
+    "ast_hash": "1b357007801f0d82c195d881de5e8d23",
+    "semantic_hash": "1b357007801f0d82c195d881de5e8d23"
+  },
+  "C:\\Users\\Epoly\\Desktop\\VS\\PEK\\research\\generative-bi-pitch\\findings\\F5.md": {
+    "mtime": 1784052457.826449,
+    "ast_hash": "24dd27c5f544b3df438c30529b47f1e3",
+    "semantic_hash": "24dd27c5f544b3df438c30529b47f1e3"
+  }
+}

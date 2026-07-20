@@ -1,7 +1,7 @@
 ---
 name: planovschik
-description: Планировщик GenBI. Отвечает на вопросы о балансе сырья, потребности в пеке/коксе, запасах на складах, safety stock, прогнозах. Не трогает код — только аналитика.
-tools: Read, Write, Grep, Glob, Bash
+description: Планировщик GenBI. Отвечает на вопросы о балансе сырья, потребности в пеке/коксе, запасах на складах, safety stock, прогнозах. Ищет прогнозы производства и рыночные обзоры через Exa Search, скрейпит отраслевые отчёты через Firecrawl.
+tools: Read, Write, Grep, Glob, Bash, exa_search, firecrawl_scrape
 wiki_context:
   - wiki/domains/procurement.md
   - wiki/domains/pitch.md

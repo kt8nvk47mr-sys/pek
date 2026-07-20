@@ -2,7 +2,7 @@
 title: Wiki Log
 type: spec
 created: 2026-07-16
-updated: 2026-07-17
+updated: 2026-07-20
 sources: []
 tags: [wiki, log]
 ---
@@ -60,3 +60,29 @@ Append-only лог всех wiki-операций. Формат:
 ## [2026-07-16 15:00] create | specs/nl-to-sql.md | спецификация NL→SQL движка: промпт, few-shot, безопасность
 ## [2026-07-16 15:00] create | specs/orchestrator.md | спецификация оркестратора: маршрутизация, multi-agent синтез
 ## [2026-07-16 15:00] update | index.md | добавлены 4 ADR и 3 спеки в каталог
+## [2026-07-18 00:00] update | ALL_BUSINESS_QUESTIONS.md + QUESTION_DATA_MAPPING.md | обновлены статусы F1-F12 с ✗ на ✓ (данные contract_pricing_formulas есть в БД: 6 записей). Покрытие MVP: 56% → 74%. Пробелы: A6 (LME), Q3 (production_log), S1/A5 (2+ года истории цен)
+## [2026-07-18 00:00] create | specs/lme-prices-spec.md | спецификация витрины LME Prices: структура таблицы, семпл 55 записей, SQL-паттерны для корреляции и индексации
+## [2026-07-18 00:00] update | DATA_SPEC.md | добавлена §12 lme_prices (11 полей) + связи с market_prices и contract_pricing_formulas
+## [2026-07-18 00:00] create | specs/production-log-spec.md | спецификация витрины Production Log: структура 18 полей, семпл 23 инцидента, SQL-паттерны для корреляции зольность vs инциденты
+## [2026-07-18 00:00] update | DATA_SPEC.md | добавлена §13 production_log (18 полей) + связи с quality, production_plan, suppliers. Покрытие MVP: 74% → 74% (Q3: ✗ → ⚠)
+## [2026-07-18 00:00] update | DATA_SPEC.md | добавлен §11 petroleum_coke (14 полей), обновлена таблица приоритетов (14 датасетов), обновлена классификация MVP/Post-MVP/Витрины
+## [2026-07-18 00:00] update | gap-analyst.md | обновлена таблица агентов: 14 таблиц (добавлены lme_prices, production_log, global_trade_flows)
+## [2026-07-18 00:00] summary | Полная спецификация данных: 14 таблиц, 13 семплов CSV, 2 спеки витрин (lme_prices, production_log) для IT-отдела. Покрытие: 49/66 (74%) ✓, 16/66 (24%) ⚠, 1/66 (2%) ✗
+## [2026-07-18 00:00] create | pitch_bi.db | Полная SQLite база: 14 таблиц, 22 индекса, 697 строк. Создана скриптом scripts/create_full_db.py
+## [2026-07-18 00:00] create | specs/data-model.md | ER-диаграмма Mermaid: все 14 таблиц, связи, статистика. Схема для документации и IT-отдела
+## [2026-07-18 00:00] update | suppliers.csv | Расширение справочника поставщиков: 7 → 12 записей (добавлены ExxonMobil, JFE Chemical, GrafTech, Rosneft, Лукойл). Полный цикл: DATA_SPEC.md, database.md, gap-analyst, create_full_db.py, data-model.md
+## [2026-07-18 00:00] create | global_trade_flows.csv | Создан семпл: 17 записей (торговые потоки алюминия, глинозёма, бокситов). Добавлена §14 в DATA_SPEC.md, обновлён data-model.md
+## [2026-07-18 00:00] create | exchange_rates.csv | Создан семпл: 46 записей (курсы USD/RUB, EUR/RUB, USD/CNY за 2024-2025). Добавлена §15 в DATA_SPEC.md
+## [2026-07-18 00:00] create | baaninfo_prices.csv | Создан семпл: 30 записей (котировки пека и кокса BaanInfo за 2024-2025). Добавлена §16 в DATA_SPEC.md
+## [2026-07-18 00:00] create | argus_prices.csv | Создан семпл: 26 записей (котировки пека, кокса, глинозёма Argus Media за 2024-2025). Добавлена §17 в DATA_SPEC.md
+## [2026-07-18 00:00] summary | Полная модель данных: 17 таблиц, 17 семплов CSV, 821 строка. Классификация: 6 MVP + 5 Post-MVP + 3 внешних + 2 витрины + 1 торговые потоки
+## [2026-07-20 00:00] update | adr/001-stack-choice.md | Исправлен заголовок: "vanilla JS" → "React" (соответствует кодовой базе)
+## [2026-07-20 00:00] update | index.md | Исправлено количество таблиц: 12 → 17
+## [2026-07-20 00:00] update | specs/data-pipeline.md | Удалена несуществующая таблица alert_states с китайским текстом, добавлено примечание о семплах
+## [2026-07-20 00:00] update | gap-analyst.md | Исправлено количество таблиц: 11 → 17
+## [2026-07-20 18:00] update | orchestrator.md, gap-analyst.md, index.md, daily-briefing.md | Раунд 3 аудита: исправлены case wiki/ADR→adr, количества таблиц 12→17 и агентов 16→19/7
+## [2026-07-20 18:00] update | data-pipeline.md | Удалена несуществующая таблица alert_states, добавлено примечание о семпл-данных
+## [2026-07-20 18:00] update | adr/001-stack-choice.md | Исправлен заголовок: "vanilla JS" → "React"
+## [2026-07-20 18:00] update | risk-check.md, daily-briefing.md | Сверены количества агентов с routing table
+## [2026-07-20 19:00] ingest | knowledge/ALUMINUM_PRODUCTION.md | Создан полный обзор цикла производства алюминия (бокситы → глинозём → электролиз → переработка → рецикл). Обновлён TERMINOLOGY.md (новые термины: боксит, Байер, Холл-Эру, криолит, красный шлам и др.)
+## [2026-07-20 19:00] create | domains/aluminum-production.md | Wiki-страница: полный цикл производства алюминия с кросс-ссылками на quality, suppliers, procurement, pricing, risks

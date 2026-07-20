@@ -1,7 +1,7 @@
 """Logistics router: трекинг поставок."""
 from fastapi import APIRouter, Query
 
-from ..services.data_service import get_logistics, count_logistics
+from ..services.data_service import get_logistics, count_logistics, count_logistics_by_status
 
 router = APIRouter()
 
@@ -26,3 +26,8 @@ def list_logistics(
         date_from=date_from, date_to=date_to, search=search,
     )
     return {"items": items, "total": total, "page": page, "page_size": page_size}
+
+
+@router.get("/counts")
+def logistics_counts():
+    return count_logistics_by_status()

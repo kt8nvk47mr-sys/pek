@@ -280,3 +280,42 @@ JOIN production_plan pp ON i.plant = pp.plant
 WHERE i.date = (SELECT MAX(date) FROM inventory)
 GROUP BY i.plant, i.material_type
 ```
+
+---
+
+## 10. Экспортный паритет
+
+### Расчёт экспортного паритета для поставщика
+```sql
+SELECT
+    p.supplier_name,
+    p.price_per_ton AS domestic_price,
+    COALESCE(l.logistics_cost_per_ton, 0) AS logistics_to_port,
+    COALESCE(l.port_charges_per_ton, 0) AS port_charges,
+    COALESCE(l.insurance_per_ton, 0) AS insurance,
+    ROUND(p.price_per_ton
+        + COALESCE(l.logistics_cost_per_ton, 0)
+        + COALESCE(l.port_charges_per_ton, 0)
+        + COALESCE(l.insurance_per_ton, 0), 2) AS export_parity
+FROM purchases p
+LEFT JOIN logistics_costs l ON p.supplier_name = l.supplier_name
+WHERE p.status = 'delivered'
+GROUP BY p.supplier_name
+```
+
+---
+
+## 11. Нетбэк
+
+### Расчёт нетбэка (selling price - all costs)
+```sql
+SELECT
+    p.supplier_name,
+    p.price_per_ton AS purchase_price,
+    mp.price_usd_per_mt AS selling_price_usd,
+    ROUND(mp.price_usd_per_mt * 85 - p.price_per_ton, 2) AS netback_rub,
+    ROUND((mp.price_usd_per_mt * 85 - p.price_per_ton) / p.price_per_ton * 100, 1) AS netback_margin_pct
+FROM purchases p
+JOIN market_prices mp ON strftime('%Y-%m', p.date) = strftime('%Y-%m', mp.date)
+WHERE p.status = 'delivered' AND mp.region = 'Китай'
+```

@@ -6,3 +6,8 @@ SUP-004;Deza;Чехия;Одоловице;60000;85.0;60;4.1;ISO 9001;Jan Novak;
 SUP-005;Rain Carbon;США;Хьюстон;150000;88.0;45;4.3;ISO 9001|OHSAS 18001;John Smith;sales@raincarbon.com;поставка;true;Глобальный поставщик
 SUP-006;Кoppers;США;Питтсбург;100000;86.0;30;4.0;ISO 9001;Mike Brown;koppers@koppers.com;поставка;false;Временно приостановлен
 SUP-007;ЕВРАЗ-ЗапСибКокс;Россия;Нижний Тагил;95000;83.5;30;4.0;ISO 9001;Козлов К.К.;zapSib@evraz.com;поставка|рамочный;true;Внутригрупповой
+SUP-008;ExxonMobil;США;Хьюстон;300000;92.0;60;4.6;ISO 9001|ISO 14001|OHSAS 18001;Sarah Johnson;export@exxonmobil.com;поставка;true;Глобальный лидер, нефтяной кокс
+SUP-009;JFE Chemical;Япония;Токио;180000;89.0;45;4.4;ISO 9001|ISO 14001;Tanaka Kenji;export@jfe-chemical.co.jp;поставка;true;Азиатский поставщик, needle coke
+SUP-010;GrafTech;США;Кливленд;120000;87.0;45;4.2;ISO 9001;David Lee;sales@graftech.com;поставка;true;Графитированный анодный кокс
+SUP-011;Rosneft;Россия;Москва;250000;88.5;30;4.3;ISO 9001|ISO 14001;Иванов И.И.;export@rosneft.ru;поставка|рамочный;true;Крупнейший НК, поставки кокса
+SUP-012;Лукойл;Россия;Москва;200000;86.0;30;4.1;ISO 9001|ISO 14001;Петров П.П.;export@lukoil.ru;поставка|рамочный;true;Нефтяной кокс, sponge/needle/fuel

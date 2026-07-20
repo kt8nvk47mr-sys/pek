@@ -2,7 +2,7 @@
 title: Wiki Index
 type: spec
 created: 2026-07-16
-updated: 2026-07-17
+updated: 2026-07-20
 sources: []
 tags: [wiki, index]
 ---
@@ -25,6 +25,7 @@ tags: [wiki, index]
 | [[domains/pricing]] | Ценообразование: сезонность, экспортный паритет, нетбэк |
 | [[domains/budget]] | Бюджет: расчёт потребности, KPI, стратегии управления ценами |
 | [[domains/risks]] | Риски и compliance: классификация, митигация, инцидент-менеджмент |
+| [[domains/aluminum-production]] | Полный цикл производства алюминия: от бокситов до продукции |
 
 ## Code
 
@@ -35,7 +36,7 @@ tags: [wiki, index]
 | [[code/pricing-engine]] | Формулы ценообразования, расчёты, 62 теста |
 | [[code/routers]] | Обзор 14 роутеров и ~35 эндпоинтов |
 | [[code/frontend-overview]] | React SPA: компоненты, маршруты, API-клиент |
-| [[code/database]] | Схема SQLite: 12 таблиц, связи, колонки |
+| [[code/database]] | Схема SQLite: 17 таблиц, связи, колонки |
 
 ## ADR
 
@@ -50,6 +51,9 @@ tags: [wiki, index]
 
 | Страница | Описание |
 |----------|----------|
+| [[bugs/2026-07-19-round1-security-fixes]] | Раунд 1: 9 критических уязвимостей безопасности |
+| [[bugs/2026-07-20-round2-backend-fixes]] | Раунд 2: 6 backend-багов + 9 фич |
+| [[bugs/2026-07-20-round2-frontend-fixes]] | Раунд 2: dark mode, сортировка, пагинация, a11y |
 
 ## Specs
 
@@ -59,3 +63,15 @@ tags: [wiki, index]
 | [[specs/pricing-engine]] | Формулы fixed/floating/hybrid, sensitivity, backtest |
 | [[specs/nl-to-sql]] | Движок генерации SQL из NL, промпты, валидация |
 | [[specs/orchestrator]] | Маршрутизация, multi-agent синтез, Actor tool |
+| [[specs/pencil-mcp]] | Pencil MCP: UI-прототипирование через .pen файлы, MCP-инструменты, CLI |
+| [[specs/lme-prices-spec]] | Спецификация витрины LME Prices: структура, связи, SQL-паттерны |
+| [[specs/production-log-spec]] | Спецификация витрины Production Log: инциденты, корреляция с качеством |
+| [[specs/data-model]] | Модель данных: ER-диаграмма Mermaid, все 14 таблиц, связи |
+| [[specs/digest-system]] | Система RSS-дайджеста: архитектура, модули, классификация |
+| [[specs/data-pipeline]] | Поток данных: источники → SQLite → API → Frontend |
+
+## Sources
+
+| Страница | Описание |
+|----------|----------|
+| [[sources/index]] | Каталог источников данных: SQLite, RSS, API, env |

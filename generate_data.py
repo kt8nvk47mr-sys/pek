@@ -34,7 +34,7 @@ def generate_purchases(n=60) -> list[dict]:
 
     for i in range(n):
         supplier = random.choice(SUPPLIERS)
-        days_offset = random.randint(0, 540)
+        days_offset = random.randint(0, 900)  # ponytail: расширен диапазон для будущих поставок
         date = start_date + timedelta(days=days_offset)
 
         # Сезонность: Q1 и Q4 дороже
@@ -364,6 +364,39 @@ def generate_logistics(purchases: list[dict]) -> list[dict]:
     return records
 
 
+def generate_global_trade_flows() -> list[dict]:
+    """Генерация данных о мировых потоках пека и кокса."""
+    # ponytail: данные на основе SUPPLIERS.md и рыночной статистики
+    flows = [
+        # Пек: Россия →
+        {"source_country": "Россия", "dest_country": "Китай", "material": "pitch", "volume_tons": 180000, "year": 2025},
+        {"source_country": "Россия", "dest_country": "Индия", "material": "pitch", "volume_tons": 95000, "year": 2025},
+        {"source_country": "Россия", "dest_country": "Европа", "material": "pitch", "volume_tons": 60000, "year": 2025},
+        # Пек: Индия →
+        {"source_country": "Индия", "dest_country": "Китай", "material": "pitch", "volume_tons": 220000, "year": 2025},
+        {"source_country": "Индия", "dest_country": "Ближний Восток", "material": "pitch", "volume_tons": 80000, "year": 2025},
+        # Пек: Европа →
+        {"source_country": "Европа", "dest_country": "Европа", "material": "pitch", "volume_tons": 150000, "year": 2025},
+        {"source_country": "Европа", "dest_country": "Северная Америка", "material": "pitch", "volume_tons": 45000, "year": 2025},
+        # Пек: Северная Америка →
+        {"source_country": "Северная Америка", "dest_country": "Европа", "material": "pitch", "volume_tons": 35000, "year": 2025},
+        {"source_country": "Северная Америка", "dest_country": "Южная Америка", "material": "pitch", "volume_tons": 25000, "year": 2025},
+        # Кокс: США →
+        {"source_country": "США", "dest_country": "Китай", "material": "petcoke", "volume_tons": 450000, "year": 2025},
+        {"source_country": "США", "dest_country": "Индия", "material": "petcoke", "volume_tons": 380000, "year": 2025},
+        {"source_country": "США", "dest_country": "Европа", "material": "petcoke", "volume_tons": 220000, "year": 2025},
+        # Кокс: Саудовская Аравия →
+        {"source_country": "Саудовская Аравия", "dest_country": "Китай", "material": "petcoke", "volume_tons": 350000, "year": 2025},
+        {"source_country": "Саудовская Аравия", "dest_country": "Индия", "material": "petcoke", "volume_tons": 280000, "year": 2025},
+        # Кокс: Россия →
+        {"source_country": "Россия", "dest_country": "Китай", "material": "petcoke", "volume_tons": 200000, "year": 2025},
+        {"source_country": "Россия", "dest_country": "Европа", "material": "petcoke", "volume_tons": 120000, "year": 2025},
+        # Кокс: Китай (внутренний + импорт)
+        {"source_country": "Китай", "dest_country": "Китай", "material": "petcoke", "volume_tons": 800000, "year": 2025},
+    ]
+    return flows
+
+
 def save_datasets():
     """Сохранить все датасеты в CSV."""
     purchases = generate_purchases(60)
@@ -373,6 +406,7 @@ def save_datasets():
     coke_purchases = generate_petroleum_coke(40)
     inventory = generate_inventory(purchases, coke_purchases)
     logistics = generate_logistics(purchases)
+    global_flows = generate_global_trade_flows()
 
     pd.DataFrame(purchases).to_csv(DATA_DIR / "purchases.csv", sep=";", index=False, encoding="utf-8")
     pd.DataFrame(quality).to_csv(DATA_DIR / "quality.csv", sep=";", index=False, encoding="utf-8")
@@ -381,6 +415,7 @@ def save_datasets():
     pd.DataFrame(coke_purchases).to_csv(DATA_DIR / "petroleum_coke.csv", sep=";", index=False, encoding="utf-8")
     pd.DataFrame(inventory).to_csv(DATA_DIR / "inventory.csv", sep=";", index=False, encoding="utf-8")
     pd.DataFrame(logistics).to_csv(DATA_DIR / "logistics.csv", sep=";", index=False, encoding="utf-8")
+    pd.DataFrame(global_flows).to_csv(DATA_DIR / "global_trade_flows.csv", sep=";", index=False, encoding="utf-8")
 
     print(f"Сохранено:")
     print(f"  purchases: {len(purchases)} записей")
@@ -390,6 +425,7 @@ def save_datasets():
     print(f"  petroleum_coke: {len(coke_purchases)} записей")
     print(f"  inventory: {len(inventory)} записей")
     print(f"  logistics: {len(logistics)} записей")
+    print(f"  global_trade_flows: {len(global_flows)} записей")
 
 
 if __name__ == "__main__":

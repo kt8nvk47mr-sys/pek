@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Иконка: Технологии -->
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-tech" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f3e8ff"/>
+      <stop offset="100%" style="stop-color:#e9d5ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#bg-tech)"/>
+  <g transform="translate(16,16)" stroke="#7c3aed" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Atom nucleus -->
+    <circle cx="0" cy="0" r="2.5" fill="#7c3aed" opacity="0.8"/>
+    <!-- Orbits -->
+    <ellipse cx="0" cy="0" rx="10" ry="4" transform="rotate(0)"/>
+    <ellipse cx="0" cy="0" rx="10" ry="4" transform="rotate(60)"/>
+    <ellipse cx="0" cy="0" rx="10" ry="4" transform="rotate(-60)"/>
+    <!-- Electrons -->
+    <circle cx="10" cy="0" r="1.5" fill="#7c3aed" opacity="0.6"/>
+    <circle cx="-5" cy="8.66" r="1.5" fill="#7c3aed" opacity="0.6"/>
+    <circle cx="-5" cy="-8.66" r="1.5" fill="#7c3aed" opacity="0.6"/>
+  </g>
+</svg>

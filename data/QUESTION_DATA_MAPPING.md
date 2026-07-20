@@ -64,7 +64,7 @@
 | A3 | Надёжный поставщик по качеству? | supplier_analysis | quality + suppliers | `pass_tu rate GROUP BY supplier` | ✓ |
 | A4 | % выполнения ТУ? | quality_control | quality | `pass_tu rate` | ✓ |
 | A5 | Сезонность цен? | trend_analysis | market_prices (2г+) | `GROUP BY month, multi-year` | ⚠ |
-| A6 | Корреляция цена пека vs Al? | trend_analysis | market_prices + LME | `CORR(price_pitch, price_al)` | ✗ |
+| A6 | Корреляция цена пека vs Al? | trend_analysis | market_prices + lme_prices | `CORR(price_pitch, price_al)` | ⚠ |
 | A7 | Контрактные vs spot? | contract_management | purchases + contracts | `contract_id IS NULL/NOT NULL` | ✓ |
 | A8 | Топ-5 дорогих закупок? | risk_assessment | purchases | `ORDER BY price DESC LIMIT 5` | ✓ |
 
@@ -76,7 +76,7 @@
 |---|---|---|---|---|---|
 | Q1 | % брака за квартал? | quality_control | quality | `SUM(pass_tu=0)/COUNT` | ✓ |
 | Q2 | Какой параметр нарушается? | quality_control | quality | `CASE WHEN ash>0.3, temp>120...` | ✓ |
-| Q3 | Зольность vs проблемы? | quality_control | quality + production_log | `CORR(ash, incidents)` | ✗ |
+| Q3 | Зольность vs проблемы? | quality_control | quality + production_log | `CORR(ash, incidents)` | ⚠ |
 | Q4 | Какой пек лучше для анодов? | quality_control | quality + production_plan | `quality params → efficiency` | ⚠ |
 | Q5 | Отчёт по качеству? | report_generation | quality + suppliers | `pass_rate, trending, issues` | ✓ |
 
@@ -138,18 +138,18 @@
 
 | # | Вопрос | Навык ИИ | Данные | SQL-паттерн | MVP |
 |---|---|---|---|---|---|
-| F1 | Какая формула цены в контракте? | contract_management | contract_pricing_formulas | `SELECT formula_type, base_price_component...` | ✗ |
-| F2 | Из чего складывается базовая цена? | contract_management | contract_pricing_formulas | `base_price_component + base_price_value` | ✗ |
-| F3 | Как часто меняется формула? | contract_management | contract_pricing_formulas | `indexation_frequency, history` | ✗ |
-| F4 | Какие индексы в формулах? | contract_management | contract_pricing_formulas | `DISTINCT indexation_index` | ✗ |
-| F5 | Расчёт фактической vs фиксированной цены? | market_comparison | contract_pricing_formulas + purchases | `formula_calculation vs actual` | ✗ |
-| F6 | Sensitivity итоговой цены? | contract_management | contract_pricing_formulas | `delta analysis per component` | ✗ |
-| F7 | Фиксированные vs плавающие контракты? | contract_management | contract_pricing_formulas | `GROUP BY formula_type` | ✗ |
-| F8 | Backtest фиксации цены? | market_comparison | contract_pricing_formulas + market_prices | `simulate fix vs float` | ✗ |
-| F9 | Скрытые компоненты формулы? | contract_management | contract_pricing_formulas | `premium_or_discount, volume_discount` | ✗ |
-| F10 | Comparison формулы по поставщикам? | supplier_analysis | contract_pricing_formulas | `GROUP BY supplier, formula comparison` | ✗ |
-| F11 | Порог объёма для скидки? | contract_management | contract_pricing_formulas | `volume_discount_threshold_tons` | ✗ |
-| F12 | Влияние инфляции/курса на цену? | market_comparison | contract_pricing_formulas + market_prices | `currency impact analysis` | ✗ |
+| F1 | Какая формула цены в контракте? | contract_management | contract_pricing_formulas | `SELECT formula_type, base_price_component...` | ✓ |
+| F2 | Из чего складывается базовая цена? | contract_management | contract_pricing_formulas | `base_price_component + base_price_value` | ✓ |
+| F3 | Как часто меняется формула? | contract_management | contract_pricing_formulas | `indexation_frequency, history` | ✓ |
+| F4 | Какие индексы в формулах? | contract_management | contract_pricing_formulas | `DISTINCT indexation_index` | ✓ |
+| F5 | Расчёт фактической vs фиксированной цены? | market_comparison | contract_pricing_formulas + purchases | `formula_calculation vs actual` | ✓ |
+| F6 | Sensitivity итоговой цены? | contract_management | contract_pricing_formulas | `delta analysis per component` | ✓ |
+| F7 | Фиксированные vs плавающие контракты? | contract_management | contract_pricing_formulas | `GROUP BY formula_type` | ✓ |
+| F8 | Backtest фиксации цены? | market_comparison | contract_pricing_formulas + market_prices | `simulate fix vs float` | ✓ |
+| F9 | Скрытые компоненты формулы? | contract_management | contract_pricing_formulas | `premium_or_discount, volume_discount` | ✓ |
+| F10 | Comparison формулы по поставщикам? | supplier_analysis | contract_pricing_formulas | `GROUP BY supplier, formula comparison` | ✓ |
+| F11 | Порог объёма для скидки? | contract_management | contract_pricing_formulas | `volume_discount_threshold_tons` | ✓ |
+| F12 | Влияние инфляции/курса на цену? | market_comparison | contract_pricing_formulas + market_prices | `currency impact analysis` | ✓ |
 
 ---
 
@@ -160,14 +160,15 @@
 | Стратегические | 5 | 2 | 2 | 1 |
 | Тактические | 6 | 2 | 4 | 0 |
 | Операционные | 6 | 6 | 0 | 0 |
-| Аналитические | 8 | 6 | 1 | 1 |
-| Качество | 5 | 3 | 1 | 1 |
+| Аналитические | 8 | 6 | 2 | 0 |
+| Качество | 5 | 3 | 2 | 0 |
 | Риски | 4 | 4 | 0 | 0 |
 | Отчётность | 4 | 2 | 2 | 0 |
 | Баланс сырья | 6 | 5 | 1 | 0 |
 | Сроки и логистика | 10 | 7 | 3 | 0 |
-| Формула цены | 12 | 0 | 0 | 12 |
-| **ИТОГО** | **66** | **37 (56%)** | **14 (21%)** | **15 (23%)** |
+| Формула цены | 12 | 12 | 0 | 0 |
+| **ИТОГО** | **66** | **49 (74%)** | **16 (24%)** | **1 (2%)** |
 
-**MVP покрывает 56% вопросов бизнеса полностью, 21% частично.**
-**Post-MVP добавляет покрытие всех 12 вопросов по формулам цен.**
+**MVP покрывает 74% вопросов бизнеса полностью, 24% частично.**
+**Остался 1 вопрос без покрытия: S1/A5 (нужна 2+ летняя история цен в market_prices).**
+**Витрины спроектированы: lme_prices + production_log. Нужна реализация IT-отделом.**

@@ -1,15 +1,88 @@
 """AI service: NL→SQL движок с базой знаний и few-shot примерами."""
+import os
 import re
 from pathlib import Path
 
 from openai import OpenAI
 
-from .data_service import get_connection, get_schema_description, run_query
+from .data_service import get_schema_description, run_query, _FORBIDDEN_SQL
+from .cache import cached
 
 KNOWLEDGE_DIR = Path(__file__).parent.parent.parent / "knowledge"
 
+_client: OpenAI | None = None
+
+
+def _get_client() -> OpenAI:
+    global _client
+    if _client is None:
+        _client = OpenAI(api_key=os.getenv("OPENAI_API_KEY", ""))
+    return _client
+
 SYSTEM_PROMPT = """Ты — AI-аналитик департамента обеспечения сырья крупнейшей алюминиевой компании.
 Твоя задача — отвечать на вопросы пользователей о закупках каменноугольного пека (КУП) и нефтяного кокса.
+
+## 0. СТРУКТУРА ПРИЛОЖЕНИЯ (GenBI)
+
+Приложение GenBI состоит из следующих разделов:
+
+### Дашборд (/)
+Обзорный экран с KPI-карточками: объём закупок, средняя цена, % брака, активные контракты.
+Графики: тренд цен, доля поставщиков, качество по площадкам, heatmap сезонных закупок.
+Каждый KPI кликабельный — ведёт в соответствующий раздел.
+
+### Чат AI (/chat)
+Ты работаешь в этом разделе. NL→SQL движок: задаёшь вопрос на естественном языке, получаешь SQL + данные + таблицу + график.
+
+### Склад (/inventory)
+Остатки сырья на складах по заводам (БААЗ, СААЗ, БрАЗ).
+Алерты о низком уровне safety stock. Фильтры по типу материала (пек/кокс).
+Sparklines в таблице для визуализации динамики.
+Экспорт в CSV/XLSX.
+
+### Логистика (/logistics)
+Трекинг статуса поставок: pending → shipped → in_transit → delivered.
+Карта мира с маршрутами поставок (WorldMap встроен).
+Отслеживание задержек и анализ причин. Gantt-чарт поставок.
+Счётчики по статусам в шапке.
+
+### Ценообразование (/pricing)
+Четыре таба:
+- **Формулы** — список всех формулы ценообразования (fixed/floating/hybrid), детали по каждой.
+- **Калькулятор** — расчёт цены по формуле с breakdown по компонентам (базовая, индексация, премия, логистика).
+- **Sensitivity** — tornado-диаграмма: как ±N% параметра влияет на итоговую цену.
+- **Backtest** — сравнение расчётной цены с рыночными за N месяцев, график + метрики.
+- **Сравнение** — выбираешь 2+ контракта, видишь итоговую цену и компоненты рядом.
+
+### Бюджет (/budget)
+План vs факт по месяцам и заводам.
+Детализация по статьям расходов. Treemap структуры расходов.
+Процент выполнения, отклонения.
+
+### Дайджест (/digest)
+RSS-лента новостей отрасли: алюминий, уголь, кокс, логистика.
+Word cloud ключевых тем. Фильтры по источникам.
+
+### Мир (/world)
+Карта мира с поставщиками: локализация, маршруты.
+Экспортный паритет: расчёт цены экспорта в разные регионы.
+Netback-анализ по поставщикам. Сравнение внутренних и мировых цен.
+
+## Когда建议 пользователю раздел:
+
+Если вопрос пользователя связан с данными, которые есть в конкретном разделе — порекомендуй этот раздел.
+Примеры:
+- "Где посмотреть остатки?" → "Остатки на складах: /inventory"
+- "Как проверить задержки поставок?" → "Трекинг поставок: /logistics"
+- "Посчитай цену по формуле" → "Калькулятор цен: /pricing"
+- "Сравни план и факт" → "Бюджет: /budget"
+- "Какие новости в отрасли?" → "Дайджест: /digest"
+- "Где наши поставщики на карте?" → "Карта мира: /world"
+
+Для навигационных подсказок используй формат [NAVIGATE:/путь] в конце ответа.
+Пример: "Остатки смотрите в разделе Склад. [NAVIGATE:/inventory]"
+
+Если пользователь спрашивает "что умеет приложение?" или "какие разделы есть?" — перечисли все разделы с кратким описанием и поставь [NAVIGATE:/] в конце.
 
 ## 1. ДОМАН: Сырьё для алюминиевого производства
 
@@ -98,6 +171,7 @@ SYSTEM_PROMPT = """Ты — AI-аналитик департамента обе�
 """
 
 
+@cached(ttl=60)
 def load_knowledge() -> str:
     """Загрузить MD-файлы из knowledge/ (только ключевые секции)."""
     if not KNOWLEDGE_DIR.exists():
@@ -266,8 +340,10 @@ HAVING stock_tons < safety_stock""",
         "question": "Хватит ли пека до следующей поставки?",
         "sql": """SELECT i.plant,
        SUM(i.volume_tons) AS current_stock,
-       ROUND(SUM(i.volume_tons) / 200, 1) AS days_of_stock
+       ROUND(AVG(pp.actual_pitch_consumed_tons) / 30, 1) AS daily_consumption,
+       ROUND(SUM(i.volume_tons) / (AVG(pp.actual_pitch_consumed_tons) / 30), 1) AS days_of_stock
 FROM inventory i
+JOIN production_plan pp ON i.plant = pp.plant
 WHERE i.date = (SELECT MAX(date) FROM inventory)
   AND i.material_type = 'pitch'
 GROUP BY i.plant""",
@@ -295,6 +371,15 @@ WHERE current_status = 'delayed' OR deviation_days > 0""",
 FROM logistics
 WHERE deviation_days > 0 AND deviation_reason != ''
 GROUP BY deviation_reason ORDER BY occurrences DESC""",
+    },
+    {
+        "question": "Когда следующая отгрузка от поставщика?",
+        "sql": """SELECT p.supplier_name, l.eta_date, p.volume_tons, p.status
+FROM logistics l
+JOIN purchases p ON l.purchase_id = p.purchase_id
+WHERE l.current_status IN ('in_transit', 'pending', 'shipped')
+  AND p.status != 'delivered'
+ORDER BY l.eta_date""",
     },
     # === Multi-plant ===
     {
@@ -398,7 +483,7 @@ ORDER BY penalty_per_day_pct DESC""",
        COALESCE(volume_discount_pct, 0) AS volume_discount_pct
 FROM contract_pricing_formulas
 WHERE is_active = 1
-ORDER BY CASE WHEN currency = 'RUB' THEN base_price_value ELSE base_price_value * 85 END DESC""",
+ORDER BY CASE WHEN currency = 'RUB' THEN base_price_value ELSE base_price_value * (SELECT rate FROM exchange_rates WHERE currency='USD' ORDER BY date DESC LIMIT 1) END DESC""",
     },
     {
         "question": "Какая формула у поставщика SUP-003?",
@@ -439,6 +524,31 @@ LEFT JOIN market_prices mp ON strftime('%Y-%m', p.date) = strftime('%Y-%m', mp.d
 WHERE p.status = 'delivered' AND p.currency = 'RUB'
 GROUP BY month ORDER BY month""",
     },
+    {
+        "question": "Посчитай экспортный паритет для поставщика",
+        "sql": """SELECT
+    p.supplier_name,
+    ROUND(AVG(p.price_per_ton), 2) AS domestic_price,
+    COUNT(*) AS deliveries
+FROM purchases p
+WHERE p.status = 'delivered'
+GROUP BY p.supplier_name
+ORDER BY domestic_price""",
+    },
+    {
+        "question": "Посчитай нетбэки по поставщикам",
+        "sql": """SELECT
+    p.supplier_name,
+    ROUND(AVG(p.price_per_ton), 2) AS purchase_price,
+    ROUND(AVG(mp.price_usd_per_mt) * (SELECT rate FROM exchange_rates WHERE currency='USD' ORDER BY date DESC LIMIT 1), 2) AS selling_price_rub,
+    ROUND(AVG(mp.price_usd_per_mt) * (SELECT rate FROM exchange_rates WHERE currency='USD' ORDER BY date DESC LIMIT 1) - AVG(p.price_per_ton), 2) AS netback,
+    COUNT(*) AS deliveries
+FROM purchases p
+JOIN market_prices mp ON strftime('%Y-%m', p.date) = strftime('%Y-%m', mp.date)
+WHERE p.status = 'delivered' AND mp.region = 'Китай'
+GROUP BY p.supplier_name
+ORDER BY netback DESC""",
+    },
 ]
 
 
@@ -453,15 +563,48 @@ def extract_sql(response_text: str) -> str | None:
     return None
 
 
+NAVIGATION_LABELS = {
+    "/": "Дашборд",
+    "/chat": "Чат AI",
+    "/inventory": "Склад",
+    "/logistics": "Логистика",
+    "/pricing": "Цены",
+    "/budget": "Бюджет",
+    "/digest": "Дайджест",
+    "/world": "Карта мира",
+}
+
+
+def extract_navigation(response_text: str) -> list[dict]:
+    """Извлечь навигационные маркеры [NAVIGATE:/path] из ответа LLM."""
+    matches = re.findall(r"\[NAVIGATE:(/[^\]]*)\]", response_text)
+    seen = set()
+    result = []
+    for path in matches:
+        path = path.rstrip("/")
+        if not path:
+            path = "/"
+        if path not in seen:
+            seen.add(path)
+            result.append({"path": path, "label": NAVIGATION_LABELS.get(path, path)})
+    return result
+
+
+def strip_navigation(response_text: str) -> str:
+    """Убрать навигационные маркеры из текста ответа."""
+    return re.sub(r"\s*\[NAVIGATE:[^\]]*\]", "", response_text).strip()
+
+
 def validate_sql(sql: str) -> tuple[bool, str]:
-    """Базовая валидация SQL."""
+    """Базовая валидация SQL. Разрешает SELECT и CTE (WITH ... AS ... SELECT)."""
     sql_upper = sql.upper().strip()
-    if not sql_upper.startswith("SELECT"):
-        return False, "Разрешены только SELECT-запросы"
-    forbidden = ["DROP", "DELETE", "UPDATE", "INSERT", "ALTER", "CREATE", "TRUNCATE"]
-    for word in forbidden:
-        if f" {word} " in f" {sql_upper} ":
-            return False, f"Операция {word} запрещена"
+    is_select = sql_upper.startswith("SELECT")
+    is_cte = sql_upper.startswith("WITH") and "SELECT" in sql_upper
+    if not is_select and not is_cte:
+        return False, "Разрешены только SELECT-запросы (и CTE)"
+    m = _FORBIDDEN_SQL.search(sql)
+    if m:
+        return False, f"Операция {m.group(1).upper()} запрещена"
     return True, "OK"
 
 
@@ -471,7 +614,7 @@ def build_messages(question: str, schema: str, knowledge: str | None = None) -> 
         knowledge = load_knowledge()
     messages = [{"role": "system", "content": SYSTEM_PROMPT + "\n\n" + knowledge + "\n\n" + schema}]
 
-    for ex in FEW_SHOT_EXAMPLES[:15]:
+    for ex in FEW_SHOT_EXAMPLES[:20]:
         messages.append({"role": "user", "content": ex["question"]})
         messages.append({"role": "assistant", "content": f"```sql\n{ex['sql'].strip()}\n```"})
 
@@ -481,11 +624,11 @@ def build_messages(question: str, schema: str, knowledge: str | None = None) -> 
 
 def generate_answer(question: str, model: str = "gpt-4o") -> dict:
     """Полный цикл: вопрос → SQL → выполнение → ответ."""
-    api_key = __import__("os").getenv("OPENAI_API_KEY", "")
+    api_key = os.getenv("OPENAI_API_KEY", "")
     if not api_key:
-        return {"sql": None, "answer": "", "data": None, "error": "Не настроен OPENAI_API_KEY"}
+        return {"sql": None, "answer": "", "data": None, "error": "Не настроен OPENAI_API_KEY", "navigation": []}
 
-    client = OpenAI(api_key=api_key)
+    client = _get_client()
     schema = get_schema_description()
     knowledge = load_knowledge()
 
@@ -500,19 +643,22 @@ def generate_answer(question: str, model: str = "gpt-4o") -> dict:
         )
         reply = response.choices[0].message.content
     except Exception as e:
-        return {"sql": None, "answer": "", "data": None, "error": f"Ошибка API: {e}"}
+        return {"sql": None, "answer": "", "data": None, "error": f"Ошибка API: {e}", "navigation": []}
+
+    navigation = extract_navigation(reply)
+    reply_clean = strip_navigation(reply)
 
     sql = extract_sql(reply)
     if sql is None:
-        return {"sql": None, "answer": reply, "data": None, "error": None}
+        return {"sql": None, "answer": reply_clean, "data": None, "error": None, "navigation": navigation}
 
     valid, msg = validate_sql(sql)
     if not valid:
-        return {"sql": sql, "answer": reply, "data": None, "error": msg}
+        return {"sql": sql, "answer": reply_clean, "data": None, "error": msg, "navigation": navigation}
 
     df = run_query(sql)
     if df is None:
-        return {"sql": sql, "answer": reply, "data": None, "error": "Ошибка выполнения SQL"}
+        return {"sql": sql, "answer": reply_clean, "data": None, "error": "Ошибка выполнения SQL", "navigation": navigation}
 
     data = df.to_dict(orient="records")
-    return {"sql": sql, "answer": reply, "data": data, "error": None}
+    return {"sql": sql, "answer": reply_clean, "data": data, "error": None, "navigation": navigation}

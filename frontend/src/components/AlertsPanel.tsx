@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import { getAlerts, getAlertsSummary } from '../api/client'
-import type { Alert, AlertsSummary } from '../api/client'
+import { useState } from 'react'
+import { useAlerts, useAlertsSummary } from '../hooks'
 
 const SEVERITY_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
   critical: { color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800', icon: '🔴' },
@@ -16,18 +15,9 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default function AlertsPanel() {
   const [open, setOpen] = useState(false)
-  const [alerts, setAlerts] = useState<Alert[]>([])
-  const [summary, setSummary] = useState<AlertsSummary | null>(null)
 
-  useEffect(() => {
-    getAlertsSummary().then(setSummary)
-  }, [])
-
-  useEffect(() => {
-    if (open) {
-      getAlerts().then(setAlerts)
-    }
-  }, [open])
+  const { data: summary } = useAlertsSummary()
+  const { data: alerts = [] } = useAlerts()
 
   const criticalCount = summary?.critical ?? 0
   const hasAlerts = (summary?.total ?? 0) > 0
@@ -37,7 +27,8 @@ export default function AlertsPanel() {
       {/* Bell button */}
       <button
         onClick={() => setOpen(!open)}
-        className="relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all"
+        className={`relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all duration-200 active:scale-95`}
+        aria-label={`Уведомления${hasAlerts ? ` (${summary!.total})` : ''}`}
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -55,7 +46,7 @@ export default function AlertsPanel() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-50 w-[400px] max-h-[500px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl shadow-2xl overflow-hidden">
+          <div className="absolute right-0 top-full mt-2 z-50 w-[400px] max-w-[calc(100vw-2rem)] max-h-[500px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl shadow-2xl overflow-hidden origin-top-right">
             {/* Header */}
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
               <div className="flex items-center justify-between">
@@ -88,9 +79,12 @@ export default function AlertsPanel() {
                 alerts.map((alert) => {
                   const config = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.info
                   return (
-                    <div key={alert.id} className={`px-5 py-3 border-l-4 ${config.bg}`}>
+                    <div
+                      key={alert.id}
+                      className={`px-5 py-3 border-l-4 ${config.bg} hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors duration-150`}
+                    >
                       <div className="flex items-start gap-2">
-                        <span className="text-sm mt-0.5">{config.icon}</span>
+                        <span className="text-sm mt-0.5 transition-transform duration-200 hover:scale-125">{config.icon}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${

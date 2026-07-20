@@ -1,9 +1,3 @@
-export const typeColors: Record<string, string> = {
-  fixed: 'bg-emerald-100 text-emerald-700',
-  floating: 'bg-amber-100 text-amber-700',
-  hybrid: 'bg-purple-100 text-purple-700',
-}
-
 export const typeLabels: Record<string, string> = {
   fixed: 'Фикс.',
   floating: 'Плавающая',
@@ -28,15 +22,15 @@ export function BreakdownRow({ label, value, currency, accent, isPercent }: {
 
 export function StatCard({ label, value, accent }: { label: string; value: string; accent: string }) {
   const colors: Record<string, string> = {
-    emerald: 'border-emerald-200 bg-emerald-50',
-    red: 'border-red-200 bg-red-50',
-    amber: 'border-amber-200 bg-amber-50',
-    blue: 'border-blue-200 bg-blue-50',
+    emerald: 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950',
+    red: 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950',
+    amber: 'border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950',
+    blue: 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950',
   }
   return (
     <div className={`rounded-2xl border p-4 ${colors[accent] || colors.amber}`}>
-      <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className="text-lg font-bold text-slate-800 mt-1">{value}</p>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">{value}</p>
     </div>
   )
 }

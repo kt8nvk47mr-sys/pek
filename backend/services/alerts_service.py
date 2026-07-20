@@ -5,12 +5,79 @@
 - delivery_delayed: просроченная поставка
 - price_deviation: отклонение цены >15% от рыночной
 """
+import threading
 from dataclasses import dataclass, asdict
-from datetime import date, datetime
+from datetime import datetime
 
 from .db import get_connection
 
 SEVERITY_ORDER = {"critical": 0, "warning": 1, "info": 2}
+
+
+_alert_states_initialized = False
+_init_lock = threading.Lock()
+
+
+def _ensure_alert_states_table():
+    global _alert_states_initialized
+    with _init_lock:
+        if _alert_states_initialized:
+            return
+        conn = get_connection()
+        try:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS alert_states (
+                    alert_id TEXT PRIMARY KEY,
+                    status TEXT NOT NULL DEFAULT 'active',
+                    acknowledged_at TEXT,
+                    dismissed_at TEXT
+                )
+            """)
+            conn.commit()
+        finally:
+            conn.close()
+        _alert_states_initialized = True
+
+
+def acknowledge_alert(alert_id: str) -> dict:
+    _ensure_alert_states_table()
+    conn = get_connection()
+    try:
+        conn.execute("""
+            INSERT OR REPLACE INTO alert_states (alert_id, status, acknowledged_at)
+            VALUES (?, 'acknowledged', ?)
+        """, (alert_id, datetime.now().isoformat()))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"alert_id": alert_id, "status": "acknowledged"}
+
+
+def dismiss_alert(alert_id: str) -> dict:
+    _ensure_alert_states_table()
+    conn = get_connection()
+    try:
+        conn.execute("""
+            INSERT OR REPLACE INTO alert_states (alert_id, status, dismissed_at)
+            VALUES (?, 'dismissed', ?)
+        """, (alert_id, datetime.now().isoformat()))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"alert_id": alert_id, "status": "dismissed"}
+
+
+def get_alert_states(conn=None) -> dict[str, str]:
+    _ensure_alert_states_table()
+    own_conn = conn is None
+    if own_conn:
+        conn = get_connection()
+    try:
+        rows = conn.execute("SELECT alert_id, status FROM alert_states").fetchall()
+    finally:
+        if own_conn:
+            conn.close()
+    return {r[0]: r[1] for r in rows}
 
 
 @dataclass
@@ -24,9 +91,11 @@ class Alert:
     data: dict | None = None
 
 
-def check_inventory_low() -> list[Alert]:
+def check_inventory_low(conn=None) -> list[Alert]:
     """Проверить склады ниже safety stock."""
-    conn = get_connection()
+    own_conn = conn is None
+    if own_conn:
+        conn = get_connection()
     try:
         rows = conn.execute("""
             SELECT plant, warehouse, material_type, material_grade,
@@ -36,7 +105,8 @@ def check_inventory_low() -> list[Alert]:
               AND volume_tons < min_safety_stock_tons
         """).fetchall()
     finally:
-        conn.close()
+        if own_conn:
+            conn.close()
 
     alerts = []
     for r in rows:
@@ -55,9 +125,11 @@ def check_inventory_low() -> list[Alert]:
     return alerts
 
 
-def check_delivery_delays() -> list[Alert]:
+def check_delivery_delays(conn=None) -> list[Alert]:
     """Проверить просроченные поставки."""
-    conn = get_connection()
+    own_conn = conn is None
+    if own_conn:
+        conn = get_connection()
     try:
         rows = conn.execute("""
             SELECT l.purchase_id, l.current_status, l.eta_date,
@@ -69,7 +141,8 @@ def check_delivery_delays() -> list[Alert]:
                OR (l.deviation_days > 0 AND l.current_status != 'arrived')
         """).fetchall()
     finally:
-        conn.close()
+        if own_conn:
+            conn.close()
 
     alerts = []
     for r in rows:
@@ -87,9 +160,11 @@ def check_delivery_delays() -> list[Alert]:
     return alerts
 
 
-def check_price_deviations() -> list[Alert]:
+def check_price_deviations(conn=None) -> list[Alert]:
     """Проверить отклонение цен от рыночных >15%."""
-    conn = get_connection()
+    own_conn = conn is None
+    if own_conn:
+        conn = get_connection()
     try:
         rows = conn.execute("""
             SELECT strftime('%Y-%m', p.date) AS month,
@@ -109,7 +184,8 @@ def check_price_deviations() -> list[Alert]:
             LIMIT 10
         """).fetchall()
     finally:
-        conn.close()
+        if own_conn:
+            conn.close()
 
     alerts = []
     for r in rows:
@@ -129,15 +205,29 @@ def check_price_deviations() -> list[Alert]:
     return alerts
 
 
-def get_all_alerts() -> list[dict]:
+def get_all_alerts(include_dismissed: bool = False) -> list[dict]:
     """Получить все активные алерты, отсортированные по severity."""
-    alerts = []
-    alerts.extend(check_inventory_low())
-    alerts.extend(check_delivery_delays())
-    alerts.extend(check_price_deviations())
+    conn = get_connection()
+    try:
+        alerts = []
+        alerts.extend(check_inventory_low(conn))
+        alerts.extend(check_delivery_delays(conn))
+        alerts.extend(check_price_deviations(conn))
+        states = get_alert_states(conn)
+    finally:
+        conn.close()
 
-    alerts.sort(key=lambda a: SEVERITY_ORDER.get(a.severity, 99))
-    return [asdict(a) for a in alerts]
+    result = []
+    for a in alerts:
+        d = asdict(a)
+        state = states.get(a.id, "active")
+        d["status"] = state
+        if not include_dismissed and state == "dismissed":
+            continue
+        result.append(d)
+
+    result.sort(key=lambda a: SEVERITY_ORDER.get(a.get("severity", ""), 99))
+    return result
 
 
 def get_alerts_summary() -> dict:

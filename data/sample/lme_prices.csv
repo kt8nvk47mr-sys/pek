@@ -1,0 +1,55 @@
+date;metal;contract_month;price_usd_per_ton;currency;exchange;price_type;volume_tons;open_interest;source;notes
+2024-01-02;aluminum;2024-01;2280.50;USD;LME;settlement;142000.00;612000.00;LME Official;Первая сессия года
+2024-01-03;aluminum;2024-01;2295.00;USD;LME;settlement;138000.00;615000.00;LME Official;
+2024-01-04;aluminum;2024-01;2310.75;USD;LME;settlement;145000.00;618000.00;LME Official;
+2024-01-05;aluminum;2024-01;2288.25;USD;LME;settlement;136000.00;620000.00;LME Official;
+2024-01-08;aluminum;2024-01;2305.00;USD;LME;settlement;141000.00;622000.00;LME Official;
+2024-01-09;aluminum;2024-01;2322.50;USD;LME;settlement;148000.00;625000.00;LME Official;
+2024-01-10;aluminum;2024-01;2318.00;USD;LME;settlement;139000.00;623000.00;LME Official;
+2024-01-11;aluminum;2024-01;2335.75;USD;LME;settlement;152000.00;628000.00;LME Official;
+2024-01-12;aluminum;2024-01;2342.00;USD;LME;settlement;144000.00;630000.00;LME Official;
+2024-01-15;aluminum;2024-01;2328.50;USD;LME;settlement;137000.00;627000.00;LME Official;
+2024-01-16;aluminum;2024-01;2345.00;USD;LME;settlement;150000.00;632000.00;LME Official;
+2024-01-17;aluminum;2024-01;2355.25;USD;LME;settlement;146000.00;635000.00;LME Official;
+2024-01-18;aluminum;2024-01;2362.00;USD;LME;settlement;153000.00;638000.00;LME Official;
+2024-01-19;aluminum;2024-01;2348.75;USD;LME;settlement;140000.00;634000.00;LME Official;
+2024-01-22;aluminum;2024-02;2358.00;USD;LME;settlement;147000.00;640000.00;LME Official;Контракт февраль
+2024-01-23;aluminum;2024-02;2372.50;USD;LME;settlement;155000.00;643000.00;LME Official;
+2024-01-24;aluminum;2024-02;2365.00;USD;LME;settlement;142000.00;641000.00;LME Official;
+2024-01-25;aluminum;2024-02;2380.25;USD;LME;settlement;158000.00;646000.00;LME Official;
+2024-01-26;aluminum;2024-02;2375.50;USD;LME;settlement;149000.00;644000.00;LME Official;
+2024-01-29;aluminum;2024-02;2388.00;USD;LME;settlement;151000.00;648000.00;LME Official;
+2024-01-30;aluminum;2024-02;2395.75;USD;LME;settlement;160000.00;651000.00;LME Official;
+2024-01-31;aluminum;2024-02;2402.00;USD;LME;settlement;154000.00;653000.00;LME Official;Конец января
+2024-02-01;aluminum;2024-02;2398.50;USD;LME;settlement;148000.00;650000.00;LME Official;
+2024-02-02;aluminum;2024-02;2415.00;USD;LME;settlement;162000.00;655000.00;LME Official;
+2024-02-05;aluminum;2024-02;2408.25;USD;LME;settlement;153000.00;652000.00;LME Official;
+2024-02-06;aluminum;2024-02;2425.00;USD;LME;settlement;165000.00;658000.00;LME Official;
+2024-02-07;aluminum;2024-02;2432.50;USD;LME;settlement;157000.00;660000.00;LME Official;
+2024-02-08;aluminum;2024-02;2418.75;USD;LME;settlement;145000.00;656000.00;LME Official;
+2024-02-09;aluminum;2024-02;2440.00;USD;LME;settlement;168000.00;663000.00;LME Official;
+2024-02-12;aluminum;2024-02;2435.50;USD;LME;settlement;155000.00;661000.00;LME Official;
+2024-02-13;aluminum;2024-02;2452.00;USD;LME;settlement;170000.00;666000.00;LME Official;
+2024-02-14;aluminum;2024-02;2448.25;USD;LME;settlement;161000.00;664000.00;LME Official;
+2024-02-15;aluminum;2024-02;2460.00;USD;LME;settlement;172000.00;669000.00;LME Official;
+2024-02-16;aluminum;2024-02;2455.75;USD;LME;settlement;158000.00;667000.00;LME Official;
+2024-02-19;aluminum;2024-03;2468.00;USD;LME;settlement;164000.00;672000.00;LME Official;Контракт март
+2024-02-20;aluminum;2024-03;2475.50;USD;LME;settlement;175000.00;675000.00;LME Official;
+2024-02-21;aluminum;2024-03;2482.00;USD;LME;settlement;167000.00;673000.00;LME Official;
+2024-02-22;aluminum;2024-03;2490.25;USD;LME;settlement;178000.00;678000.00;LME Official;
+2024-02-23;aluminum;2024-03;2485.00;USD;LME;settlement;163000.00;676000.00;LME Official;
+2024-02-26;aluminum;2024-03;2498.75;USD;LME;settlement;171000.00;680000.00;LME Official;
+2024-02-27;aluminum;2024-03;2505.00;USD;LME;settlement;180000.00;683000.00;LME Official;
+2024-02-28;aluminum;2024-03;2512.50;USD;LME;settlement;174000.00;685000.00;LME Official;
+2024-02-29;aluminum;2024-03;2508.00;USD;LME;settlement;169000.00;682000.00;LME Official;Конец февраля
+2024-03-01;aluminum;2024-03;2520.00;USD;LME;settlement;182000.00;688000.00;LME Official;
+2024-03-04;aluminum;2024-03;2515.50;USD;LME;settlement;176000.00;686000.00;LME Official;
+2024-03-05;aluminum;2024-03;2532.00;USD;LME;settlement;185000.00;691000.00;LME Official;
+2024-03-06;aluminum;2024-03;2528.75;USD;LME;settlement;173000.00;689000.00;LME Official;
+2024-03-07;aluminum;2024-03;2545.00;USD;LME;settlement;188000.00;694000.00;LME Official;
+2024-03-08;aluminum;2024-03;2538.25;USD;LME;settlement;181000.00;692000.00;LME Official;
+2024-03-11;aluminum;2024-03;2555.00;USD;LME;settlement;190000.00;697000.00;LME Official;
+2024-03-12;aluminum;2024-03;2548.50;USD;LME;settlement;179000.00;695000.00;LME Official;
+2024-03-13;aluminum;2024-03;2562.00;USD;LME;settlement;192000.00;700000.00;LME Official;
+2024-03-14;aluminum;2024-03;2558.75;USD;LME;settlement;184000.00;698000.00;LME Official;
+2024-03-15;aluminum;2024-03;2570.00;USD;LME;settlement;195000.00;703000.00;LME Official;Конец Q1

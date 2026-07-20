@@ -1,0 +1,21 @@
+id	url_or_id	kind	year	title	relevance	credibility	claim_ids	notes
+S001	mining-technology.com/feed/	rss	2026	Mining Technology	medium	medium	C1	уже используется, есть алюминий (EGA, BHP smelter)
+S002	investing.com/rss/news_14.rss	rss	2026	Investing.com Commodities	medium	medium	C2	общий, заголовки без цен
+S003	interfax.ru/rss.asp	rss	2026	Interfax	medium	high	C3	российские новости, санкции
+S004	tass.ru/rss/v2.xml	rss	2026	ТАСС	medium	high	C3	российские новости, энергетика
+S005	kommersant.ru/rss/news.xml	rss	2026	Коммерсантъ	medium	high	C3	бизнес, топливо, санкции
+S006	cbr.ru/scripts/XML_daily.asp	api	2026	ЦБ РФ курсы валют	high	high	C4	рабочий, USD/EUR/CNY/TRY
+S007	world-aluminium.org	site	2026	IAI - International Aluminium Institute	high	high	C5	нет RSS, только сайт
+S008	rusal.com/press-center	section	2026	РУСАЛ пресс-центр	high	high	C5	нет RSS, web-scraping
+S009	norskhydro.com/news	section	2026	Norsk Hydro news	high	medium	C5	нет RSS
+S010	glencore.com/media	section	2026	Glencore media	high	medium	C5	нет RSS
+S011	fastmarkets.com	marketplace	2026	Fastmarkets (платный)	low	low	C6	Al prices, но платный
+S012	metalbulletin.com	付费	2026	Metal Bulletin (платный)	low	low	C6	платный
+S013	argusmedia.com	付费	2026	Argus Media (платный)	low	low	C6	платный
+S014	arxiv.org/rss/cs.ET	rss	2026	arXiv Emerging Tech	low	medium	C7	мало алюминия
+S015	cbr.ru/scripts/XML_daily.asp	api	2026	ЦБ РФ - курсы нефти/газа	low	high	C4	нет в XML, только валюты
+S016	openweathermap.org	api	2026	Погода (Красноярск, Братск)	medium	medium	C8	для прогноза ГЭС, бесплатный API
+S017	moex.com	section	2026	Московская биржа	medium	high	C9	котировки, но таймауты
+S018	tinkoff.ru/investapi	api	2026	Tinkoff Invest API	low	medium	C9	котировки, нужен токен
+S019	selma.e-disclosure.ru	api	2026	СПАРК/Коммерсантъ API	low	medium	C10	корп. данные, платный
+S020	telegram.org	section	2026	Telegram-каналы аналитиков	medium	low	C11	неструктурированные

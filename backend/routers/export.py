@@ -1,12 +1,16 @@
 """Export router: генерация CSV/Excel файлов."""
 import io
+import time
+from collections import defaultdict
 from datetime import date
 
 import pandas as pd
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
 from ..services.data_service import get_connection
+
+_export_hits: dict[str, list[float]] = defaultdict(list)
 
 router = APIRouter()
 
@@ -28,6 +32,7 @@ TABLES = {
 
 @router.get("/{table_name}")
 def export_table(
+    request: Request,
     table_name: str,
     format: str = Query("csv", pattern="^(csv|xlsx)$"),
     status: str | None = Query(None, description="Фильтр по статусу"),
@@ -35,6 +40,14 @@ def export_table(
     supplier: str | None = Query(None, description="Фильтр по поставщику"),
 ):
     """Экспорт таблицы в CSV или Excel."""
+    # Rate limit: 10 exports per minute per IP
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    _export_hits[client_ip] = [t for t in _export_hits[client_ip] if now - t < 60]
+    if len(_export_hits[client_ip]) >= 10:
+        raise HTTPException(status_code=429, detail="Export rate limit exceeded (10/min)")
+    _export_hits[client_ip].append(now)
+
     if table_name not in TABLES:
         return {"error": f"Unknown table: {table_name}. Available: {list(TABLES.keys())}"}
 
@@ -42,7 +55,7 @@ def export_table(
     conditions = []
     params: list = []
 
-    if status and "status" in base_query.lower() or table_name in ("purchases", "petroleum_coke", "logistics"):
+    if status and ("status" in base_query.lower() or table_name in ("purchases", "petroleum_coke", "logistics")):
         if status:
             conditions.append("status = ?")
             params.append(status)
@@ -63,13 +76,18 @@ def export_table(
         else:
             query += " WHERE " + " AND ".join(conditions)
 
+    # Safety limit to prevent OOM on large tables
+    if "LIMIT" not in query.upper():
+        query += " LIMIT 100000"
+
     conn = get_connection()
+    df = None
     try:
         df = pd.read_sql(query, conn, params=params)
     finally:
         conn.close()
 
-    if df.empty:
+    if df is None or df.empty:
         return {"error": "No data to export"}
 
     # Конвертируем NaN → пустая строка

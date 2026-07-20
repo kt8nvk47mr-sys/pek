@@ -1,0 +1,27 @@
+date;product;grade;region;price_usd_per_ton;price_rub_per_ton;currency;basis;assessment;source;notes
+2024-01-15;pitch;calcined;Россия;430.00;38915.00;USD;CIF;Argus Coke & Pitch;Argus Media;Еженедельная оценка
+2024-02-15;pitch;calcined;Россия;435.00;40542.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-03-15;pitch;calcined;Россия;440.00;40836.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-04-15;pitch;calcined;Россия;445.00;41983.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-05-15;pitch;calcined;Россия;450.00;42525.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-06-15;pitch;calcined;Россия;455.00;43150.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-07-15;pitch;calcined;Россия;460.00;44318.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-08-15;pitch;calcined;Россия;465.00;46128.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-09-15;pitch;calcined;Россия;470.00;45825.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-10-15;pitch;calcined;Россия;475.00;45506.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-11-15;pitch;calcined;Россия;480.00;47088.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-12-15;pitch;calcined;Россия;485.00;48597.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2025-01-15;pitch;calcined;Россия;490.00;50127.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2025-02-15;pitch;calcined;Россия;495.00;51579.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2025-03-15;pitch;calcined;Россия;500.00;51550.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2025-04-15;pitch;calcined;Россия;505.00;52977.50;USD;CIF;Argus Coke & Pitch;Argus Media;
+2025-05-15;pitch;calcined;Россия;510.00;53958.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2025-06-15;pitch;calcined;Россия;515.00;55208.00;USD;CIF;Argus Coke & Pitch;Argus Media;
+2024-01-15;coke;anode;Россия;290.00;26245.00;USD;FOB;Argus Carbon;Argus Media;
+2024-06-15;coke;anode;Россия;305.00;29017.50;USD;FOB;Argus Carbon;Argus Media;
+2024-12-15;coke;anode;Россия;320.00;32064.00;USD;FOB;Argus Carbon;Argus Media;
+2025-06-15;coke;anode;Россия;335.00;35912.00;USD;FOB;Argus Carbon;Argus Media;
+2024-01-15;alumina;metallurgical;Россия;380.00;34390.00;USD;FOB;Argus Alumina;Argus Media;
+2024-06-15;alumina;metallurgical;Россия;395.00;37482.50;USD;FOB;Argus Alumina;Argus Media;
+2024-12-15;alumina;metallurgical;Россия;410.00;41082.00;USD;FOB;Argus Alumina;Argus Media;
+2025-06-15;alumina;metallurgical;Россия;425.00;45560.00;USD;FOB;Argus Alumina;Argus Media;

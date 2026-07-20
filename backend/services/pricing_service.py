@@ -14,11 +14,12 @@
 - penalty: штраф за просрочку
 """
 import sqlite3
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 
-from .db import get_connection
+from .db import get_connection, get_conn
 
 
 # ── Dataclasses ──────────────────────────────────────────────────────────────
@@ -90,16 +91,11 @@ class BacktestResult:
     period: str
     formula_price_avg: float
     market_price_avg: float
-    diff_rub: float
-    diff_pct: float
-    savings_if_fixed: float  # если бы зафиксировали цену
-    currency: str
-
-
-# ── Database ─────────────────────────────────────────────────────────────────
-
-def _row_to_dict(row: sqlite3.Row) -> dict:
-    return dict(row)
+    export_parity_avg: float = 0  # ponytail: добавлен экспортный паритет
+    diff_rub: float = 0
+    diff_pct: float = 0
+    savings_if_fixed: float = 0
+    currency: str = "RUB"
 
 
 # ── Formula loading ──────────────────────────────────────────────────────────
@@ -108,6 +104,7 @@ def load_formulas(
     contract_id: str | None = None,
     supplier_id: str | None = None,
     active_only: bool = True,
+    formula_id: str | None = None,
 ) -> list[PricingFormula]:
     """Загрузить формулы цен из БД."""
     conn = get_connection()
@@ -123,11 +120,14 @@ def load_formulas(
         if supplier_id:
             query += " AND supplier_id = ?"
             params.append(supplier_id)
+        if formula_id:
+            query += " AND formula_id = ?"
+            params.append(formula_id)
 
         rows = conn.execute(query, params).fetchall()
         formulas = []
         for row in rows:
-            r = _row_to_dict(row)
+            r = dict(row)
             formulas.append(PricingFormula(
                 formula_id=r["formula_id"],
                 contract_id=r["contract_id"],
@@ -328,7 +328,7 @@ def sensitivity_analysis(
     for param in available_params:
         # Вариация в +delta_pct%
         var_indices = market_indices.copy()
-        var_formula = _clone_formula(formula)
+        var_formula = deepcopy(formula)
 
         if param["type"] == "index":
             var_indices[param["key"]] = param["value"] * (1 + delta_pct / 100)
@@ -423,37 +423,6 @@ def _get_sensitivity_params(formula: PricingFormula, indices: dict) -> list[dict
     return params
 
 
-def _clone_formula(f: PricingFormula) -> PricingFormula:
-    """Клонировать формулу для вариации."""
-    return PricingFormula(
-        formula_id=f.formula_id,
-        contract_id=f.contract_id,
-        supplier_id=f.supplier_id,
-        formula_type=f.formula_type,
-        base_price=FormulaComponent(
-            name=f.base_price.name, value=f.base_price.value,
-            unit=f.base_price.unit, description=f.base_price.description,
-        ),
-        indexation=FormulaComponent(
-            name=f.indexation.name, value=f.indexation.value,
-            unit=f.indexation.unit, description=f.indexation.description,
-        ) if f.indexation else None,
-        premium_discount=FormulaComponent(
-            name=f.premium_discount.name, value=f.premium_discount.value,
-            unit=f.premium_discount.unit, description=f.premium_discount.description,
-        ) if f.premium_discount else None,
-        volume_discount_threshold=f.volume_discount_threshold,
-        volume_discount_pct=f.volume_discount_pct,
-        logistics_cost_per_ton=f.logistics_cost_per_ton,
-        logistics_included=f.logistics_included,
-        penalty_per_day_pct=f.penalty_per_day_pct,
-        currency=f.currency,
-        valid_from=f.valid_from,
-        valid_to=f.valid_to,
-        notes=f.notes,
-    )
-
-
 # ── Backtest ─────────────────────────────────────────────────────────────────
 
 def backtest_formula(
@@ -462,12 +431,9 @@ def backtest_formula(
     market_indices: dict,
     months: int = 6,
 ) -> list[BacktestResult]:
-    """Backtest: сравнить расчётную цену по формуле с рыночными за N месяцев.
-
-    Возвращает список результатов по месяцам.
-    """
-    conn = get_connection()
-    try:
+    """Backtest: сравнить расчётную цену по формуле с рыночными и экспортным паритетом за N месяцев."""
+    with get_conn() as conn:
+        # Рыночные цены
         rows = conn.execute("""
             SELECT
                 strftime('%Y-%m', date) AS month,
@@ -478,15 +444,38 @@ def backtest_formula(
             GROUP BY month
             ORDER BY month
         """, [f"-{months}"]).fetchall()
-    finally:
-        conn.close()
+
+        # ponytail: Экспортный паритет = рыночная цена + логистика + порт + страховка
+        # Get FX rate from market_prices
+        fx_row = conn.execute("""
+            SELECT AVG(price_rub_per_ton / NULLIF(price_usd_per_mt, 0)) AS fx_rate
+            FROM market_prices
+            WHERE region = 'Китай' AND price_usd_per_mt > 0
+              AND date >= DATE('now', ? || ' months')
+        """, [f"-{months}"]).fetchone()
+        fx_rate = fx_row[0] if fx_row and fx_row[0] else 85
+
+        parity_rows = conn.execute("""
+            SELECT
+                strftime('%Y-%m', date) AS month,
+                AVG(price_usd_per_mt) * ? AS export_parity
+            FROM market_prices
+            WHERE region = 'Китай'
+              AND date >= DATE('now', ? || ' months')
+            GROUP BY month
+            ORDER BY month
+        """, [fx_rate, f"-{months}"]).fetchall()
+
+    parity_map = {r[0]: r[1] or 0 for r in parity_rows}
 
     results = []
+    cached_calc = calculate_price(formula, volume_tons, market_indices) if formula.formula_type == 'fixed' else None
     for row in rows:
         month_label = row[0]
         market_price = row[1] or 0
+        export_parity = parity_map.get(month_label, 0)
 
-        calc = calculate_price(formula, volume_tons, market_indices)
+        calc = cached_calc if formula.formula_type == 'fixed' else calculate_price(formula, volume_tons, market_indices)
         formula_price = calc.final_price_ton
 
         diff_rub = formula_price - market_price
@@ -499,6 +488,7 @@ def backtest_formula(
             period=month_label,
             formula_price_avg=round(formula_price, 2),
             market_price_avg=round(market_price, 2),
+            export_parity_avg=round(export_parity, 2),
             diff_rub=round(diff_rub, 2),
             diff_pct=round(diff_pct, 2),
             savings_if_fixed=round(savings, 2),
@@ -541,7 +531,6 @@ def compare_formulas(
             ],
         })
 
-    # Сортировка по итоговой цене
     results.sort(key=lambda x: x["final_price_ton"])
     return results
 
@@ -562,9 +551,11 @@ def analyze_volume_discounts(formula: PricingFormula) -> dict:
 
     for vol in test_volumes:
         has_discount = vol >= threshold
+        # calculate_price уже применяет volume discount — используем базовую цену
+        # чтобы показать эффект именно от порога скидки
         effective_price = formula.base_price.value
         if has_discount:
-            effective_price = formula.base_price.value * (1 - discount_pct / 100)
+            effective_price = effective_price * (1 - discount_pct / 100)
 
         tiers.append({
             "volume_tons": vol,

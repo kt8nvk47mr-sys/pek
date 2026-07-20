@@ -16,27 +16,19 @@ export const getPriceTrend = (months = 12) =>
 export const getMarketComparison = () =>
   api.get('/analytics/market-comparison').then((r) => r.data)
 
-// Inventory
-export interface InventoryFilters {
-  material_type?: string
-  plant?: string
-  search?: string
-}
+export const getGlobalFlows = () =>
+  api.get('/analytics/global-flows').then((r) => r.data)
 
-export const getInventory = (page = 1, pageSize = 20, filters?: InventoryFilters) =>
+// Inventory
+export const getInventory = (page = 1, pageSize = 20, filters?: { material_type?: string; plant?: string; search?: string }) =>
   api.get('/inventory/', { params: { page, page_size: pageSize, ...filters } }).then((r) => r.data)
 
 // Logistics
-export interface LogisticsFilters {
-  status?: string
-  transporter?: string
-  date_from?: string
-  date_to?: string
-  search?: string
-}
-
-export const getLogistics = (page = 1, pageSize = 20, filters?: LogisticsFilters) =>
+export const getLogistics = (page = 1, pageSize = 20, filters?: { status?: string; transporter?: string; date_from?: string; date_to?: string; search?: string }) =>
   api.get('/logistics/', { params: { page, page_size: pageSize, ...filters } }).then((r) => r.data)
+
+export const getLogisticsCounts = () =>
+  api.get('/logistics/counts').then((r) => r.data)
 
 // KPI
 export const getKPI = () =>
@@ -47,28 +39,11 @@ export const getForecast = (series: 'pitch' | 'coke' | 'market', months = 6) =>
   api.get(`/forecast/${series}`, { params: { months } }).then((r) => r.data)
 
 // Alerts
-export interface Alert {
-  id: string
-  type: string
-  severity: string
-  title: string
-  message: string
-  created_at: string
-  data: Record<string, unknown> | null
-}
-
-export interface AlertsSummary {
-  total: number
-  critical: number
-  warning: number
-  info: number
-}
-
 export const getAlerts = () =>
-  api.get('/alerts/').then((r) => r.data.alerts as Alert[])
+  api.get('/alerts/').then((r) => r.data.alerts)
 
 export const getAlertsSummary = () =>
-  api.get('/alerts/summary').then((r) => r.data as AlertsSummary)
+  api.get('/alerts/summary').then((r) => r.data)
 
 // Budget
 export const getBudget = (year = 2025) =>
@@ -129,3 +104,25 @@ export const getVolumeDiscount = (contractId: string) =>
 
 export const getFormulaDetail = (formulaId: string) =>
   api.get(`/pricing/formulas/${formulaId}`).then((r) => r.data)
+
+// Digest
+export const getDigestNews = (topics?: string) =>
+  api.get('/digest/news', { params: topics ? { topics } : {} }).then((r) => r.data)
+
+export const getDigestMarket = () =>
+  api.get('/digest/market').then((r) => r.data)
+
+export const getDigestKeywords = () =>
+  api.get('/digest/keywords').then((r) => r.data)
+
+// Inventory sparkline
+export const getInventorySparkline = () =>
+  api.get('/inventory/sparkline').then((r) => r.data)
+
+// Budget treemap
+export const getBudgetTreemap = (year = new Date().getFullYear()) =>
+  api.get('/budget/treemap', { params: { year } }).then((r) => r.data)
+
+// Seasonal heatmap
+export const getSeasonalHeatmap = () =>
+  api.get('/analytics/seasonal-heatmap').then((r) => r.data)

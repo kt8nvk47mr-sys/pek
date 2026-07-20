@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react'
 import {
-  BarChart, Bar,
+  BarChart, Bar, Treemap,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceLine, Cell
 } from 'recharts'
-import { getBudget } from '../api/client'
 import { useTheme } from '../context/ThemeContext'
-import { tooltipStyle, tickColor, gridColor } from '../utils/theme'
+import { tooltipStyle, tickColor, gridColor } from '../lib/chartTheme'
+import { Card } from './ui'
 import KPICard from './KPICard'
-import type { BudgetResult, BudgetQuarter } from '../types'
+import { useBudget, useBudgetTreemap } from '../hooks'
+import type { BudgetQuarter } from '../api/types'
+import { FileText, Banknote, TrendingUp, Target, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import Pagination from './Pagination'
+import { useState } from 'react'
+import ErrorState from './shared/ErrorState'
+import { PAGE_SIZE } from '../lib/constants'
 
 function fmt(n: number): string {
   if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(1)} млрд ₽`
@@ -15,23 +20,66 @@ function fmt(n: number): string {
   return `${n.toLocaleString()} ₽`
 }
 
+const KPI_COLORS = ['blue', 'emerald', 'red', 'amber'] as const
+
+function TreemapContent({ x, y, width, height, name, category, dark }: {
+  x?: number; y?: number; width?: number; height?: number;
+  name?: string; category?: string; dark: boolean
+}) {
+  if (!width || !height || width < 40 || height < 24) return null
+  const isKup = category?.includes('КУП')
+  const bg = isKup ? 'rgba(245,158,11,0.15)' : 'rgba(59,130,246,0.12)'
+  return (
+    <g>
+      <rect x={x} y={y} width={width} height={height} fill={bg} stroke={dark ? '#334155' : '#e2e8f0'} rx={4} />
+      {width > 60 && height > 30 && (
+        <text x={x! + width / 2} y={y! + height / 2} textAnchor="middle" dominantBaseline="central"
+          className="fill-slate-700 dark:fill-slate-300 text-[10px] font-medium pointer-events-none">
+          {name}
+        </text>
+      )}
+    </g>
+  )
+}
+
+type SortKey = 'quarter' | 'category' | 'plant' | 'planned_amount' | 'fact_amount' | 'amount_deviation' | 'amount_deviation_pct'
+type SortDir = 'asc' | 'desc'
+
+function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; sortDir: SortDir }) {
+  if (sortKey !== col) return <ArrowUpDown size={12} className="opacity-30" />
+  return sortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />
+}
+
 export default function Budget() {
+  const [page, setPage] = useState(1)
+  const [sortKey, setSortKey] = useState<SortKey>('quarter')
+  const [sortDir, setSortDir] = useState<SortDir>('asc')
   const { theme } = useTheme()
   const dark = theme === 'dark'
-  const [data, setData] = useState<BudgetResult | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { data, isLoading, isError } = useBudget(new Date().getFullYear())
+  const { data: treemapData = [] } = useBudgetTreemap(new Date().getFullYear())
 
-  useEffect(() => {
-    getBudget(2025).then((res) => {
-      setData(res)
-      setLoading(false)
-    })
-  }, [])
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setSortKey(key)
+      setSortDir('asc')
+    }
+  }
 
-  if (loading || !data) {
+  if (isLoading || !data) {
     return (
       <div className="p-8 flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="p-8">
+        <ErrorState message="Не удалось загрузить данные бюджета" />
       </div>
     )
   }
@@ -39,48 +87,40 @@ export default function Budget() {
   const qData: BudgetQuarter[] = data.quarterly_summary.filter((q: BudgetQuarter) => q.quarter !== 'ALL')
 
   return (
-    <div className="p-4 sm:p-8">
+    <div className="p-6 sm:p-8 animate-[fadeIn_0.4s_ease-out]">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100">Бюджет vs Факт</h1>
-        <p className="text-slate-500 dark:text-slate-400 mt-1">Сравнение плановых и фактических затрат за {data.year}</p>
+        <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+          <FileText className="w-5 h-5 text-slate-400" />
+          Бюджет vs Факт
+        </h1>
+        <p className="text-sm text-neutral-500 mt-1">Сравнение плановых и фактических затрат за {data.year}</p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
-        <KPICard
-          title="Бюджет"
-          value={fmt(data.total_planned)}
-          icon="📋"
-          color="blue"
-        />
-        <KPICard
-          title="Факт"
-          value={fmt(data.total_fact)}
-          icon="💰"
-          color="emerald"
-        />
+        <KPICard title="Бюджет" value={fmt(data.total_planned)} icon={FileText} color={KPI_COLORS[0]} />
+        <KPICard title="Факт" value={fmt(data.total_fact)} icon={Banknote} color={KPI_COLORS[1]} />
         <KPICard
           title="Отклонение"
           value={fmt(data.total_deviation)}
-          icon={data.total_deviation > 0 ? '📈' : '📉'}
-          color={data.total_deviation > 0 ? 'red' : 'emerald'}
-          subtitle={`${data.total_deviation_pct > 0 ? '+' : ''}${data.total_deviation_pct}%`}
+          icon={TrendingUp}
+          color={data.total_deviation > 0 ? KPI_COLORS[2] : KPI_COLORS[1]}
         />
         <KPICard
           title="Исполнение"
-          value={`${Math.round(data.total_fact / data.total_planned * 100)}%`}
-          icon="🎯"
-          color="amber"
+          value={`${data.total_planned ? Math.round(data.total_fact / data.total_planned * 100) : 0}%`}
+          icon={Target}
+          color={KPI_COLORS[3]}
         />
       </div>
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Plan vs Fact by quarter */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
-          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">План vs Факт по кварталам</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">млн ₽</p>
+        <Card className="p-5">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">План vs Факт по кварталам</h3>
+          <p className="text-xs text-neutral-500 mb-4">млн ₽</p>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={qData}>
               <CartesianGrid strokeDasharray="3 3" stroke={gridColor(dark)} />
@@ -95,12 +135,12 @@ export default function Budget() {
               <Bar dataKey="fact" name="Факт" fill="#10b981" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </Card>
 
         {/* Deviation trend */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
-          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">Отклонение по кварталам</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">% от бюджета</p>
+        <Card className="p-5">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">Отклонение по кварталам</h3>
+          <p className="text-xs text-neutral-500 mb-4">% от бюджета</p>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={qData}>
               <CartesianGrid strokeDasharray="3 3" stroke={gridColor(dark)} />
@@ -118,57 +158,102 @@ export default function Budget() {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </Card>
       </div>
 
+      {/* V2: Treemap */}
+      {treemapData.length > 0 && (
+        <Card className="p-5 mb-6">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">Структура расходов</h3>
+          <p className="text-xs text-neutral-500 mb-4">Площадь = плановый бюджет</p>
+          <ResponsiveContainer width="100%" height={300}>
+            <Treemap
+              data={treemapData}
+              dataKey="size"
+              nameKey="name"
+              stroke={dark ? '#1e293b' : '#fff'}
+              content={<TreemapContent dark={dark} />}
+            />
+          </ResponsiveContainer>
+        </Card>
+      )}
+
       {/* Details table */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
-          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">Детализация по статьям</h3>
+      {(() => {
+        const sorted = [...data.details].sort((a, b) => {
+          const av: unknown = a[sortKey]
+          const bv: unknown = b[sortKey]
+          if (av == null) return 1
+          if (bv == null) return -1
+          const cmp = typeof av === 'number' && typeof bv === 'number'
+            ? av - bv
+            : String(av).localeCompare(String(bv))
+          return sortDir === 'asc' ? cmp : -cmp
+        })
+        const total = sorted.length
+        const paged = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+        return (
+      <Card className="overflow-hidden">
+        <div className="px-5 py-4 border-b border-neutral-100 dark:border-neutral-800">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Детализация по статьям</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
+            <caption className="sr-only">Детализация бюджета</caption>
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-600">
-                <th className="text-left px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Квартал</th>
-                <th className="text-left px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Категория</th>
-                <th className="text-left px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Площадка</th>
-                <th className="text-right px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Бюджет</th>
-                <th className="text-right px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Факт</th>
-                <th className="text-right px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Отклонение</th>
-                <th className="text-right px-5 py-3 font-medium text-slate-600 dark:text-slate-300">%</th>
-                <th className="text-left px-5 py-3 font-medium text-slate-600 dark:text-slate-300">Примечание</th>
+              <tr className="border-b border-neutral-100 dark:border-neutral-800">
+                {([
+                  ['quarter', 'Квартал', 'text-left'],
+                  ['category', 'Категория', 'text-left'],
+                  ['plant', 'Площадка', 'text-left'],
+                  ['planned_amount', 'Бюджет', 'text-right'],
+                  ['fact_amount', 'Факт', 'text-right'],
+                  ['amount_deviation', 'Отклонение', 'text-right'],
+                  ['amount_deviation_pct', '%', 'text-right'],
+                ] as const).map(([key, label, align]) => (
+                  <th
+                    key={key}
+                    onClick={() => handleSort(key)}
+                    aria-sort={sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                    className={`px-5 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 select-none transition-colors ${align}`}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      {label} <SortIcon col={key} sortKey={sortKey} sortDir={sortDir} />
+                    </span>
+                  </th>
+                ))}
+                <th className="text-left px-5 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider">Примечание</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-              {data.details.map((d, i) => (
-                <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <tbody>
+              {paged.map((d, i) => (
+                <tr key={i} className="border-b border-neutral-50 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-800/30 transition-colors">
                   <td className="px-5 py-3 font-medium text-slate-800 dark:text-slate-200">{d.quarter}</td>
                   <td className="px-5 py-3">
-                    <span className={`px-2 py-1 rounded-md text-xs font-medium ${
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       d.category.includes('КУП')
-                        ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
-                        : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                        ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
+                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
                     }`}>
                       {d.category}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-slate-600 dark:text-slate-400">{d.plant}</td>
+                  <td className="px-5 py-3 text-neutral-600 dark:text-neutral-400">{d.plant}</td>
                   <td className="px-5 py-3 text-right text-slate-800 dark:text-slate-200">{fmt(d.planned_amount)}</td>
                   <td className="px-5 py-3 text-right text-slate-800 dark:text-slate-200">
                     {d.fact_amount > 0 ? fmt(d.fact_amount) : '—'}
                   </td>
                   <td className={`px-5 py-3 text-right font-medium ${
-                    d.amount_deviation > 0 ? 'text-red-500' : d.amount_deviation < 0 ? 'text-emerald-600' : 'text-slate-400'
+                    d.amount_deviation > 0 ? 'text-red-500' : d.amount_deviation < 0 ? 'text-emerald-600' : 'text-neutral-400'
                   }`}>
                     {d.amount_deviation !== 0 ? fmt(d.amount_deviation) : '—'}
                   </td>
                   <td className={`px-5 py-3 text-right font-medium ${
-                    d.amount_deviation_pct > 0 ? 'text-red-500' : d.amount_deviation_pct < 0 ? 'text-emerald-600' : 'text-slate-400'
+                    d.amount_deviation_pct > 0 ? 'text-red-500' : d.amount_deviation_pct < 0 ? 'text-emerald-600' : 'text-neutral-400'
                   }`}>
                     {d.amount_deviation_pct !== 0 ? `${d.amount_deviation_pct > 0 ? '+' : ''}${d.amount_deviation_pct}%` : '—'}
                   </td>
-                  <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-[200px] truncate">
+                  <td className="px-5 py-3 text-xs text-neutral-500 max-w-[200px] truncate">
                     {d.notes || '—'}
                   </td>
                 </tr>
@@ -176,7 +261,12 @@ export default function Budget() {
             </tbody>
           </table>
         </div>
-      </div>
+        <div className="px-5">
+          <Pagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
+        </div>
+      </Card>
+        )
+      })()}
     </div>
   )
 }

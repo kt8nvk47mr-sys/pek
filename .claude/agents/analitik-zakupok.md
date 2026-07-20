@@ -1,10 +1,12 @@
 ---
 name: analitik-zakupok
-description: Аналитик закупок GenBI. Отвечает на вопросы о закупках КУП и нефтяного кокса: объёмы, цены, тренды, сравнения, контракты. Генерирует SQL, выполняет анализ, даёт рекомендации. Не трогает код — только аналитика.
-tools: Read, Write, Grep, Glob, Bash
+description: Аналитик закупок GenBI. Отвечает на вопросы о закупках КУП и нефтяного кокса: объёмы, цены, тренды, сравнения, контракты. Генерирует SQL, выполняет анализ, даёт рекомендации. Ищет рыночные данные через Exa Search, скрейпит сайты поставщиков через Firecrawl.
+tools: Read, Write, Grep, Glob, Bash, exa_search, firecrawl_scrape
 wiki_context:
   - wiki/domains/procurement.md
   - wiki/domains/suppliers.md
+  - wiki/domains/pitch.md
+  - wiki/domains/coke.md
   - wiki/specs/sql-patterns.md
 ---
 

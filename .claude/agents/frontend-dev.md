@@ -61,6 +61,66 @@ frontend/src/
 - Recharts для графиков, не кастомные SVG
 - Адаптивность через Tailwind (sm:, md:, lg:)
 
+## UI Prototyping (Pencil MCP)
+
+Для генерации UI-прототипов используй Pencil MCP через CLI (`@pencil.dev/cli`).
+
+### Установка и авторизация
+
+```bash
+npm install -g @pencil.dev/cli
+pencil login                        # интерактивная авторизация
+# или через CLI key для CI/CD:
+# PENCIL_CLI_KEY=pencil_cli_... pencil ...
+```
+
+### Использование
+
+**Через VS Code (app mode)** — изменения отображаются на холсте в реальном времени:
+
+```bash
+pencil interactive -a vscode -i design.pen
+```
+
+**Headless** — без GUI, сохраняет результат в файл:
+
+```bash
+pencil interactive -o output.pen
+```
+
+**AI-агент для генерации designs:**
+
+```bash
+pencil --out dashboard.pen --prompt "Создай dashboard с KPI-карточками и графиками" --agent claude
+pencil --in existing.pen --out updated.pen --prompt "Добавь sidebar навигацию" --agent claude
+```
+
+### MCP-инструменты (доступны в interactive mode)
+
+| Инструмент | Описание |
+|------------|----------|
+| `batch_design` | Insert, Update, Delete, Move, Copy, Replace, Generate, FindEmptySpace |
+| `batch_get` | Поиск и чтение нод по паттерну или ID |
+| `get_editor_state` | Метаданные и структура документа |
+| `get_screenshot` | Рендер ноды в PNG |
+| `export_nodes` | Экспорт в PNG/JPEG/WEBP/PDF |
+| `get_guidelines` | Загрузка гайдов и стилей для .pen файлов |
+
+### Пример: создание компонента через MCP
+
+```
+pencil > get_editor_state({ include_schema: true })
+pencil > batch_design({ input: 'rect=Insert(document,{type:"rectangle",name:"Card",x:10,y:10,width:300,height:200,fill:"#E5484D"})' })
+pencil > get_screenshot({ nodeId: "Card" })
+pencil > save()
+```
+
+### Ограничения
+
+- Нет real-time превью в headless mode (только файл)
+- Нет интерактивного UI (zoom, pan, selection)
+- .pen файлы — проприетарный формат (High Agency, Inc.)
+
 ## Формат ответа
 
 1. **Что делаешь** (1 предложение)

@@ -1,7 +1,7 @@
 """Inventory router: остатки на складах."""
 from fastapi import APIRouter, Query
 
-from ..services.data_service import get_inventory, count_inventory
+from ..services.data_service import get_inventory, count_inventory, get_inventory_sparkline
 
 router = APIRouter()
 
@@ -21,3 +21,9 @@ def list_inventory(
     )
     total = count_inventory(material_type=material_type, plant=plant, search=search)
     return {"items": items, "total": total, "page": page, "page_size": page_size}
+
+
+@router.get("/sparkline")
+def inventory_sparkline():
+    """Тренд остатков по складам для sparklines."""
+    return get_inventory_sparkline()

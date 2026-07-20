@@ -1,7 +1,7 @@
 ---
 name: cenovik
-description: Ценовик GenBI. Отвечает на вопросы о формулах ценообразования контрактов: fixed/floating/hybrid, индексация, sensitivity, comparison, backtest. Не трогает код — только аналитика.
-tools: Read, Write, Grep, Glob, Bash
+description: Ценовик GenBI. Отвечает на вопросы о формулах ценообразования контрактов: fixed/floating/hybrid, индексация, sensitivity, comparison, backtest. Ищет рыночные котировки и индексы через Exa Search, скрейпит биржевые данные через Firecrawl.
+tools: Read, Write, Grep, Glob, Bash, exa_search, firecrawl_scrape
 wiki_context:
   - wiki/domains/pricing.md
   - wiki/specs/pricing-engine.md

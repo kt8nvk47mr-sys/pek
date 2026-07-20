@@ -20,7 +20,7 @@ tags: [database, sqlite, схема, таблицы, миграции]
 
 ORM нет — все запросы через прямой SQL + pandas DataFrame.
 
-## Таблицы (12)
+## Таблицы (17)
 
 ### `purchases` — Закупки КУП (60 rows)
 
@@ -65,7 +65,7 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | lab_name | TEXT | Лаборатория |
 | non_conformance_note | TEXT | Описание несоответствия |
 
-### `suppliers` — Поставщики (7 rows)
+### `suppliers` — Поставщики (12 rows)
 
 | Колонка | Тип | Описание |
 |---------|-----|----------|
@@ -229,6 +229,86 @@ ORM нет — все запросы через прямой SQL + pandas DataFr
 | volume_tons | REAL | Объём |
 | year | INTEGER | Год |
 
+### `lme_prices` — Цены LME (витрина, семпл 55 rows)
+
+| Колонка | Тип | Описание |
+|---------|-----|----------|
+| date | TEXT | Дата котировки |
+| metal | TEXT | Металл (aluminum) |
+| contract_month | TEXT | Контрактный месяц |
+| price_usd_per_ton | REAL | Цена закрытия, USD/тонна |
+| currency | TEXT | Валюта |
+| exchange | TEXT | Биржа (LME) |
+| price_type | TEXT | Тип цены |
+| volume_tons | REAL | Объём торгов |
+| open_interest | REAL | Открытый интерес |
+| source | TEXT | Источник |
+| notes | TEXT | Примечания |
+
+### `production_log` — Журнал инцидентов (витрина, семпл 23 rows)
+
+| Колонка | Тип | Описание |
+|---------|-----|----------|
+| incident_id | TEXT | ID инцидента |
+| date | TEXT | Дата |
+| plant | TEXT | Площадка |
+| line | TEXT | Линия |
+| shift | TEXT | Смена |
+| incident_type | TEXT | Тип инцидента |
+| severity | TEXT | Серьёзность |
+| description | TEXT | Описание |
+| root_cause | TEXT | Причина |
+| ash_content_pct | REAL | Зольность пека (%) |
+| pitch_grade | TEXT | Марка пека |
+| supplier_name | TEXT | Поставщик |
+| downtime_hours | REAL | Простой (часы) |
+| defect_tons | REAL | Брак (тонн) |
+| corrective_action | TEXT | Меры |
+| status | TEXT | Статус |
+| resolved_date | TEXT | Дата решения |
+| notes | TEXT | Примечания |
+
+### `exchange_rates` — Курсы валют (46 rows)
+
+| Колонка | Тип | Описание |
+|---------|-----|----------|
+| date | TEXT | Дата курса |
+| currency_pair | TEXT | Валютная пара |
+| rate | REAL | Курс |
+| source | TEXT | Источник |
+| notes | TEXT | Примечания |
+
+### `baaninfo_prices` — Котировки BaanInfo (30 rows)
+
+| Колонка | Тип | Описание |
+|---------|-----|----------|
+| date | TEXT | Дата котировки |
+| product | TEXT | Продукт |
+| grade | TEXT | Марка/тип |
+| region | TEXT | Регион |
+| price_usd_per_ton | REAL | Цена USD/тонна |
+| price_rub_per_ton | REAL | Цена RUB/тонна |
+| currency | TEXT | Валюта |
+| basis | TEXT | Базис |
+| source | TEXT | Источник |
+| notes | TEXT | Примечания |
+
+### `argus_prices` — Котировки Argus (26 rows)
+
+| Колонка | Тип | Описание |
+|---------|-----|----------|
+| date | TEXT | Дата котировки |
+| product | TEXT | Продукт |
+| grade | TEXT | Марка/тип |
+| region | TEXT | Регион |
+| price_usd_per_ton | REAL | Цена USD/тонна |
+| price_rub_per_ton | REAL | Цена RUB/тонна |
+| currency | TEXT | Валюта |
+| basis | TEXT | Базис |
+| assessment | TEXT | Название оценки |
+| source | TEXT | Источник |
+| notes | TEXT | Примечания |
+
 ## Связи между таблицами
 
 ```
@@ -239,6 +319,11 @@ contracts ←── purchases
 contracts ←── contract_pricing_formulas
 purchases ←── quality
 purchases ←── logistics
+lme_prices ←── market_prices (корреляция)
+lme_prices ←── contract_pricing_formulas (индексация)
+production_log ←── quality (корреляция качество vs инциденты)
+production_log ←── production_plan (контекст производства)
+production_log ←── suppliers (анализ по поставщикам)
 ```
 
 ## Миграции

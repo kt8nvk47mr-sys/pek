@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Иконка: Цены и котировки -->
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-prices" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#eff6ff"/>
+      <stop offset="100%" style="stop-color:#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#bg-prices)"/>
+  <g transform="translate(16,16)" stroke="#2563eb" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Chart line -->
+    <polyline points="-10,6 -4,2 2,4 10,-6"/>
+    <!-- Arrow up -->
+    <polyline points="6,-8 10,-6 6,-4"/>
+    <!-- Grid lines -->
+    <line x1="-10" y1="8" x2="10" y2="8" opacity="0.3"/>
+    <line x1="-10" y1="4" x2="10" y2="4" opacity="0.2"/>
+    <line x1="-10" y1="0" x2="10" y2="0" opacity="0.1"/>
+  </g>
+</svg>

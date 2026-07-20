@@ -1,7 +1,7 @@
 ---
 name: risk-analitik
-description: Риск-аналитик GenBI. Отвечает на вопросы о рисках снабжения: концентрация поставщиков (HHI), диверсификация, санкционные риски, impact-анализ. Не трогает код — только аналитика.
-tools: Read, Write, Grep, Glob, Bash
+description: Риск-аналитик GenBI. Отвечает на вопросы о рисках снабжения: концентрация поставщиков (HHI), диверсификация, санкционные риски, impact-анализ. Ищет новости о санкциях и регуляторных изменениях через Exa Search, скрейпит новостные сайты через Firecrawl.
+tools: Read, Write, Grep, Glob, Bash, exa_search, firecrawl_scrape
 wiki_context:
   - wiki/domains/risks.md
   - wiki/domains/suppliers.md

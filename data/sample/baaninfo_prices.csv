@@ -1,0 +1,31 @@
+date;product;grade;region;price_usd_per_ton;price_rub_per_ton;currency;basis;source;notes
+2024-01-15;pitch;алюминиевый;Россия;420.00;38010.00;USD;CIF;BaanInfo;Q1 2024
+2024-02-15;pitch;алюминиевый;Россия;425.00;39570.00;USD;CIF;BaanInfo;
+2024-03-15;pitch;алюминиевый;Россия;430.00;39606.00;USD;CIF;BaanInfo;
+2024-04-15;pitch;алюминиевый;Россия;435.00;41046.00;USD;CIF;BaanInfo;
+2024-05-15;pitch;алюминиевый;Россия;440.00;41580.00;USD;CIF;BaanInfo;
+2024-06-15;pitch;алюминиевый;Россия;445.00;42200.00;USD;CIF;BaanInfo;
+2024-07-15;pitch;алюминиевый;Россия;450.00;43695.00;USD;CIF;BaanInfo;
+2024-08-15;pitch;алюминиевый;Россия;455.00;45136.00;USD;CIF;BaanInfo;
+2024-09-15;pitch;алюминиевый;Россия;460.00;44850.00;USD;CIF;BaanInfo;
+2024-10-15;pitch;алюминиевый;Россия;465.00;44550.00;USD;CIF;BaanInfo;
+2024-11-15;pitch;алюминиевый;Россия;470.00;46107.00;USD;CIF;BaanInfo;
+2024-12-15;pitch;алюминиевый;Россия;475.00;47595.00;USD;CIF;BaanInfo;
+2025-01-15;pitch;алюминиевый;Россия;480.00;49104.00;USD;CIF;BaanInfo;Q1 2025
+2025-02-15;pitch;алюминиевый;Россия;485.00;50537.00;USD;CIF;BaanInfo;
+2025-03-15;pitch;алюминиевый;Россия;490.00;50519.00;USD;CIF;BaanInfo;
+2025-04-15;pitch;алюминиевый;Россия;495.00;52222.50;USD;CIF;BaanInfo;
+2025-05-15;pitch;алюминиевый;Россия;500.00;52900.00;USD;CIF;BaanInfo;
+2025-06-15;pitch;алюминиевый;Россия;505.00;54136.00;USD;CIF;BaanInfo;
+2024-01-15;pitch;метилантраценовый;Россия;480.00;43440.00;USD;CIF;BaanInfo;
+2024-06-15;pitch;метилантраценовый;Россия;510.00;48345.00;USD;CIF;BaanInfo;
+2024-12-15;pitch;метилантраценовый;Россия;540.00;54108.00;USD;CIF;BaanInfo;
+2025-06-15;pitch;метилантраценовый;Россия;570.00;61104.00;USD;CIF;BaanInfo;
+2024-01-15;coke;sponge;Россия;280.00;25340.00;USD;FOB;BaanInfo;
+2024-06-15;coke;sponge;Россия;295.00;27877.50;USD;FOB;BaanInfo;
+2024-12-15;coke;sponge;Россия;310.00;31062.00;USD;FOB;BaanInfo;
+2025-06-15;coke;sponge;Россия;325.00;34840.00;USD;FOB;BaanInfo;
+2024-01-15;coke;needle;Россия;350.00;31675.00;USD;FOB;BaanInfo;
+2024-06-15;coke;needle;Россия;370.00;35085.00;USD;FOB;BaanInfo;
+2024-12-15;coke;needle;Россия;390.00;39078.00;USD;FOB;BaanInfo;
+2025-06-15;coke;needle;Россия;410.00;43952.00;USD;FOB;BaanInfo;

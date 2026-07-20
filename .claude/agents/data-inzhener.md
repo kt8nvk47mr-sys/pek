@@ -35,10 +35,9 @@ data/
 ├── QUESTION_DATA_MAPPING.md ← маппинг вопросов на данные
 ├── validate_data.py         ← валидатор
 ├── sample/                  ← 12 CSV/JSON файлов
-└── templates/               ← шаблоны
 ```
 
-## Таблицы (11)
+## Таблицы (17)
 
 1. purchases — закупки КУП
 2. petroleum_coke — закупки кокса
@@ -51,6 +50,12 @@ data/
 9. logistics — трекинг поставок
 10. budget_plan — бюджет
 11. contract_pricing_formulas — формулы ценообразования
+12. global_trade_flows — торговые потоки (17 rows)
+13. lme_prices — цены LME (витрина, 55 rows)
+14. production_log — журнал инцидентов (витрина, 23 rows)
+15. exchange_rates — курсы валют (46 rows)
+16. baaninfo_prices — котировки BaanInfo (30 rows)
+17. argus_prices — котировки Argus (26 rows)
 
 ## Правила
 

@@ -1,4 +1,5 @@
 """Tests for backend.services.pricing_service."""
+from copy import deepcopy
 from unittest.mock import patch
 
 import pytest
@@ -10,7 +11,6 @@ from services.pricing_service import (
     SensitivityResult,
     BacktestResult,
     _calc_indexation,
-    _clone_formula,
     calculate_price,
     sensitivity_analysis,
     backtest_formula,
@@ -484,25 +484,32 @@ class TestBacktestFormula:
     """Backtest uses DATE('now', '-N months') so test data must be recent."""
 
     def test_backtest_returns_monthly_results(self, in_memory_db):
+        from datetime import date, timedelta
         cur = in_memory_db.cursor()
-        # Dates within last 3 months relative to "now" (July 2026)
-        for i, month in enumerate(["2026-04-15", "2026-05-15", "2026-06-15"]):
-            _insert_market_price(cur, month, "Россия", price_rub=48000 + i * 1000)
+        # Use dynamic dates to avoid hardcoding — always within last 3 months
+        today = date.today()
+        for i in range(3):
+            d = (today.replace(day=1) - timedelta(days=30 * (2 - i))).isoformat()
+            _insert_market_price(cur, d, "Россия", price_rub=48000 + i * 1000)
         in_memory_db.commit()
 
         f = _make_formula()
-        with patch("services.pricing_service.get_connection", return_value=in_memory_db):
+        with patch("services.pricing_service.get_conn", return_value=in_memory_db):
             results = backtest_formula(f, volume_tons=100, market_indices={}, months=3)
         assert len(results) == 3
 
     def test_backtest_formula_vs_market(self, in_memory_db):
+        from datetime import date, timedelta
         cur = in_memory_db.cursor()
-        _insert_market_price(cur, "2026-05-15", "Россия", price_rub=45000)
-        _insert_market_price(cur, "2026-06-15", "Россия", price_rub=55000)
+        today = date.today()
+        d1 = (today.replace(day=1) - timedelta(days=30)).isoformat()
+        d2 = (today.replace(day=1)).isoformat()
+        _insert_market_price(cur, d1, "Россия", price_rub=45000)
+        _insert_market_price(cur, d2, "Россия", price_rub=55000)
         in_memory_db.commit()
 
         f = _make_formula()  # base = 50000
-        with patch("services.pricing_service.get_connection", return_value=in_memory_db):
+        with patch("services.pricing_service.get_conn", return_value=in_memory_db):
             results = backtest_formula(f, volume_tons=100, market_indices={}, months=2)
         # May: formula=50000, market=45000, diff=+5000
         assert results[0].diff_rub == pytest.approx(5000.0)
@@ -511,31 +518,33 @@ class TestBacktestFormula:
 
     def test_backtest_savings_for_fixed(self, in_memory_db):
         """Savings_if_fixed only applies to fixed formulas."""
+        from datetime import date
         cur = in_memory_db.cursor()
-        _insert_market_price(cur, "2026-06-15", "Россия", price_rub=60000)
+        _insert_market_price(cur, date.today().isoformat(), "Россия", price_rub=60000)
         in_memory_db.commit()
 
         f = _make_formula(formula_type="fixed")
-        with patch("services.pricing_service.get_connection", return_value=in_memory_db):
+        with patch("services.pricing_service.get_conn", return_value=in_memory_db):
             results = backtest_formula(f, volume_tons=100, market_indices={}, months=1)
         # market 60000 - formula 50000 = 10000 savings
         assert results[0].savings_if_fixed == pytest.approx(10000.0)
 
     def test_backtest_no_savings_for_floating(self, in_memory_db):
         """Floating formulas have zero savings_if_fixed."""
+        from datetime import date
         cur = in_memory_db.cursor()
-        _insert_market_price(cur, "2026-06-15", "Россия", price_rub=60000)
+        _insert_market_price(cur, date.today().isoformat(), "Россия", price_rub=60000)
         in_memory_db.commit()
 
         f = _make_formula(formula_type="floating")
-        with patch("services.pricing_service.get_connection", return_value=in_memory_db):
+        with patch("services.pricing_service.get_conn", return_value=in_memory_db):
             results = backtest_formula(f, volume_tons=100, market_indices={}, months=1)
         assert results[0].savings_if_fixed == 0
 
     def test_backtest_empty_market_data(self, in_memory_db):
         """No market prices → empty results."""
         f = _make_formula()
-        with patch("services.pricing_service.get_connection", return_value=in_memory_db):
+        with patch("services.pricing_service.get_conn", return_value=in_memory_db):
             results = backtest_formula(f, volume_tons=100, market_indices={}, months=6)
         assert results == []
 
@@ -671,10 +680,10 @@ class TestAnalyzeVolumeDiscounts:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# 9. _clone_formula
+# 9. deepcopy (replaces _clone_formula)
 # ═══════════════════════════════════════════════════════════════════════════════
 
-class TestCloneFormula:
+class TestDeepcopyFormula:
     def test_clone_preserves_values(self):
         f = _make_formula(
             formula_type="hybrid",
@@ -689,7 +698,7 @@ class TestCloneFormula:
             currency="RUB",
             notes="test notes",
         )
-        clone = _clone_formula(f)
+        clone = deepcopy(f)
         assert clone.formula_id == f.formula_id
         assert clone.contract_id == f.contract_id
         assert clone.base_price.value == f.base_price.value
@@ -702,13 +711,13 @@ class TestCloneFormula:
     def test_clone_is_independent(self):
         """Modifying clone should not affect original."""
         f = _make_formula()
-        clone = _clone_formula(f)
+        clone = deepcopy(f)
         clone.base_price.value = 999999
         assert f.base_price.value == 50000.0
 
     def test_clone_with_none_optionals(self):
         f = _make_formula(indexation=None, premium_discount=None)
-        clone = _clone_formula(f)
+        clone = deepcopy(f)
         assert clone.indexation is None
         assert clone.premium_discount is None
 

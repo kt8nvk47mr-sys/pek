@@ -1,5 +1,5 @@
 ---
-title: "ADR-001: Выбор стека FastAPI + SQLite + vanilla JS"
+title: "ADR-001: Выбор стека FastAPI + SQLite + React"
 type: adr
 created: 2026-07-16
 updated: 2026-07-16
@@ -7,10 +7,10 @@ sources:
   - backend/main.py
   - backend/services/db.py
   - frontend/package.json
-tags: [stack, fastapi, sqlite, vanilla-js, архитектура, выбор-стека]
+tags: [stack, fastapi, sqlite, react, архитектура, выбор-стека]
 ---
 
-# ADR-001: Выбор стека FastAPI + SQLite + vanilla JS
+# ADR-001: Выбор стека FastAPI + SQLite + React
 
 ## Статус
 

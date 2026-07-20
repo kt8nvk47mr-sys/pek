@@ -1,9 +1,13 @@
 """Data service: CRUD операции и аналитические запросы."""
+import logging
 import math
+import re
+import sqlite3
 
 import pandas as pd
 
-from .db import get_connection
+from .db import get_connection, get_conn
+from .cache import cached
 
 TABLES = [
     "purchases", "quality", "suppliers", "market_prices",
@@ -12,72 +16,107 @@ TABLES = [
 ]
 
 
+def _clean(val):
+    """Заменить NaN/inf на None для JSON-сериализации."""
+    if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
+        return None
+    return val
+
+
 def df_to_records(df: pd.DataFrame) -> list[dict]:
     """Конвертировать DataFrame в list dict, заменяя NaN на None."""
-    records = df.to_dict(orient="records")
-    for row in records:
-        for k, v in row.items():
-            if isinstance(v, float) and math.isnan(v):
-                row[k] = None
-    return records
+    return [{k: _clean(v) for k, v in row.items()} for row in df.to_dict(orient="records")]
 
 
+@cached(ttl=60)
 def get_schema_description() -> str:
     """Получить описание схемы БД для LLM."""
     conn = get_connection()
-    lines = ["Доступные таблицы и их колонки:\n"]
-
-    for name in TABLES:
-        try:
-            cursor = conn.cursor()
-            cursor.execute(f"SELECT * FROM {name} LIMIT 1")
-            cols = [desc[0] for desc in cursor.description]
-            cursor.execute(f"SELECT COUNT(*) FROM {name}")
-            count = cursor.fetchone()[0]
-            lines.append(f"**{name}** ({count} записей):")
-            for col in cols:
-                lines.append(f"  - {col}")
-            lines.append("")
-        except sqlite3.OperationalError:
-            continue
-
-    conn.close()
-    return "\n".join(lines)
-
-
-def run_query(sql: str) -> pd.DataFrame | None:
-    """Выполнить SQL и вернуть DataFrame."""
-    conn = get_connection()
     try:
-        df = pd.read_sql(sql, conn)
-        return df
-    except Exception as e:
-        print(f"SQL error: {e}")
-        return None
+        lines = ["Доступные таблицы и их колонки:\n"]
+
+        for name in TABLES:
+            try:
+                cursor = conn.cursor()
+                cursor.execute(f"SELECT * FROM {name} LIMIT 1")
+                cols = [desc[0] for desc in cursor.description]
+                cursor.execute(f"SELECT COUNT(*) FROM {name}")
+                count = cursor.fetchone()[0]
+                lines.append(f"**{name}** ({count} записей):")
+                for col in cols:
+                    lines.append(f"  - {col}")
+                lines.append("")
+            except sqlite3.OperationalError:
+                continue
+
+        return "\n".join(lines)
     finally:
         conn.close()
 
 
-# === KPI ===
-def get_kpi_metrics() -> dict:
-    conn = get_connection()
+_FORBIDDEN_SQL = re.compile(
+    r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|ATTACH|DETACH|EXECUTE|PRAGMA)\b",
+    re.IGNORECASE,
+)
+
+DEFAULT_LIMIT = 100000
+
+
+def run_query(sql: str) -> pd.DataFrame | None:
+    """Выполнить SQL и вернуть DataFrame. Только SELECT."""
+    stripped = sql.strip()
+    if not stripped.upper().startswith("SELECT"):
+        raise ValueError("Only SELECT queries allowed")
+    m = _FORBIDDEN_SQL.search(stripped)
+    if m:
+        raise ValueError(f"Forbidden keyword: {m.group(1).upper()}")
+    # Auto-add LIMIT if missing
+    sql_upper = stripped.upper()
+    if "LIMIT" not in sql_upper:
+        sql = stripped.rstrip(';') + f' LIMIT {DEFAULT_LIMIT}'
     try:
-        df = pd.read_sql("""
+        with get_conn() as conn:
+            df = pd.read_sql(sql, conn)
+            return df
+    except Exception as e:
+        logging.warning("SQL error: %s", e)
+        return None
+
+
+# === KPI ===
+def get_kpi_metrics(
+    date_from: str | None = None,
+    date_to: str | None = None,
+    plant: str | None = None,
+) -> dict:
+    conditions = ["p.status = 'delivered'"]
+    params: list = []
+    if date_from:
+        conditions.append("p.date >= ?")
+        params.append(date_from)
+    if date_to:
+        conditions.append("p.date <= ?")
+        params.append(date_to)
+    if plant:
+        conditions.append("p.plant = ?")
+        params.append(plant)
+    where = " WHERE " + " AND ".join(conditions)
+
+    with get_conn() as conn:
+        df = pd.read_sql(f"""
             SELECT
                 COUNT(*) as total_purchases,
-                COALESCE(SUM(volume_tons), 0) as total_volume,
-                COALESCE(ROUND(AVG(price_per_ton), 0), 0) as avg_price,
+                COALESCE(SUM(p.volume_tons), 0) as total_volume,
+                COALESCE(ROUND(AVG(p.price_per_ton), 0), 0) as avg_price,
                 COALESCE(
                     SUM(CASE WHEN q.pass_tu = 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
                     0
                 ) as fail_rate
             FROM purchases p
             LEFT JOIN quality q ON p.purchase_id = q.purchase_id
-            WHERE p.status = 'delivered'
-        """, conn)
+            {where}
+        """, conn, params=params)
         return df.iloc[0].to_dict()
-    finally:
-        conn.close()
 
 
 # === Purchases ===
@@ -87,16 +126,13 @@ def get_purchases(
     date_from: str | None = None, date_to: str | None = None,
     search: str | None = None,
 ) -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         where, params = _build_purchase_filters(status, supplier, date_from, date_to, search)
         df = pd.read_sql(
             f"SELECT * FROM purchases {where} ORDER BY date DESC LIMIT ? OFFSET ?",
             conn, params=params + [limit, offset],
         )
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 def count_purchases(
@@ -104,12 +140,9 @@ def count_purchases(
     date_from: str | None = None, date_to: str | None = None,
     search: str | None = None,
 ) -> int:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         where, params = _build_purchase_filters(status, supplier, date_from, date_to, search)
         return conn.execute(f"SELECT COUNT(*) FROM purchases {where}", params).fetchone()[0]
-    finally:
-        conn.close()
 
 
 def _build_purchase_filters(
@@ -139,8 +172,7 @@ def _build_purchase_filters(
 
 
 def get_purchases_summary() -> dict:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql("""
             SELECT
                 COUNT(*) as total_purchases,
@@ -151,39 +183,42 @@ def get_purchases_summary() -> dict:
             WHERE status = 'delivered'
         """, conn)
         return df.iloc[0].to_dict()
-    finally:
-        conn.close()
 
 
 # === Quality ===
-def get_quality(limit: int = 100, offset: int = 0) -> list[dict]:
-    conn = get_connection()
-    try:
+def get_quality(limit: int = 100, offset: int = 0, pass_tu: int | None = None) -> list[dict]:
+    conditions = []
+    params: list = []
+    if pass_tu is not None:
+        conditions.append("pass_tu = ?")
+        params.append(pass_tu)
+    where = " WHERE " + " AND ".join(conditions) if conditions else ""
+
+    with get_conn() as conn:
         df = pd.read_sql(
-            f"SELECT * FROM quality ORDER BY analysis_date DESC LIMIT {limit} OFFSET {offset}",
-            conn,
+            f"SELECT * FROM quality {where} ORDER BY analysis_date DESC LIMIT ? OFFSET ?",
+            conn, params=params + [limit, offset],
         )
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
-def count_quality() -> int:
-    conn = get_connection()
-    try:
-        return conn.execute("SELECT COUNT(*) FROM quality").fetchone()[0]
-    finally:
-        conn.close()
+def count_quality(pass_tu: int | None = None) -> int:
+    conditions = []
+    params: list = []
+    if pass_tu is not None:
+        conditions.append("pass_tu = ?")
+        params.append(pass_tu)
+    where = " WHERE " + " AND ".join(conditions) if conditions else ""
+
+    with get_conn() as conn:
+        return conn.execute(f"SELECT COUNT(*) FROM quality {where}", params).fetchone()[0]
 
 
 # === Suppliers ===
 def get_suppliers() -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql("SELECT * FROM suppliers WHERE is_active = 1", conn)
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 # === Inventory ===
@@ -192,28 +227,22 @@ def get_inventory(
     material_type: str | None = None, plant: str | None = None,
     search: str | None = None,
 ) -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         where, params = _build_inventory_filters(material_type, plant, search)
         df = pd.read_sql(
             f"SELECT * FROM inventory {where} ORDER BY plant, material_type LIMIT ? OFFSET ?",
             conn, params=params + [limit, offset],
         )
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 def count_inventory(
     material_type: str | None = None, plant: str | None = None,
     search: str | None = None,
 ) -> int:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         where, params = _build_inventory_filters(material_type, plant, search)
         return conn.execute(f"SELECT COUNT(*) FROM inventory {where}", params).fetchone()[0]
-    finally:
-        conn.close()
 
 
 def _build_inventory_filters(
@@ -240,16 +269,13 @@ def get_logistics(
     date_from: str | None = None, date_to: str | None = None,
     search: str | None = None,
 ) -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         where, params = _build_logistics_filters(status, transporter, date_from, date_to, search)
         df = pd.read_sql(
             f"SELECT * FROM logistics{where} ORDER BY eta_date LIMIT ? OFFSET ?",
             conn, params=params + [limit, offset],
         )
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 def count_logistics(
@@ -257,12 +283,18 @@ def count_logistics(
     date_from: str | None = None, date_to: str | None = None,
     search: str | None = None,
 ) -> int:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         where, params = _build_logistics_filters(status, transporter, date_from, date_to, search)
         return conn.execute(f"SELECT COUNT(*) FROM logistics{where}", params).fetchone()[0]
-    finally:
-        conn.close()
+
+
+def count_logistics_by_status() -> dict[str, int]:
+    """Количество записей по каждому статусу (без фильтров)."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT current_status, COUNT(*) FROM logistics GROUP BY current_status"
+        ).fetchall()
+        return {row[0]: row[1] for row in rows}
 
 
 def _build_logistics_filters(
@@ -293,32 +325,29 @@ def _build_logistics_filters(
 
 # === Trend data ===
 def get_price_trend(months: int = 12) -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql(
-            f"""SELECT
+            """SELECT
                     strftime('%Y-%m', date) AS month,
                     ROUND(AVG(price_per_ton), 0) AS avg_price,
                     MIN(price_per_ton) AS min_price,
                     MAX(price_per_ton) AS max_price,
                     COUNT(*) AS purchases_count
                 FROM purchases
-                WHERE date >= DATE('now', '-{months} months')
+                WHERE date >= DATE('now', '-' || ? || ' months')
                   AND status = 'delivered'
                   AND currency = 'RUB'
                 GROUP BY month
                 ORDER BY month""",
-            conn,
+            conn, params=[months],
         )
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 # === Supplier comparison ===
+@cached(ttl=60)
 def get_supplier_comparison() -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql("""
             SELECT
                 p.supplier_name,
@@ -336,14 +365,11 @@ def get_supplier_comparison() -> list[dict]:
             ORDER BY total_volume DESC
         """, conn)
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 # === Market comparison ===
 def get_market_comparison() -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql("""
             SELECT
                 strftime('%Y-%m', p.date) AS month,
@@ -359,34 +385,25 @@ def get_market_comparison() -> list[dict]:
             ORDER BY month
         """, conn)
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 # === Petroleum Coke ===
 def get_petroleum_coke(limit: int = 100, offset: int = 0) -> list[dict]:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql(
-            f"SELECT * FROM petroleum_coke ORDER BY date DESC LIMIT {limit} OFFSET {offset}",
-            conn,
+            "SELECT * FROM petroleum_coke ORDER BY date DESC LIMIT ? OFFSET ?",
+            conn, params=[limit, offset],
         )
         return df_to_records(df)
-    finally:
-        conn.close()
 
 
 def count_petroleum_coke() -> int:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         return conn.execute("SELECT COUNT(*) FROM petroleum_coke").fetchone()[0]
-    finally:
-        conn.close()
 
 
 def get_coke_summary() -> dict:
-    conn = get_connection()
-    try:
+    with get_conn() as conn:
         df = pd.read_sql("""
             SELECT
                 COUNT(*) as total_purchases,
@@ -399,5 +416,39 @@ def get_coke_summary() -> dict:
             WHERE status = 'delivered'
         """, conn)
         return df.iloc[0].to_dict()
-    finally:
-        conn.close()
+
+
+# === V4: Sparkline — тренд остатков по складам ===
+def get_inventory_sparkline() -> list[dict]:
+    """Объём по складам по датам снимков (последние 12 снимков)."""
+    with get_conn() as conn:
+        df = pd.read_sql("""
+            SELECT
+                plant, warehouse, material_type, material_grade,
+                date, volume_tons
+            FROM inventory
+            WHERE date IN (SELECT DISTINCT date FROM inventory ORDER BY date DESC LIMIT 12)
+            ORDER BY plant, warehouse, date
+        """, conn)
+    if df.empty:
+        return []
+    return df_to_records(df)
+
+
+# === V1: Heatmap — сезонные закупки по месяцам и площадкам ===
+def get_seasonal_heatmap() -> list[dict]:
+    """Суммарные закупки по месяцам и площадкам за последний год."""
+    with get_conn() as conn:
+        df = pd.read_sql("""
+            SELECT
+                strftime('%Y-%m', date) AS month,
+                plant,
+                ROUND(SUM(volume_tons), 1) AS volume_tons,
+                COUNT(*) AS purchases_count
+            FROM purchases
+            WHERE date >= DATE('now', '-12 months')
+              AND status = 'delivered'
+            GROUP BY month, plant
+            ORDER BY month, plant
+        """, conn)
+    return df_to_records(df)

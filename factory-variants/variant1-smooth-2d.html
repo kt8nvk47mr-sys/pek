@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variant 1 — Smooth 2D SVG Factory</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #FAFAFA; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; }
+  .scene { width: 800px; height: 400px; position: relative; overflow: hidden; border-radius: 16px; background: linear-gradient(180deg, #f0f4ff 0%, #FAFAFA 100%); }
+  svg { width: 100%; height: 100%; }
+
+  /* Silo animation */
+  .silo-cap { animation: siloPulse 3s ease-in-out infinite; }
+  @keyframes siloPulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+  /* Conveyor dots */
+  .conveyor-dot { animation: conveyorMove 2s linear infinite; }
+  .conveyor-dot:nth-child(2) { animation-delay: -0.5s; }
+  .conveyor-dot:nth-child(3) { animation-delay: -1s; }
+  .conveyor-dot:nth-child(4) { animation-delay: -1.5s; }
+  @keyframes conveyorMove {
+    0% { cx: 200; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { cx: 520; opacity: 0; }
+  }
+
+  /* Furnace glow */
+  .furnace-glow { animation: furnacePulse 2s ease-in-out infinite; }
+  @keyframes furnacePulse {
+    0%,100% { opacity: 0.4; r: 30; }
+    50% { opacity: 0.8; r: 40; }
+  }
+
+  /* Smoke particles */
+  .smoke { animation: smokeRise 4s ease-out infinite; opacity: 0; }
+  .smoke:nth-child(2) { animation-delay: 1s; }
+  .smoke:nth-child(3) { animation-delay: 2s; }
+  .smoke:nth-child(4) { animation-delay: 3s; }
+  @keyframes smokeRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.6; }
+    100% { transform: translateY(-60px) scale(2); opacity: 0; }
+  }
+
+  /* Data particles along conveyor */
+  .data-particle { animation: dataFlow 3s linear infinite; }
+  .data-particle:nth-child(2) { animation-delay: -0.75s; }
+  .data-particle:nth-child(3) { animation-delay: -1.5s; }
+  .data-particle:nth-child(4) { animation-delay: -2.25s; }
+  @keyframes dataFlow {
+    0% { transform: translateX(-40px); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateX(360px); opacity: 0; }
+  }
+
+  /* Furnace flicker */
+  .furnace-flame { animation: flicker 0.3s ease-in-out infinite alternate; }
+  @keyframes flicker { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+
+  /* Label */
+  .label { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #A3A3A3; letter-spacing: 2px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+    <!-- Ground line -->
+    <line x1="0" y1="340" x2="800" y2="340" stroke="#E5E5E5" stroke-width="1"/>
+
+    <!-- Silos -->
+    <g transform="translate(80, 180)">
+      <rect x="0" y="40" width="40" height="120" rx="4" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
+      <rect x="50" y="20" width="40" height="140" rx="4" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
+      <rect x="100" y="30" width="40" height="130" rx="4" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
+      <!-- Caps -->
+      <polygon points="0,40 20,25 40,40" fill="#9CA3AF" class="silo-cap"/>
+      <polygon points="50,20 70,5 90,20" fill="#9CA3AF" class="silo-cap" style="animation-delay: 0.3s"/>
+      <polygon points="100,30 120,15 140,30" fill="#9CA3AF" class="silo-cap" style="animation-delay: 0.6s"/>
+      <!-- Highlights -->
+      <rect x="8" y="50" width="6" height="80" rx="3" fill="white" opacity="0.3"/>
+      <rect x="58" y="30" width="6" height="100" rx="3" fill="white" opacity="0.3"/>
+      <rect x="108" y="40" width="6" height="90" rx="3" fill="white" opacity="0.3"/>
+    </g>
+
+    <!-- Conveyor Belt -->
+    <g transform="translate(200, 300)">
+      <rect x="0" y="0" width="320" height="12" rx="6" fill="#374151"/>
+      <!-- Belt lines -->
+      <line x1="30" y1="6" x2="290" y2="6" stroke="#4B5563" stroke-width="1" stroke-dasharray="8 4"/>
+      <!-- Moving dots on belt -->
+      <circle cx="200" cy="6" r="3" fill="#2563EB" class="conveyor-dot"/>
+      <circle cx="200" cy="6" r="3" fill="#2563EB" class="conveyor-dot"/>
+      <circle cx="200" cy="6" r="3" fill="#2563EB" class="conveyor-dot"/>
+      <circle cx="200" cy="6" r="3" fill="#2563EB" class="conveyor-dot"/>
+      <!-- Belt supports -->
+      <rect x="20" y="12" width="4" height="28" fill="#6B7280"/>
+      <rect x="296" y="12" width="4" height="28" fill="#6B7280"/>
+      <rect x="158" y="12" width="4" height="28" fill="#6B7280"/>
+    </g>
+
+    <!-- Furnace -->
+    <g transform="translate(540, 200)">
+      <!-- Furnace body -->
+      <rect x="0" y="40" width="100" height="100" rx="6" fill="#374151" stroke="#4B5563" stroke-width="1"/>
+      <!-- Inner glow -->
+      <rect x="20" y="60" width="60" height="60" rx="4" fill="#1F2937"/>
+      <rect x="25" y="65" width="50" height="50" rx="3" fill="#FF6B00" opacity="0.6" class="furnace-flame"/>
+      <rect x="30" y="70" width="40" height="40" rx="2" fill="#FF8C00" opacity="0.8" class="furnace-flame" style="animation-delay: 0.1s"/>
+      <!-- Glow overlay -->
+      <circle cx="50" cy="90" r="30" fill="#FF6B00" class="furnace-glow"/>
+      <!-- Chimney -->
+      <rect x="35" y="10" width="30" height="30" rx="3" fill="#4B5563"/>
+      <!-- Smoke -->
+      <circle cx="50" cy="10" r="5" fill="#9CA3AF" class="smoke"/>
+      <circle cx="50" cy="10" r="5" fill="#9CA3AF" class="smoke"/>
+      <circle cx="50" cy="10" r="5" fill="#9CA3AF" class="smoke"/>
+      <circle cx="50" cy="10" r="5" fill="#9CA3AF" class="smoke"/>
+      <!-- Door -->
+      <rect x="35" y="75" width="30" height="45" rx="3" fill="#111827" stroke="#374151" stroke-width="1"/>
+      <circle cx="60" cy="97" r="2" fill="#6B7280"/>
+    </g>
+
+    <!-- Data flow particles (blue dots traveling) -->
+    <g transform="translate(200, 295)">
+      <circle cx="200" cy="0" r="4" fill="#2563EB" opacity="0.8" class="data-particle"/>
+      <circle cx="200" cy="0" r="4" fill="#2563EB" opacity="0.8" class="data-particle"/>
+      <circle cx="200" cy="0" r="4" fill="#2563EB" opacity="0.8" class="data-particle"/>
+      <circle cx="200" cy="0" r="4" fill="#2563EB" opacity="0.8" class="data-particle"/>
+    </g>
+
+    <!-- Connecting pipes -->
+    <line x1="195" y1="280" x2="220" y2="300" stroke="#9CA3AF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="520" y1="300" x2="540" y2="290" stroke="#9CA3AF" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div class="label">Variant 1 — Smooth 2D SVG</div>
+</div>
+</body>
+</html>
