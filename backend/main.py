@@ -158,12 +158,12 @@ def health_check():
         status = "degraded"
 
     # OpenAI key check
-    import os
     if not os.getenv("OPENAI_API_KEY"):
         checks["openai_key"] = "missing"
         status = "degraded"
 
-    return {"status": status, "checks": checks, "version": "1.0.0"}
+    demo_mode = not bool(os.getenv("OPENAI_API_KEY"))
+    return {"status": status, "checks": checks, "version": "1.0.0", "demo_mode": demo_mode}
 
 
 @app.get("/metrics")

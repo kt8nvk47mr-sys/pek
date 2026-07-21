@@ -1,4 +1,5 @@
 """AI service: NL→SQL движок с базой знаний и few-shot примерами."""
+import json
 import os
 import re
 from pathlib import Path
@@ -9,8 +10,56 @@ from .data_service import get_schema_description, run_query, _FORBIDDEN_SQL
 from .cache import cached
 
 KNOWLEDGE_DIR = Path(__file__).parent.parent.parent / "knowledge"
+DEMO_RESPONSES_PATH = Path(__file__).parent.parent / "demo" / "responses.json"
 
 _client: OpenAI | None = None
+_demo_responses: list[dict] | None = None
+
+
+def _load_demo_responses() -> list[dict]:
+    global _demo_responses
+    if _demo_responses is None:
+        with open(DEMO_RESPONSES_PATH, encoding="utf-8") as f:
+            _demo_responses = json.load(f)
+    return _demo_responses
+
+
+def _demo_answer(question: str) -> dict:
+    """Demo mode: match question keywords to canned responses."""
+    responses = _load_demo_responses()
+    question_lower = question.lower()
+
+    best_match = None
+    best_score = 0
+    for resp in responses:
+        keywords = resp.get("keywords", [])
+        score = sum(1 for kw in keywords if kw.lower() in question_lower)
+        if score > best_score:
+            best_score = score
+            best_match = resp
+
+    if best_match and best_score >= 1:
+        sql = best_match.get("sql", "")
+        data = None
+        if sql:
+            df = run_query(sql)
+            if df is not None:
+                data = df.head(100).to_dict(orient="records")
+        return {
+            "sql": sql,
+            "answer": best_match.get("answer", ""),
+            "data": data,
+            "error": None,
+            "navigation": best_match.get("navigation", []),
+        }
+
+    return {
+        "sql": None,
+        "answer": "В демо-режиме доступны предустановленные вопросы. Попробуйте один из предложенных вариантов на экране приветствия.",
+        "data": None,
+        "error": None,
+        "navigation": [],
+    }
 
 
 def _get_client() -> OpenAI:
@@ -626,7 +675,7 @@ def generate_answer(question: str, model: str = "gpt-4o") -> dict:
     """Полный цикл: вопрос → SQL → выполнение → ответ."""
     api_key = os.getenv("OPENAI_API_KEY", "")
     if not api_key:
-        return {"sql": None, "answer": "", "data": None, "error": "Не настроен OPENAI_API_KEY", "navigation": []}
+        return _demo_answer(question)
 
     client = _get_client()
     schema = get_schema_description()

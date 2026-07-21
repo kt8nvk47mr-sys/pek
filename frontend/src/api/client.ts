@@ -126,3 +126,7 @@ export const getBudgetTreemap = (year = new Date().getFullYear()) =>
 // Seasonal heatmap
 export const getSeasonalHeatmap = () =>
   api.get('/analytics/seasonal-heatmap').then((r) => r.data)
+
+// Health / Demo mode
+export const getHealthStatus = () =>
+  fetch('/health').then((r) => r.json())

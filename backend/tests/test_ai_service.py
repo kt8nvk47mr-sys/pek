@@ -167,8 +167,9 @@ class TestGenerateAnswer:
         with patch("services.ai_service.os.getenv", return_value=""):
             from services.ai_service import generate_answer
             result = generate_answer("test")
-            assert result["error"] == "Не настроен OPENAI_API_KEY"
+            assert result["error"] is None
             assert result["sql"] is None
+            assert "демо" in result["answer"].lower() or "попробуйте" in result["answer"].lower()
 
     def test_successful_answer(self):
         mock_response = MagicMock()

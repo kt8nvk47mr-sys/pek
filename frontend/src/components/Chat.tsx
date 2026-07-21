@@ -1,9 +1,14 @@
 import { useState, useRef, useEffect, Suspense, lazy } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { User, Bot, Send, Loader2, Trash2, ArrowRight } from 'lucide-react'
+import { User, Send, Loader2, Trash2, ArrowRight } from 'lucide-react'
 import { Button, Input } from './ui'
 import { useChatMutation } from '../hooks'
+import { getHealthStatus } from '../api/client'
 import type { NavigationLink } from '../api/types'
+import { LumikAvatar } from './lumik/LumikAvatar'
+import { LumikWelcome } from './lumik/LumikWelcome'
+import { useLumikState } from './lumik/useLumikState'
+import { DemoModal, hasSeenDemoModal } from './DemoModal'
 
 const AutoChart = lazy(() => import('./AutoChart'))
 
@@ -33,21 +38,34 @@ function saveMessages(msgs: Message[]) {
   } catch { /* quota exceeded — silently drop */ }
 }
 
-const quickQuestions = [
-  'Сколько пека закупили за квартал?',
-  'Какой % брака по ТУ?',
-  'Тренд цен за 6 месяцев',
-  'Какие контракты заканчиваются?',
-  'Топ поставщиков по объёму',
-  'Где мало пека на складе?',
-]
-
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>(loadMessages)
   const [input, setInput] = useState('')
+  const [isDemo, setIsDemo] = useState(false)
+  const [showDemoModal, setShowDemoModal] = useState(false)
   const messagesEnd = useRef<HTMLDivElement>(null)
   const chatMutation = useChatMutation()
   const navigate = useNavigate()
+
+  const hasMessages = messages.length > 0
+  const hasError = messages.length > 0 && messages[messages.length - 1].role === 'assistant' && messages[messages.length - 1].content.startsWith('Ошибка')
+
+  const lumikState = useLumikState({
+    isPending: chatMutation.isPending,
+    hasMessages,
+    hasError,
+    inputLength: input.length,
+  })
+
+  useEffect(() => {
+    getHealthStatus().then((res) => {
+      const demo = res.demo_mode === true
+      setIsDemo(demo)
+      if (demo && !hasSeenDemoModal()) {
+        setShowDemoModal(true)
+      }
+    }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ behavior: 'smooth' })
@@ -57,14 +75,14 @@ export default function Chat() {
     saveMessages(messages)
   }, [messages])
 
-  const handleSend = async () => {
-    if (!input.trim() || chatMutation.isPending) return
-    const question = input.trim()
+  const handleSend = async (question?: string) => {
+    const q = question ?? input.trim()
+    if (!q || chatMutation.isPending) return
     setInput('')
-    setMessages((prev) => [...prev, { role: 'user', content: question }])
+    setMessages((prev) => [...prev, { role: 'user', content: q }])
 
     chatMutation.mutate(
-      { question },
+      { question: q },
       {
         onSuccess: (res) => {
           const data = res
@@ -96,12 +114,26 @@ export default function Chat() {
     localStorage.removeItem(STORAGE_KEY)
   }
 
+  // === WELCOME MODE ===
+  if (!hasMessages && !loading) {
+    return (
+      <div className="flex flex-col h-full bg-background dark:bg-background-dark animate-[fadeIn_0.5s_ease-out]">
+        <DemoModal isOpen={showDemoModal} onClose={() => setShowDemoModal(false)} />
+        <LumikWelcome onSend={handleSend} isLoading={loading} isDemo={isDemo} />
+      </div>
+    )
+  }
+
+  // === CHAT MODE ===
   return (
     <div className="flex flex-col h-full bg-background dark:bg-background-dark">
-      {/* Section label */}
+      {/* Header */}
       <div className="px-4 sm:px-8 pt-4 pb-2 flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">AI-ассистент</p>
-        {messages.length > 0 && (
+        <div className="flex items-center gap-2">
+          <LumikAvatar size={24} state={lumikState} />
+          <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Люмик</p>
+        </div>
+        {hasMessages && (
           <button
             onClick={clearChat}
             className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors"
@@ -112,34 +144,8 @@ export default function Chat() {
         )}
       </div>
 
-      {/* Quick Questions */}
-      <div className="px-4 sm:px-8 pb-4">
-        <div className="flex gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 sm:pb-0 stagger-children">
-          {quickQuestions.map((q) => (
-            <div key={q}>
-              <Button
-                variant="outline"
-                className="whitespace-nowrap text-sm shrink-0"
-                onClick={() => setInput(q)}
-                disabled={loading}
-              >
-                {q}
-              </Button>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Messages */}
       <div className="flex-1 overflow-auto px-4 sm:px-8 space-y-4">
-        {messages.length === 0 && !loading && (
-          <div className="flex items-center justify-center h-full">
-            <p className="text-sm text-neutral-400">
-              Задайте вопрос о закупках пека, кокса или логистике
-            </p>
-          </div>
-        )}
-
         {messages.map((msg, i) => (
             <div
               key={i}
@@ -150,9 +156,12 @@ export default function Chat() {
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                   msg.role === 'user'
                     ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                    : 'bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-500'
+                    : ''
                 }`}>
-                  {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
+                  {msg.role === 'user'
+                    ? <User size={14} />
+                    : <LumikAvatar size={28} state={i === messages.length - 1 && msg.role === 'assistant' ? lumikState : 'idle'} />
+                  }
                 </div>
 
                 {/* Bubble */}
@@ -165,9 +174,7 @@ export default function Chat() {
 
                   {msg.sql && (
                     <details className="mt-2">
-                      <summary className={`text-xs cursor-pointer hover:underline ${
-                        msg.role === 'user' ? 'text-neutral-400' : 'text-neutral-400'
-                      }`}>
+                      <summary className="text-xs cursor-pointer hover:underline text-neutral-400">
                         SQL
                       </summary>
                       <pre className="mt-2 p-3 rounded-xl text-xs overflow-x-auto font-mono bg-neutral-50 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-100 dark:border-neutral-700">
@@ -237,16 +244,15 @@ export default function Chat() {
             </div>
           ))}
 
+        {/* Thinking indicator */}
         {loading && (
           <div className="flex justify-start animate-[fadeIn_0.25s_ease-out]">
             <div className="flex items-end gap-2">
-              <div className="w-7 h-7 rounded-full flex items-center justify-center bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-500 shrink-0">
-                <Bot size={14} />
-              </div>
+              <LumikAvatar size={28} state="thinking" />
               <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-2xl rounded-bl-md px-4 py-3">
-                <div className="flex items-center gap-2 animate-pulse">
-                  <Loader2 size={14} className="animate-spin text-neutral-400" />
-                  <span className="text-sm text-neutral-400">Думаю...</span>
+                <div className="flex items-center gap-2">
+                  <ThinkingDots />
+                  <span className="text-sm text-neutral-400">Люмик анализирует...</span>
                 </div>
               </div>
             </div>
@@ -270,7 +276,7 @@ export default function Chat() {
           />
           <Button
             variant="primary"
-            onClick={handleSend}
+            onClick={() => handleSend()}
             disabled={loading || !input.trim()}
             className="shrink-0 px-4"
           >
@@ -278,6 +284,34 @@ export default function Chat() {
           </Button>
         </div>
       </div>
+    </div>
+  )
+}
+
+// Анимированные точки- "думает"
+function ThinkingDots() {
+  return (
+    <div className="flex items-center gap-1">
+      {[0, 1, 2].map((i) => (
+        <svg key={i} viewBox="0 0 8 8" width="8" height="8">
+          <circle cx="4" cy="4" r="2.5" fill="#3B82F6" opacity="0.3">
+            <animate
+              attributeName="opacity"
+              values="0.3;1;0.3"
+              dur="1.2s"
+              begin={`${i * 0.2}s`}
+              repeatCount="indefinite"
+            />
+            <animate
+              attributeName="r"
+              values="2;3;2"
+              dur="1.2s"
+              begin={`${i * 0.2}s`}
+              repeatCount="indefinite"
+            />
+          </circle>
+        </svg>
+      ))}
     </div>
   )
 }
