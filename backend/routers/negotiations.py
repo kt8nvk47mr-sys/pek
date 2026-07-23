@@ -171,3 +171,51 @@ def upload_audio(negotiation_id: int, file: UploadFile = File(...)):
     recording_id = cursor.lastrowid
     conn.close()
     return {"id": recording_id, "file_path": file_path, "message": "Uploaded"}
+
+
+@router.post("/audio/{recording_id}/transcribe")
+def transcribe_recording(recording_id: int):
+    from backend.integrations.whisper_service import transcribe_audio
+    
+    conn = sqlite3.connect(str(DB_PATH))
+    cursor = conn.cursor()
+    
+    # Get recording
+    row = cursor.execute("SELECT file_path FROM audio_recordings WHERE id = ?", (recording_id,)).fetchone()
+    if not row:
+        conn.close()
+        return {"error": "Recording not found"}
+    
+    file_path = row[0]
+    if not os.path.exists(file_path):
+        conn.close()
+        return {"error": "Audio file not found"}
+    
+    # Transcribe
+    result = transcribe_audio(file_path)
+    
+    # Save transcript
+    cursor.execute("""
+        INSERT INTO transcripts (recording_id, text, language, word_count)
+        VALUES (?, ?, ?, ?)
+    """, (recording_id, result["text"], result["language"], len(result["text"].split())))
+    transcript_id = cursor.lastrowid
+    
+    # Save segments
+    for seg in result["segments"]:
+        cursor.execute("""
+            INSERT INTO transcript_segments (transcript_id, text, start_time, end_time)
+            VALUES (?, ?, ?, ?)
+        """, (transcript_id, seg["text"], seg["start"], seg["end"]))
+    
+    # Update recording status
+    cursor.execute("UPDATE audio_recordings SET transcription_status = 'completed' WHERE id = ?", (recording_id,))
+    
+    conn.commit()
+    conn.close()
+    
+    return {
+        "transcript_id": transcript_id,
+        "word_count": len(result["text"].split()),
+        "segments_count": len(result["segments"]),
+    }
