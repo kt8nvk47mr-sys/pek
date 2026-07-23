@@ -1,0 +1,6 @@
+supplier_id;tariff_per_mwh;peak_offpeak_ratio;capacity_mw;voltage_class;period
+17;2.85;1.35;150;110kV;2026-Q1
+18;3.10;1.25;100;35kV;2026-Q1
+17;2.90;1.30;150;110kV;2026-Q2
+18;3.05;1.28;100;35kV;2026-Q2
+17;2.80;1.38;160;110kV;2026-Q3

@@ -31,6 +31,11 @@ TABLES = {
     "bauxite": "bauxite.csv",
     "alumina": "alumina.csv",
     "anodes": "anodes.csv",
+    "oil_products": "oil_products.csv",
+    "coal": "coal.csv",
+    "gas_contracts": "gas_contracts.csv",
+    "energy_contracts": "energy_contracts.csv",
+    "energy_consumption": "energy_consumption.csv",
 }
 
 # SQL для создания таблиц
@@ -346,6 +351,69 @@ CREATE_TABLES = {
             baking_cost REAL,
             quality_grade TEXT,
             production_date TEXT
+        )
+    """,
+    "oil_products": """
+        CREATE TABLE IF NOT EXISTS oil_products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_type TEXT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            density REAL,
+            sulfur_pct REAL,
+            flash_point REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "coal": """
+        CREATE TABLE IF NOT EXISTS coal (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            coal_type TEXT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            calorific_value_kcal REAL,
+            ash_pct REAL,
+            moisture_pct REAL,
+            sulfur_pct REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "gas_contracts": """
+        CREATE TABLE IF NOT EXISTS gas_contracts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER,
+            tariff_per_m3 REAL,
+            volume_m3 REAL,
+            heating_value REAL,
+            period TEXT,
+            pressure_mpa REAL,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "energy_contracts": """
+        CREATE TABLE IF NOT EXISTS energy_contracts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER,
+            tariff_per_mwh REAL,
+            peak_offpeak_ratio REAL,
+            capacity_mw REAL,
+            voltage_class TEXT,
+            period TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "energy_consumption": """
+        CREATE TABLE IF NOT EXISTS energy_consumption (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            plant_id INTEGER,
+            month TEXT,
+            electricity_mwh REAL,
+            gas_m3 REAL,
+            fuel_tons REAL,
+            production_volume REAL,
+            intensity_kwh_per_ton REAL
         )
     """,
 }

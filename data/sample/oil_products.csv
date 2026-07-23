@@ -1,0 +1,6 @@
+product_type;supplier_id;price_per_ton;density;sulfur_pct;flash_point;delivery_date
+crude;11;52000;0.85;2.1;35;2026-01-15
+diesel;12;68000;0.83;0.5;65;2026-02-01
+crude;11;53000;0.86;2.0;36;2026-02-15
+diesel;12;69500;0.82;0.4;68;2026-03-01
+crude;11;51500;0.84;2.2;34;2026-03-10
