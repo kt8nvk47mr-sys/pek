@@ -1,4 +1,5 @@
 """Negotiations router — opponent management, meetings, audio upload."""
+import json
 import os
 import shutil
 import sqlite3
@@ -292,3 +293,67 @@ def get_opponent_profile(opponent_id: int):
         if record.get(field) and isinstance(record[field], str):
             record[field] = json.loads(record[field])
     return {"profile": record}
+
+
+# --- Training mode ---
+
+# In-memory store for active training sessions
+_training_sessions: dict[str, list[dict]] = {}
+
+
+@router.post("/training/start")
+def start_training(opponent_id: int, scenario: str):
+    from backend.services.virtual_opponent import start_session
+
+    conn = sqlite3.connect(str(DB_PATH))
+    row = conn.execute(
+        "SELECT * FROM opponent_profiles WHERE opponent_id = ? ORDER BY created_at DESC LIMIT 1",
+        (opponent_id,),
+    ).fetchone()
+    conn.close()
+
+    if not row:
+        return {"error": "No profile found. Analyze opponent first."}
+
+    profile = {
+        "negotiation_style": row[2],
+        "pressure_tactics": json.loads(row[3]) if row[3] else [],
+        "weaknesses": json.loads(row[4]) if row[4] else [],
+        "strengths": json.loads(row[5]) if row[5] else [],
+        "communication_patterns": row[6],
+        "risk_tolerance": row[7],
+    }
+
+    messages = start_session(profile, scenario)
+
+    import uuid
+    session_id = str(uuid.uuid4())
+    _training_sessions[session_id] = messages
+
+    return {"session_id": session_id, "messages": messages, "scenario": scenario}
+
+
+@router.post("/training/continue")
+def continue_training(session_id: str, user_message: str):
+    from backend.services.virtual_opponent import continue_conversation
+
+    messages = _training_sessions.get(session_id)
+    if not messages:
+        return {"error": "Session not found. Start a new training session."}
+
+    reply = continue_conversation(messages, user_message)
+    return {"reply": reply, "messages": messages}
+
+
+@router.post("/training/evaluate")
+def evaluate_training(session_id: str):
+    from backend.services.virtual_opponent import evaluate_session
+
+    messages = _training_sessions.get(session_id)
+    if not messages:
+        return {"error": "Session not found. Start a new training session."}
+
+    result = evaluate_session(messages)
+    # Clean up session after evaluation
+    _training_sessions.pop(session_id, None)
+    return {"evaluation": result}

@@ -18,6 +18,7 @@ const CsvImport = lazy(() => import('./pages/CsvImport'))
 const Monitoring = lazy(() => import('./pages/Monitoring'))
 const Negotiations = lazy(() => import('./pages/Negotiations'))
 const OpponentDetail = lazy(() => import('./pages/OpponentDetail'))
+const Training = lazy(() => import('./pages/Training'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageLoader() {
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="monitoring" element={<Page><Monitoring /></Page>} />
           <Route path="negotiations" element={<Page><Negotiations /></Page>} />
           <Route path="negotiations/:id" element={<Page><OpponentDetail /></Page>} />
+          <Route path="training" element={<Page><Training /></Page>} />
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Route>
       </Routes>
