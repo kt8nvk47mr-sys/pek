@@ -154,6 +154,57 @@ export interface AnalitikDashboard {
   material_summary: AnalitikMaterialSummary[]
 }
 
+// === Rukovoditel Dashboard ===
+export interface RukovoditelBudgetItem {
+  material_category: string
+  planned: number
+  planned_volume: number
+}
+
+export interface RukovoditelContractItem {
+  contract_id: string
+  supplier_name: string
+  date_signed: string
+  date_start: string
+  date_end: string
+  volume_tons: number
+  price_per_ton: number
+  status: string
+}
+
+export interface RukovoditelRiskItem {
+  name: string
+  delays: number
+}
+
+export interface RukovoditelDashboard {
+  budget: RukovoditelBudgetItem[]
+  upcoming_contracts: RukovoditelContractItem[]
+  risk_summary: RukovoditelRiskItem[]
+}
+
+// === Director Dashboard ===
+export interface DirectorCostBreakdown {
+  material_grade: string
+  total: number
+}
+
+export interface DirectorAnnualTrend {
+  month: string
+  total: number
+}
+
+export interface DirectorRoi {
+  raw_material_cost: number
+  estimated_revenue: number
+}
+
+export interface DirectorDashboard {
+  cost_breakdown: DirectorCostBreakdown[]
+  annual_trend: DirectorAnnualTrend[]
+  roi: DirectorRoi[]
+}
+
 // === Chat ===
 export interface NavigationLink {
   path: string

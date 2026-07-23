@@ -6,6 +6,7 @@ import {
   runSensitivity, runBacktest, compareContracts, getVolumeDiscount,
   getDigestNews, getDigestMarket, getDigestKeywords, getGlobalFlows,
   sendChat, getZakupshchikDashboard, getAnalitikDashboard,
+  getRukovoditelDashboard, getDirectorDashboard,
 } from '../api/client'
 import type {
   KPIMetrics, PriceTrend, MarketComparison,
@@ -14,6 +15,7 @@ import type {
   PriceCalcResult, SensitivityResult, CompareResult, VolumeDiscountResult,
   BacktestResult, DigestTopic, DigestMarket, TradeFlow,
   DigestKeyword, ChatResponse, ZakupshchikDashboard, AnalitikDashboard,
+  RukovoditelDashboard, DirectorDashboard,
 } from '../api/types'
 
 export { useWebSocket } from './useWebSocket'
@@ -187,6 +189,26 @@ export function useAnalitikDashboard() {
   return useQuery<AnalitikDashboard>({
     queryKey: ['analitikDashboard'],
     queryFn: getAnalitikDashboard,
+    staleTime: 60_000,
+  })
+}
+
+// === Rukovoditel Dashboard ===
+
+export function useRukovoditelDashboard() {
+  return useQuery<RukovoditelDashboard>({
+    queryKey: ['rukovoditelDashboard'],
+    queryFn: getRukovoditelDashboard,
+    staleTime: 60_000,
+  })
+}
+
+// === Director Dashboard ===
+
+export function useDirectorDashboard() {
+  return useQuery<DirectorDashboard>({
+    queryKey: ['directorDashboard'],
+    queryFn: getDirectorDashboard,
     staleTime: 60_000,
   })
 }

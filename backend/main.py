@@ -173,6 +173,79 @@ def get_zakupshchik_dashboard():
     }
 
 
+@app.get("/api/dashboard/rukovoditel")
+def get_rukovoditel_dashboard():
+    from .services.data_service import run_query, df_to_records
+
+    budget = run_query("""
+        SELECT category as material_category,
+               SUM(planned_amount_rub) as planned,
+               SUM(planned_volume_tons) as planned_volume
+        FROM budget_plan
+        GROUP BY category
+    """)
+
+    upcoming_contracts = run_query("""
+        SELECT c.*, s.name as supplier_name
+        FROM contracts c
+        JOIN suppliers s ON c.supplier_id = s.supplier_id
+        WHERE c.date_end BETWEEN date('now') AND date('now', '+90 days')
+        ORDER BY c.date_end
+    """)
+
+    risk_summary = run_query("""
+        SELECT s.name, COUNT(CASE WHEN l.deviation_days > 0 THEN 1 END) as delays
+        FROM suppliers s
+        LEFT JOIN purchases p ON s.supplier_id = p.supplier_id
+        LEFT JOIN logistics l ON p.purchase_id = l.purchase_id
+        GROUP BY s.name
+        HAVING delays > 0
+        ORDER BY delays DESC
+    """)
+
+    return {
+        "budget": df_to_records(budget) if budget is not None else [],
+        "upcoming_contracts": df_to_records(upcoming_contracts) if upcoming_contracts is not None else [],
+        "risk_summary": df_to_records(risk_summary) if risk_summary is not None else [],
+    }
+
+
+@app.get("/api/dashboard/director")
+def get_director_dashboard():
+    from .services.data_service import run_query, df_to_records
+
+    cost_breakdown = run_query("""
+        SELECT material_grade, SUM(total_cost) as total
+        FROM purchases
+        GROUP BY material_grade
+        ORDER BY total DESC
+    """)
+
+    annual_trend = run_query("""
+        SELECT strftime('%Y-%m', date) as month, SUM(total_cost) as total
+        FROM purchases
+        WHERE date >= date('now', '-12 months')
+        GROUP BY month
+        ORDER BY month
+    """)
+
+    roi = run_query("""
+        SELECT
+            SUM(p.total_cost) as raw_material_cost,
+            pp.aluminum_output_tons * 2500 as estimated_revenue
+        FROM purchases p
+        CROSS JOIN production_plan pp
+        WHERE p.date >= date('now', '-12 months')
+        LIMIT 1
+    """)
+
+    return {
+        "cost_breakdown": df_to_records(cost_breakdown) if cost_breakdown is not None else [],
+        "annual_trend": df_to_records(annual_trend) if annual_trend is not None else [],
+        "roi": df_to_records(roi) if roi is not None else [],
+    }
+
+
 @app.get("/api/dashboard/analitik")
 def get_analitik_dashboard():
     from .services.data_service import run_query, df_to_records
