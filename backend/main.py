@@ -1,4 +1,5 @@
 """FastAPI приложение для GenBI: Снабжение алюминиевого производства."""
+import atexit
 import logging
 import os
 import time
@@ -111,6 +112,16 @@ async def startup_event():
         logger.error("Run: python scripts/create_full_db.py")
     else:
         logger.info(f"Database found: {DB_PATH}")
+
+
+@app.on_event("startup")
+def startup_scheduler():
+    """Start report scheduler on app startup."""
+    from backend.services.report_scheduler import start_scheduler
+    start_scheduler()
+
+
+atexit.register(lambda: __import__('backend.services.report_scheduler', fromlist=['stop_scheduler']).stop_scheduler())
 
 
 app.include_router(purchases.router, prefix="/api/purchases", tags=["Purchases"])
