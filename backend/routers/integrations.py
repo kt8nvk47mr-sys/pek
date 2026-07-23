@@ -1,4 +1,6 @@
 """Integration endpoints."""
+import os
+
 from fastapi import APIRouter
 
 router = APIRouter()
@@ -20,5 +22,24 @@ def erp_status():
     client = get_erp_client()
     return {
         "configured": bool(client.api_key),
+        "base_url": client.base_url,
+    }
+
+
+@router.get("/mes/sync")
+def sync_from_mes():
+    from backend.integrations.mes_scada import get_mes_client
+
+    client = get_mes_client()
+    return client.sync_to_database()
+
+
+@router.get("/mes/status")
+def mes_status():
+    from backend.integrations.mes_scada import get_mes_client
+
+    client = get_mes_client()
+    return {
+        "configured": bool(os.getenv("MES_API_KEY")),
         "base_url": client.base_url,
     }
