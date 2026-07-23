@@ -74,7 +74,7 @@ function SidebarContent({
               to={item.to}
               onClick={closeMobile}
               aria-current={active ? 'page' : undefined}
-              className="relative flex items-center h-10 rounded-lg text-sm font-medium transition-colors duration-150 group"
+              className="relative flex items-center h-11 rounded-lg text-sm font-medium transition-colors duration-150 group"
             >
               {active && (
                 <div className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-blue-600" />
@@ -102,7 +102,7 @@ function SidebarContent({
       <div className="border-t border-black/[0.06] dark:border-white/[0.06] p-2 space-y-1">
         <button
           onClick={toggle}
-          className="flex items-center justify-center w-full h-10 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-200 transition-colors duration-150"
+          className="flex items-center justify-center w-full h-11 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-200 transition-colors duration-150"
           aria-label={theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
         >
           {theme === 'dark' ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
@@ -117,7 +117,7 @@ function SidebarContent({
           <AlertsPanel />
         </div>
 
-        <div className="flex items-center justify-center h-10">
+        <div className="flex items-center justify-center h-11">
           <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
             АД
           </div>
@@ -196,7 +196,7 @@ export default function Layout() {
         <div className="border-t border-black/[0.06] dark:border-white/[0.06] p-2">
           <button
             onClick={() => setPinned((p) => !p)}
-            className="flex items-center justify-center w-full h-10 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-200 transition-colors duration-150"
+            className="flex items-center justify-center w-full h-11 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-200 transition-colors duration-150"
             aria-label={pinned ? 'Открепить сайдбар' : 'Закрепить сайдбар'}
             title={pinned ? 'Открепить сайдбар' : 'Закрепить сайдбар'}
           >
@@ -233,9 +233,42 @@ export default function Layout() {
           </div>
         </div>
 
-        <main className="flex-1 overflow-auto">
+        <main className="flex-1 overflow-auto pb-16 lg:pb-0">
           <Outlet />
         </main>
+
+        {/* Bottom nav for mobile */}
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.06]">
+          <div className="flex items-center justify-around h-16 px-1">
+            {navItems.slice(0, 5).map((item) => {
+              const Icon = item.icon
+              const active = isActive(item.to)
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex flex-col items-center justify-center min-w-[48px] h-11 rounded-lg text-[10px] font-medium transition-colors duration-150 ${
+                    active
+                      ? 'text-blue-600 dark:text-blue-400'
+                      : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  <Icon size={20} strokeWidth={active ? 2 : 1.75} />
+                  <span className="mt-0.5 leading-tight">{item.label}</span>
+                </NavLink>
+              )
+            })}
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="flex flex-col items-center justify-center min-w-[48px] h-11 rounded-lg text-[10px] font-medium text-slate-400 dark:text-slate-500 transition-colors duration-150"
+              aria-label="Ещё разделы"
+            >
+              <Menu size={20} strokeWidth={1.75} />
+              <span className="mt-0.5 leading-tight">Ещё</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   )

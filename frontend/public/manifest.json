@@ -1,0 +1,15 @@
+{
+  "name": "GenBI — Analytics for Aluminum Procurement",
+  "short_name": "GenBI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#0A0A0B",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
