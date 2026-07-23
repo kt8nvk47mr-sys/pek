@@ -219,3 +219,76 @@ def transcribe_recording(recording_id: int):
         "word_count": len(result["text"].split()),
         "segments_count": len(result["segments"]),
     }
+
+
+@router.post("/opponents/{opponent_id}/analyze")
+def analyze_opponent(opponent_id: int):
+    """Generate behavioral profile from all transcripts of this opponent."""
+    from backend.services.nlp_analysis import analyze_transcript
+    
+    conn = sqlite3.connect(str(DB_PATH))
+    
+    # Get all transcripts for this opponent
+    rows = conn.execute("""
+        SELECT t.text FROM transcripts t
+        JOIN audio_recordings a ON t.recording_id = a.id
+        JOIN negotiations n ON a.negotiation_id = n.id
+        WHERE n.opponent_id = ?
+    """, (opponent_id,)).fetchall()
+    
+    if not rows:
+        conn.close()
+        return {"error": "No transcripts found for this opponent"}
+    
+    # Combine all transcripts
+    combined_text = "\n".join([r[0] for r in rows])
+    
+    # Analyze
+    profile = analyze_transcript(combined_text)
+    
+    # Ensure opponent_profiles table exists
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS opponent_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opponent_id INTEGER NOT NULL,
+            negotiation_style TEXT,
+            pressure_tactics TEXT,
+            weaknesses TEXT,
+            strengths TEXT,
+            communication_patterns TEXT,
+            risk_tolerance TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    
+    # Save profile
+    conn.execute("""
+        INSERT INTO opponent_profiles (opponent_id, negotiation_style, pressure_tactics, weaknesses, strengths, communication_patterns, risk_tolerance)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        opponent_id,
+        profile.get("negotiation_style"),
+        json.dumps(profile.get("pressure_tactics", [])),
+        json.dumps(profile.get("weaknesses", [])),
+        json.dumps(profile.get("strengths", [])),
+        profile.get("communication_patterns"),
+        profile.get("risk_tolerance"),
+    ))
+    conn.commit()
+    conn.close()
+    
+    return {"profile": profile, "message": "Profile generated and saved"}
+
+
+@router.get("/opponents/{opponent_id}/profile")
+def get_opponent_profile(opponent_id: int):
+    """Get latest profile for opponent."""
+    df = run_query(f"SELECT * FROM opponent_profiles WHERE opponent_id = {opponent_id} ORDER BY created_at DESC LIMIT 1")
+    if df is None or df.empty:
+        return {"profile": None}
+    record = df.iloc[0].to_dict()
+    # Parse JSON fields
+    for field in ["pressure_tactics", "weaknesses", "strengths"]:
+        if record.get(field) and isinstance(record[field], str):
+            record[field] = json.loads(record[field])
+    return {"profile": record}
