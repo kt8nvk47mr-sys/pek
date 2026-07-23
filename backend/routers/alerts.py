@@ -9,6 +9,12 @@ from ..services.alerts_service import (
 router = APIRouter()
 
 
+@router.get("/check")
+def check_alerts_endpoint():
+    from ..services.alerter_engine import check_alerts
+    return {"alerts": check_alerts()}
+
+
 @router.get("/")
 def list_alerts(include_dismissed: bool = False):
     """Все активные алерты."""
