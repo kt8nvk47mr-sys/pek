@@ -598,6 +598,176 @@ WHERE p.status = 'delivered' AND mp.region = 'Китай'
 GROUP BY p.supplier_name
 ORDER BY netback DESC""",
     },
+    # === Бокситы ===
+    {
+        "question": "Сколько бокситов мы закупили за последний квартал?",
+        "sql": """SELECT SUM(volume_tons) AS total_volume_tons,
+       COUNT(*) AS total_purchases,
+       ROUND(AVG(price_per_ton), 0) AS avg_price
+FROM bauxite
+WHERE delivery_date BETWEEN DATE('now', '-3 months') AND DATE('now')
+  AND status = 'delivered'""",
+    },
+    {
+        "question": "Какой боксит лучший по содержанию Al2O3?",
+        "sql": """SELECT bauxite_id, supplier_name, delivery_date,
+       al2o3_content_pct, fe2o3_content_pct, sio2_content_pct, volume_tons
+FROM bauxite
+WHERE status = 'delivered'
+ORDER BY al2o3_content_pct DESC LIMIT 5""",
+    },
+    # === Глинозём ===
+    {
+        "question": "Какой глинозём с лучшим содержанием Al2O3?",
+        "sql": """SELECT alumina_id, supplier_name, delivery_date,
+       al2o3_content_pct, na2o_content_pct, volume_tons
+FROM alumina
+WHERE status = 'delivered'
+ORDER BY al2o3_content_pct DESC LIMIT 5""",
+    },
+    {
+        "question": "Сравни цены на глинозём по поставщикам",
+        "sql": """SELECT supplier_name,
+       ROUND(AVG(price_per_ton), 0) AS avg_price,
+       SUM(volume_tons) AS total_volume,
+       COUNT(*) AS deliveries
+FROM alumina
+WHERE status = 'delivered'
+GROUP BY supplier_name ORDER BY avg_price""",
+    },
+    # === Энергия ===
+    {
+        "question": "Сколько электроэнергии потребляет каждый завод?",
+        "sql": """SELECT plant,
+       SUM(electricity_mwh) AS total_mwh,
+       SUM(natural_gas_mcm) AS total_gas_mcm,
+       ROUND(SUM(electricity_mwh) / SUM(aluminum_output_tons), 1) AS mwh_per_ton_al
+FROM energy_consumption
+GROUP BY plant ORDER BY total_mwh DESC""",
+    },
+    {
+        "question": "Какая энергоёмкость по заводам?",
+        "sql": """SELECT plant, month,
+       ROUND(SUM(electricity_mwh) / SUM(aluminum_output_tons), 1) AS energy_intensity_mwh_per_ton
+FROM energy_consumption
+WHERE month >= DATE('now', '-12 months')
+GROUP BY plant, month ORDER BY plant, month""",
+    },
+    {
+        "question": "Часы пик и внерабочие по электроэнергии?",
+        "sql": """SELECT plant,
+       SUM(CASE WHEN is_peak = 1 THEN electricity_mwh ELSE 0 END) AS peak_mwh,
+       SUM(CASE WHEN is_peak = 0 THEN electricity_mwh ELSE 0 END) AS offpeak_mwh,
+       ROUND(SUM(CASE WHEN is_peak = 1 THEN electricity_mwh ELSE 0 END) * 100.0 / SUM(electricity_mwh), 1) AS peak_pct
+FROM energy_consumption
+GROUP BY plant ORDER BY peak_pct DESC""",
+    },
+    # === Уголь ===
+    {
+        "question": "Какой уголь с лучшей теплотой сгорания?",
+        "sql": """SELECT coal_id, supplier_name, delivery_date,
+       calorific_value_mj_kg, ash_content_pct, sulfur_pct, volume_tons
+FROM coal
+WHERE status = 'delivered'
+ORDER BY calorific_value_mj_kg DESC LIMIT 5""",
+    },
+    {
+        "question": "Обзор закупок угля",
+        "sql": """SELECT supplier_name,
+       SUM(volume_tons) AS total_volume,
+       ROUND(AVG(calorific_value_mj_kg), 1) AS avg_calorific,
+       ROUND(AVG(price_per_ton), 0) AS avg_price,
+       COUNT(*) AS deliveries
+FROM coal
+WHERE status = 'delivered'
+GROUP BY supplier_name ORDER BY total_volume DESC""",
+    },
+    # === Газ ===
+    {
+        "question": "Какие тарифы на газ по контрактам?",
+        "sql": """SELECT gas_id, supplier_name, delivery_date,
+       price_per_tcm, volume_tcm, contract_reference
+FROM gas
+WHERE status = 'delivered'
+ORDER BY price_per_tcm""",
+    },
+    # === NaOH ===
+    {
+        "question": "Какой самый дешёвый едкий натр?",
+        "sql": """SELECT naoh_id, supplier_name, delivery_date,
+       naoh_content_pct, naoh_purity_pct, price_per_ton, volume_tons
+FROM naoh
+WHERE status = 'delivered'
+ORDER BY price_per_ton LIMIT 5""",
+    },
+    # === Криолит ===
+    {
+        "question": "Криолит по поставщикам",
+        "sql": """SELECT supplier_name,
+       COUNT(*) AS deliveries,
+       SUM(volume_tons) AS total_volume,
+       ROUND(AVG(price_per_ton), 0) AS avg_price,
+       ROUND(AVG(cri_ratio), 2) AS avg_cri
+FROM cryolite
+WHERE status = 'delivered'
+GROUP BY supplier_name ORDER BY total_volume DESC""",
+    },
+    # === Аноды ===
+    {
+        "question": "Производство анодов по месяцам",
+        "sql": """SELECT month,
+       SUM(anodes_produced) AS total_anodes,
+       SUM(anode_scrap_pct) AS avg_scrap_pct,
+       ROUND(SUM(consumed_tons) / SUM(anodes_produced), 2) AS tons_per_anode
+FROM anode_production
+GROUP BY month ORDER BY month""",
+    },
+    # === Проволока ===
+    {
+        "question": "Проволока по элементам и поставщикам",
+        "sql": """SELECT element, supplier_name,
+       COUNT(*) AS deliveries,
+       SUM(volume_tons) AS total_volume,
+       ROUND(AVG(price_per_ton), 0) AS avg_price
+FROM ligature
+WHERE status = 'delivered'
+GROUP BY element, supplier_name ORDER BY element, total_volume DESC""",
+    },
+    # === Огнеупоры ===
+    {
+        "question": "Огнеупоры по сроку службы",
+        "sql": """SELECT brick_type, refractory_type,
+       COUNT(*) AS total,
+       ROUND(AVG(service_life_days), 0) AS avg_life_days,
+       ROUND(AVG(replacement_cost_per_ton), 0) AS avg_cost
+FROM refractory_materials
+GROUP BY brick_type, refractory_type ORDER BY avg_life_days DESC""",
+    },
+    # === Сезонность ===
+    {
+        "question": "Сезонный паттерн цен на пек",
+        "sql": """SELECT CAST(strftime('%m', date) AS INTEGER) AS month_num,
+       COUNT(*) AS purchases,
+       ROUND(AVG(price_per_ton), 0) AS avg_price,
+       MIN(price_per_ton) AS min_price,
+       MAX(price_per_ton) AS max_price
+FROM purchases
+WHERE status = 'delivered' AND currency = 'RUB'
+GROUP BY month_num ORDER BY month_num""",
+    },
+    # === Структура затрат ===
+    {
+        "question": "Структура стоимости: пек + кокс + энергия",
+        "sql": """SELECT 'Пек' AS component,
+       SUM(total_cost) AS total_cost_rub,
+       ROUND(SUM(total_cost) * 100.0 / (SELECT SUM(total_cost) FROM purchases WHERE status='delivered'), 1) AS pct
+FROM purchases WHERE status = 'delivered'
+UNION ALL
+SELECT 'Кокс',
+       SUM(volume_tons * price_per_ton),
+       ROUND(SUM(volume_tons * price_per_ton) * 100.0 / (SELECT SUM(total_cost) FROM purchases WHERE status='delivered'), 1)
+FROM petroleum_coke WHERE status = 'delivered'""",
+    },
 ]
 
 
