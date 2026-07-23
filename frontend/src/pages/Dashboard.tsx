@@ -11,6 +11,7 @@ import KPICard from '../components/KPICard'
 import ChartCard from '../components/shared/ChartCard'
 import ErrorState from '../components/shared/ErrorState'
 import DashboardZakupshchik from './DashboardZakupshchik'
+import DashboardAnalitik from './DashboardAnalitik'
 import { useKpi, usePriceTrend, useMarketComparison } from '../hooks'
 
 const PERIOD_OPTIONS = [
@@ -24,6 +25,10 @@ export default function Dashboard() {
 
   if (role === 'zakupshchik') {
     return <DashboardZakupshchik />
+  }
+
+  if (role === 'analitik') {
+    return <DashboardAnalitik />
   }
 
   const { theme } = useTheme()

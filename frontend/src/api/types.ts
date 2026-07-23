@@ -129,6 +129,31 @@ export interface ZakupshchikDashboard {
   inventory: ZakupshchikInventoryItem[]
 }
 
+// === Analitik Dashboard ===
+export interface AnalitikPriceTrend {
+  date: string
+  material_name: string
+  price_per_ton: number
+}
+
+export interface AnalitikSupplierComparison {
+  name: string
+  purchases: number
+  avg_price: number
+}
+
+export interface AnalitikMaterialSummary {
+  material_category: string
+  count: number
+  total: number
+}
+
+export interface AnalitikDashboard {
+  price_trends: AnalitikPriceTrend[]
+  supplier_comparison: AnalitikSupplierComparison[]
+  material_summary: AnalitikMaterialSummary[]
+}
+
 // === Chat ===
 export interface NavigationLink {
   path: string

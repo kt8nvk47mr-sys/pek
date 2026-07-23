@@ -173,6 +173,38 @@ def get_zakupshchik_dashboard():
     }
 
 
+@app.get("/api/dashboard/analitik")
+def get_analitik_dashboard():
+    from .services.data_service import run_query, df_to_records
+
+    price_trends = run_query("""
+        SELECT date, material_name, price_per_ton
+        FROM market_prices
+        WHERE date >= date('now', '-12 months')
+        ORDER BY date
+    """)
+
+    supplier_comparison = run_query("""
+        SELECT s.name, COUNT(p.id) as purchases, AVG(p.price_per_ton) as avg_price
+        FROM purchases p
+        JOIN suppliers s ON p.supplier_id = s.id
+        GROUP BY s.name
+        ORDER BY avg_price
+    """)
+
+    material_summary = run_query("""
+        SELECT material_category, COUNT(*) as count, SUM(total_cost) as total
+        FROM purchases
+        GROUP BY material_category
+    """)
+
+    return {
+        "price_trends": df_to_records(price_trends) if price_trends is not None else [],
+        "supplier_comparison": df_to_records(supplier_comparison) if supplier_comparison is not None else [],
+        "material_summary": df_to_records(material_summary) if material_summary is not None else [],
+    }
+
+
 @app.get("/api/kpi")
 def get_kpi(
     date_from: str | None = None,
