@@ -575,6 +575,25 @@ def create_database():
         cur.execute(idx_sql)
     print(f"  ✓ {len(INDEXES)} индексов")
 
+    # === Expand existing tables for multi-material support ===
+    ALTER_STATEMENTS = [
+        "ALTER TABLE suppliers ADD COLUMN category TEXT DEFAULT 'carbon'",
+        "ALTER TABLE purchases ADD COLUMN material_category TEXT DEFAULT 'carbon'",
+        "ALTER TABLE purchases ADD COLUMN unit TEXT DEFAULT 'tons'",
+        "ALTER TABLE quality ADD COLUMN material_category TEXT DEFAULT 'carbon'",
+        "ALTER TABLE inventory ADD COLUMN material_category TEXT DEFAULT 'carbon'",
+        "ALTER TABLE inventory ADD COLUMN shelf_life_days INTEGER",
+        "ALTER TABLE inventory ADD COLUMN expiration_date TEXT",
+        "ALTER TABLE contracts ADD COLUMN material_category TEXT DEFAULT 'carbon'",
+        "ALTER TABLE contracts ADD COLUMN pricing_basis TEXT DEFAULT 'fixed'",
+    ]
+    for alter in ALTER_STATEMENTS:
+        try:
+            conn.execute(alter)
+        except sqlite3.OperationalError:
+            pass  # Column already exists
+    conn.commit()
+
     # Импортируем данные
     print("\nИмпорт данных...")
     total_rows = 0
