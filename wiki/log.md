@@ -86,3 +86,16 @@ Append-only лог всех wiki-операций. Формат:
 ## [2026-07-20 18:00] update | risk-check.md, daily-briefing.md | Сверены количества агентов с routing table
 ## [2026-07-20 19:00] ingest | knowledge/ALUMINUM_PRODUCTION.md | Создан полный обзор цикла производства алюминия (бокситы → глинозём → электролиз → переработка → рецикл). Обновлён TERMINOLOGY.md (новые термины: боксит, Байер, Холл-Эру, криолит, красный шлам и др.)
 ## [2026-07-20 19:00] create | domains/aluminum-production.md | Wiki-страница: полный цикл производства алюминия с кросс-ссылками на quality, suppliers, procurement, pricing, risks
+## [2026-07-20 20:00] create | bugs/2026-07-20-round3-security-reliability.md | Раунд 3: 43 исправления безопасности и надёжности
+## [2026-07-20 20:00] create | bugs/2026-07-20-round4-backend-frontend.md | Раунд 4: 17 исправлений backend и frontend
+## [2026-07-20 20:00] create | sources/index.md | Каталог источников данных: 17 таблиц, 18 CSV, 6 внешних API
+## [2026-07-20 20:00] update | index.md | Добавлены bug-страницы Раундов 3-4 и обновлён раздел Sources
+## [2026-07-20 20:30] update | code/routers.md | Исправлено количество роутеров: 14 → 15 (добавлен contracts), эндпоинтов: 35 → 37
+## [2026-07-20 20:30] update | code/backend-overview.md | Исправлено CORS: "*" → configurable, количество роутеров: 14 → 15
+## [2026-07-20 20:30] update | code/frontend-overview.md | Обновлена структура файлов: добавлены pages/, features/, hooks/, lib/, исправлено описание хуков
+## [2026-07-20 21:00] create | specs/websocket.md | Спецификация WebSocket: real-time уведомления, KPI, алерты, логистика
+## [2026-07-20 21:00] create | specs/e2e-testing.md | Спецификация E2E тестирования: Playwright, критичные сценарии, CI/CD
+## [2026-07-20 21:00] create | specs/docker-deployment.md | Спецификация Docker: docker-compose, Makefile, среды
+## [2026-07-20 21:00] create | specs/authentication.md | Спецификация аутентификации: JWT, роли, защита эндпоинтов
+## [2026-07-20 21:00] update | index.md | Добавлены 4 новых spec-страницы: websocket, e2e, docker, auth
+## [2026-07-20 21:30] update | .claude/agents/wiki-maintainer.md | Исправлен путь wiki/ADR/ → wiki/adr/ (case sensitivity)

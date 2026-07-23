@@ -19,11 +19,11 @@ tags: [backend, fastapi, sqlite, api, архитектура]
 
 ```
 FastAPI(title="GenBI API")
-├── CORS: allow_origins=["*"]
+├── CORS: allow_origins=["http://localhost:3000"] (configurable via CORS_ORIGINS env)
 ├── GET /             — health-check
 ├── GET /api/kpi      — ключевые показатели (data_service.get_kpi_metrics)
 ├── GET /api/schema   — текстовое описание схемы БД (для AI)
-└── 14 роутеров подключаются через app.include_router()
+└── 15 роутеров подключаются через app.include_router()
 ```
 
 ## Стек
@@ -58,7 +58,7 @@ FastAPI(title="GenBI API")
 
 ## Роутеры
 
-14 роутеров — подробнее в [[code/routers]].
+15 роутеров — подробнее в [[code/routers]].
 
 ## Зависимости (data flow)
 

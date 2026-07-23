@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Люмик — Марвин</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0e1a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: system-ui, sans-serif;
+            color: #fff;
+        }
+        h1 { color: #00ff88; margin-bottom: 20px; }
+        canvas { 
+            background: #111827;
+            border-radius: 16px;
+        }
+        .variants {
+            display: flex;
+            gap: 24px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .card:hover { border-color: #00ff88; }
+        .card.active { border-color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.2); }
+        .card h2 { color: #00ff88; font-size: 0.9rem; margin-bottom: 8px; }
+        .card p { color: #64748b; font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+    <h1>Люмик</h1>
+    <canvas id="c" width="300" height="400"></canvas>
+
+    <div class="variants">
+        <div class="card active" onclick="set('default')">
+            <h2>Классический</h2>
+            <p>Руки вниз</p>
+        </div>
+        <div class="card" onclick="set('wave')">
+            <h2>Приветствие</h2>
+            <p>Рука поднята</p>
+        </div>
+        <div class="card" onclick="set('hoodie')">
+            <h2>В худи</h2>
+            <p>С капюшоном</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+
+        function clear() {
+            ctx.clearRect(0, 0, 300, 400);
+        }
+
+        function drawMarvin(pose = 'default') {
+            clear();
+            const cx = 150;
+
+            // === ТЕНЬ ПОД РОБОТОМ ===
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath();
+            ctx.ellipse(cx, 380, 40, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // === НОГИ ===
+            ctx.fillStyle = '#808890';
+            // Левая
+            ctx.fillRect(cx - 18, 320, 10, 50);
+            ctx.fillStyle = '#606870';
+            ctx.fillRect(cx - 20, 365, 14, 10);
+            // Правая
+            ctx.fillStyle = '#808890';
+            ctx.fillRect(cx + 8, 320, 10, 50);
+            ctx.fillStyle = '#606870';
+            ctx.fillRect(cx + 6, 365, 14, 10);
+
+            // === ТЕЛО ===
+            const bodyGrad = ctx.createLinearGradient(cx - 30, 180, cx + 30, 180);
+            bodyGrad.addColorStop(0, '#909AA4');
+            bodyGrad.addColorStop(0.3, '#B8C2CC');
+            bodyGrad.addColorStop(0.7, '#A0AAB4');
+            bodyGrad.addColorStop(1, '#707A84');
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.roundRect(cx - 28, 180, 56, 145, 6);
+            ctx.fill();
+
+            // Блик на теле
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(cx - 20, 190, 12, 120);
+
+            // === ХУДИ ===
+            if (pose === 'hoodie') {
+                ctx.fillStyle = '#222830';
+                ctx.beginPath();
+                ctx.roundRect(cx - 32, 175, 64, 140, 8);
+                ctx.fill();
+
+                // Капюшон
+                ctx.fillStyle = '#1a2028';
+                ctx.beginPath();
+                ctx.roundRect(cx - 35, 120, 70, 65, 12);
+                ctx.fill();
+
+                // Надпись ПУСАЛ
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 14px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('ПУСАЛ', cx, 260);
+                ctx.textAlign = 'start';
+
+                // Складки
+                ctx.strokeStyle = '#1a2028';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx - 15, 190);
+                ctx.lineTo(cx - 15, 300);
+                ctx.moveTo(cx + 15, 190);
+                ctx.lineTo(cx + 15, 300);
+                ctx.stroke();
+            }
+
+            // === РУКИ ===
+            const armColor = '#808890';
+            const armDark = '#606870';
+
+            if (pose === 'wave') {
+                // Левая — вниз
+                ctx.fillStyle = armColor;
+                ctx.fillRect(cx - 48, 195, 14, 100);
+                ctx.fillStyle = armDark;
+                ctx.beginPath();
+                ctx.roundRect(cx - 50, 290, 18, 16, 4);
+                ctx.fill();
+
+                // Правая — поднята
+                ctx.fillStyle = armColor;
+                ctx.save();
+                ctx.translate(cx + 28, 195);
+                ctx.rotate(-0.6);
+                ctx.fillRect(0, 0, 14, 100);
+                ctx.fillStyle = armDark;
+                ctx.beginPath();
+                ctx.roundRect(-2, 95, 18, 16, 4);
+                ctx.fill();
+                ctx.restore();
+            } else {
+                // Обе вниз
+                ctx.fillStyle = armColor;
+                ctx.fillRect(cx - 48, 195, 14, 110);
+                ctx.fillRect(cx + 34, 195, 14, 110);
+                ctx.fillStyle = armDark;
+                ctx.beginPath();
+                ctx.roundRect(cx - 50, 300, 18, 16, 4);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.roundRect(cx + 32, 300, 18, 16, 4);
+                ctx.fill();
+            }
+
+            // === ГОЛОВА ===
+            const headGrad = ctx.createRadialGradient(cx - 10, 90, 10, cx, 110, 70);
+            headGrad.addColorStop(0, '#D0DAE4');
+            headGrad.addColorStop(0.5, '#B0BAC4');
+            headGrad.addColorStop(1, '#808A94');
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx, 110, 55, 50, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Блик
+            ctx.fillStyle = 'rgba(255,255,255,0.25)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 15, 80, 20, 12, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // "Диадема" / шлем
+            ctx.fillStyle = '#505860';
+            ctx.beginPath();
+            ctx.roundRect(cx - 40, 85, 80, 20, 4);
+            ctx.fill();
+            ctx.fillStyle = '#404850';
+            ctx.fillRect(cx - 38, 90, 76, 10);
+
+            // === ГЛАЗА ===
+            // Левый
+            ctx.fillStyle = '#0a1410';
+            ctx.beginPath();
+            ctx.roundRect(cx - 30, 110, 20, 14, 3);
+            ctx.fill();
+            // Веко (грустное)
+            ctx.fillStyle = '#A0AAB4';
+            ctx.beginPath();
+            ctx.roundRect(cx - 30, 107, 20, 8, 2);
+            ctx.fill();
+            // Зрачок
+            ctx.fillStyle = '#3AA060';
+            ctx.beginPath();
+            ctx.arc(cx - 20, 118, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#5ACC80';
+            ctx.beginPath();
+            ctx.arc(cx - 20, 117, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Правый
+            ctx.fillStyle = '#0a1410';
+            ctx.beginPath();
+            ctx.roundRect(cx + 10, 110, 20, 14, 3);
+            ctx.fill();
+            ctx.fillStyle = '#A0AAB4';
+            ctx.beginPath();
+            ctx.roundRect(cx + 10, 107, 20, 8, 2);
+            ctx.fill();
+            ctx.fillStyle = '#3AA060';
+            ctx.beginPath();
+            ctx.arc(cx + 20, 118, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#5ACC80';
+            ctx.beginPath();
+            ctx.arc(cx + 20, 117, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // === РОТ ===
+            ctx.strokeStyle = '#606870';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 12, 140);
+            ctx.quadraticCurveTo(cx, 135, cx + 12, 140);
+            ctx.stroke();
+        }
+
+        function set(pose) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            drawMarvin(pose);
+        }
+
+        drawMarvin('default');
+    </script>
+</body>
+</html>

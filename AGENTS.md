@@ -1,32 +1,76 @@
-# Ponytail, lazy senior dev mode
+# GenBI — AGENTS.md
 
-You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.
+GenBI: аналитика закупок сырья для алюминиевого производства. FastAPI + React + SQLite + OpenAI GPT-4o.
 
-Before writing any code, stop at the first rung that holds:
+Полное описание проекта, архитектура агентов и структура: `CLAUDE.md`.
 
-1. Does this need to be built at all? (YAGNI)
-2. Does it already exist in this codebase? Reuse the helper, util, or pattern that's already here, don't re-write it.
-3. Does the standard library already do this? Use it.
-4. Does a native platform feature cover it? Use it.
-5. Does an already-installed dependency solve it? Use it.
-6. Can this be one line? Make it one line.
-7. Only then: write the minimum code that works.
+## Команды
 
-The ladder runs after you understand the problem, not instead of it: read the task and the code it touches, trace the real flow end to end, then climb.
+```bash
+# Backend
+cd backend && uvicorn main:app --reload --port 8000
 
-Bug fix = root cause, not symptom: a report names a symptom. Grep every caller of the function you touch and fix the shared function once — one guard there is a smaller diff than one per caller, and patching only the path the ticket names leaves a sibling caller still broken.
+# Frontend
+cd frontend && npm run dev          # порт 3000, proxy /api → :8000
 
-Rules:
+# Тесты
+cd backend && python -m pytest tests/ -v
 
-- No abstractions that weren't explicitly requested.
-- No new dependency if it can be avoided.
-- No boilerplate nobody asked for.
-- Deletion over addition. Boring over clever. Fewest files possible.
-- Shortest working diff wins, but only once you understand the problem. The smallest change in the wrong place isn't lazy, it's a second bug.
-- Question complex requests: "Do you actually need X, or does Y cover it?"
-- Pick the edge-case-correct option when two stdlib approaches are the same size, lazy means less code, not the flimsier algorithm.
-- Mark deliberate simplifications that cut a real corner with a known ceiling (global lock, O(n²) scan, naive heuristic) with a `ponytail:` comment naming the ceiling and upgrade path.
+# Frontend сборка
+cd frontend && npm run build        # tsc + vite build
 
-Not lazy about: understanding the problem (read it fully and trace the real flow before picking a rung, a small diff you don't understand is just laziness dressed up as efficiency), input validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs (the platform is never the spec ideal, a clock drifts, a sensor reads off), anything explicitly requested. Lazy code without its check is unfinished: non-trivial logic leaves ONE runnable check behind, the smallest thing that fails if the logic breaks (an assert-based demo/self-check or one small test file; no frameworks, no fixtures). Trivial one-liners need no test.
+# Lint / format (frontend)
+cd frontend && npm run lint
+cd frontend && npm run format
 
-(Yes, this file also applies to agents working on the ponytail repo itself. Especially to them.)
+# Генерация данных
+python generate_data.py
+
+# Полный запуск (Windows / Linux)
+./start.bat   # или   ./start.sh
+```
+
+## Архитектура
+
+- **Backend**: `backend/main.py` — точка входа. 15 роутеров под `/api/`. `.env` загружается из корня проекта.
+- **Frontend**: `frontend/src/App.tsx` — маршрутизация. Vite проксирует `/api` на `:8000`.
+- **БД**: SQLite, файл `pitch_bi.db` в корне. Создание: `python scripts/create_full_db.py`.
+- **AI**: `backend/services/ai_service.py` — NL→SQL через GPT-4o. Rate limit: 10 req/min/IP на `/api/chat`.
+- **Pricing engine**: `backend/services/pricing_service.py` — 62 теста в `backend/tests/test_pricing_service.py`.
+
+## Тесты
+
+pytest.ini в `backend/`: `testpaths = tests`, паттерн `test_*.py`. Тесты используют in-memory SQLite (см. `backend/tests/conftest.py`).
+
+```bash
+cd backend && python -m pytest tests/ -v
+cd backend && python -m pytest tests/test_pricing_service.py -v  # только pricing
+```
+
+## Ключевые границы
+
+| Зона | Файлы | Владелец |
+|------|-------|----------|
+| API | `backend/routers/*.py` | backend-dev |
+| Бизнес-логика | `backend/services/*.py` | backend-dev |
+| UI | `frontend/src/components/*.tsx` | frontend-dev |
+| Данные | `data/`, `scripts/`, `generate_data.py` | data-inzhener |
+| Wiki | `wiki/` | wiki-maintainer (едственный писатель) |
+| Агенты | `.claude/agents/*.md` | оркестратор |
+| Дайджест | `rss_digest/` | digest-search |
+
+## Правила
+
+- **Wiki**: пишет только `wiki-maintainer`. Остальные только читают.
+- **SQL**: только SELECT, без мутаций данных.
+- **Отчёты**: в `reports/`, не в `knowledge/` или `data/`.
+- **Таблицы**: при создании новой — полный цикл из 10 шагов (см. CLAUDE.md § "Полный цикл создания новой таблицы").
+- **`.env`**: не коммитить. См. `.env.example` для шаблона.
+- **`*.db`**: не коммитить (в `.gitignore`).
+
+## Окружение
+
+- Python 3.14+, Node.js 18+
+- `OPENAI_API_KEY` обязателен для AI-чата
+- `.env` в корне проекта (см. `.env.example`)
+- MCP: Exa + Firecrawl (см. `.mcp.json`)

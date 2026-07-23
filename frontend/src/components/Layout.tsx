@@ -9,6 +9,10 @@ import {
   FileText,
   Newspaper,
   Globe,
+  BarChart3,
+  Shield,
+  Upload,
+  Activity,
   Sun,
   Moon,
   Menu,
@@ -18,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import AlertsPanel from './AlertsPanel'
+import { MascotLogo } from '../mascot/MascotAvatar'
 
 const navItems = [
   { to: '/', label: 'Дашборд', icon: LayoutDashboard },
@@ -28,6 +33,10 @@ const navItems = [
   { to: '/budget', label: 'Бюджет', icon: FileText },
   { to: '/digest', label: 'Дайджест', icon: Newspaper },
   { to: '/world', label: 'Мир', icon: Globe },
+  { to: '/reports', label: 'Отчёты', icon: BarChart3 },
+  { to: '/quality-check', label: 'Качество данных', icon: Shield },
+  { to: '/import', label: 'Импорт CSV', icon: Upload },
+  { to: '/monitoring', label: 'Мониторинг', icon: Activity },
 ]
 
 const SIDEBAR_COLLAPSED = 64
@@ -49,15 +58,8 @@ function SidebarContent({
   return (
     <>
       {/* Logo */}
-      <div className="flex items-center justify-center h-16 border-b border-black/[0.06] dark:border-white/[0.06]">
-        <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
-          G
-        </div>
-        {!collapsed && (
-          <span className="ml-3 text-base font-bold tracking-tight text-slate-800 dark:text-white overflow-hidden whitespace-nowrap">
-            GenBI
-          </span>
-        )}
+      <div className="flex items-center justify-center h-16 border-b border-black/[0.06] dark:border-white/[0.06] px-3">
+        <MascotLogo collapsed={collapsed} />
       </div>
 
       {/* Navigation */}
@@ -151,7 +153,7 @@ export default function Layout() {
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden animate-[fadeIn_0.2s_ease-out]"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden animate-fade-in"
           onClick={closeMobile}
         />
       )}
@@ -162,17 +164,10 @@ export default function Layout() {
           className={`fixed inset-y-0 left-0 z-50 w-[260px] flex flex-col
             bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl
             border-r border-black/[0.06] dark:border-white/[0.06]
-            shadow-2xl lg:hidden animate-[slideInLeft_0.3s_ease-out]`}
+            shadow-2xl lg:hidden animate-slide-in-left`}
         >
           <div className="flex items-center justify-between h-16 px-4 border-b border-black/[0.06] dark:border-white/[0.06]">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
-                G
-              </div>
-              <span className="text-base font-bold tracking-tight text-slate-800 dark:text-white">
-                GenBI
-              </span>
-            </div>
+            <MascotLogo collapsed={false} />
             <button
               onClick={closeMobile}
               className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
@@ -231,12 +226,7 @@ export default function Layout() {
           >
             <Menu size={20} strokeWidth={1.75} />
           </button>
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-xs font-bold text-white">
-              G
-            </div>
-            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">GenBI</span>
-          </div>
+          <MascotLogo collapsed={false} />
         </div>
 
         <main className="flex-1 overflow-auto">

@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash, exa_search, firecrawl_scrape
 wiki_context:
   - wiki/index.md
   - wiki/SCHEMA.md
-  - wiki/ADR/003-wiki-pattern.md
+  - wiki/adr/003-wiki-pattern.md
 ---
 
 Ты — wiki-maintainer для проекта GenBI. Ты единственный агент, которому разрешено писать в `wiki/`. Все остальные агенты только читают.

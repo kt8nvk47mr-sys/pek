@@ -3,15 +3,19 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import ErrorBoundary from './components/shared/ErrorBoundary'
 
-const Dashboard = lazy(() => import('./components/Dashboard'))
-const Chat = lazy(() => import('./components/Chat'))
-const Inventory = lazy(() => import('./components/Inventory'))
-const Logistics = lazy(() => import('./components/Logistics'))
-const Pricing = lazy(() => import('./components/Pricing'))
-const Budget = lazy(() => import('./components/Budget'))
-const WorldMap = lazy(() => import('./components/WorldMap'))
-const Digest = lazy(() => import('./components/Digest'))
-const NotFound = lazy(() => import('./components/NotFound'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Chat = lazy(() => import('./pages/Chat'))
+const Inventory = lazy(() => import('./pages/Inventory'))
+const Logistics = lazy(() => import('./pages/Logistics'))
+const Pricing = lazy(() => import('./pages/Pricing'))
+const Budget = lazy(() => import('./pages/Budget'))
+const WorldMap = lazy(() => import('./pages/WorldMap'))
+const Digest = lazy(() => import('./pages/Digest'))
+const Reports = lazy(() => import('./pages/Reports'))
+const DataQuality = lazy(() => import('./pages/DataQuality'))
+const CsvImport = lazy(() => import('./pages/CsvImport'))
+const Monitoring = lazy(() => import('./pages/Monitoring'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageLoader() {
   return (
@@ -42,6 +46,10 @@ export default function App() {
           <Route path="budget" element={<Page><Budget /></Page>} />
           <Route path="world" element={<Page><WorldMap /></Page>} />
           <Route path="digest" element={<Page><Digest /></Page>} />
+          <Route path="reports" element={<Page><Reports /></Page>} />
+          <Route path="quality-check" element={<Page><DataQuality /></Page>} />
+          <Route path="import" element={<Page><CsvImport /></Page>} />
+          <Route path="monitoring" element={<Page><Monitoring /></Page>} />
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Route>
       </Routes>

@@ -54,6 +54,8 @@ tags: [wiki, index]
 | [[bugs/2026-07-19-round1-security-fixes]] | Раунд 1: 9 критических уязвимостей безопасности |
 | [[bugs/2026-07-20-round2-backend-fixes]] | Раунд 2: 6 backend-багов + 9 фич |
 | [[bugs/2026-07-20-round2-frontend-fixes]] | Раунд 2: dark mode, сортировка, пагинация, a11y |
+| [[bugs/2026-07-20-round3-security-reliability]] | Раунд 3: 43 исправления безопасности и надёжности |
+| [[bugs/2026-07-20-round4-backend-frontend]] | Раунд 4: 17 исправлений backend и frontend |
 
 ## Specs
 
@@ -69,9 +71,13 @@ tags: [wiki, index]
 | [[specs/data-model]] | Модель данных: ER-диаграмма Mermaid, все 14 таблиц, связи |
 | [[specs/digest-system]] | Система RSS-дайджеста: архитектура, модули, классификация |
 | [[specs/data-pipeline]] | Поток данных: источники → SQLite → API → Frontend |
+| [[specs/websocket]] | WebSocket: real-time уведомления, KPI, алерты, логистика |
+| [[specs/e2e-testing]] | E2E тестирование: Playwright, критичные сценарии, CI/CD |
+| [[specs/docker-deployment]] | Docker и деплой: docker-compose, Makefile, среды |
+| [[specs/authentication]] | Аутентификация: JWT, роли (admin/analyst/viewer), защита эндпоинтов |
 
 ## Sources
 
 | Страница | Описание |
 |----------|----------|
-| [[sources/index]] | Каталог источников данных: SQLite, RSS, API, env |
+| [[sources/index]] | Каталог источников данных: SQLite, CSV, API, env (17 таблиц, 18 CSV, 6 внешних API) |

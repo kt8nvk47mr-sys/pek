@@ -1,22 +1,22 @@
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
-  getKPI, getPriceTrend, getSupplierComparison, getMarketComparison,
-  getForecast, getInventory, getLogistics, getLogisticsCounts, getBudget, getAlerts,
+  getKPI, getPriceTrend, getMarketComparison,
+  getInventory, getLogistics, getLogisticsCounts, getBudget, getAlerts,
   getAlertsSummary, getPricingFormulas, getFormulaDetail, calculatePrice,
   runSensitivity, runBacktest, compareContracts, getVolumeDiscount,
   getDigestNews, getDigestMarket, getDigestKeywords, getGlobalFlows,
-  getInventorySparkline, getBudgetTreemap, getSeasonalHeatmap,
   sendChat,
 } from '../api/client'
 import type {
-  KPIMetrics, PriceTrend, SupplierComparison, MarketComparison,
-  ForecastResult, InventoryItem, LogisticsItem, BudgetResult,
+  KPIMetrics, PriceTrend, MarketComparison,
+  InventoryItem, LogisticsItem, BudgetResult,
   Alert, AlertsSummary, PricingFormula, FormulaDetail,
   PriceCalcResult, SensitivityResult, CompareResult, VolumeDiscountResult,
   BacktestResult, DigestTopic, DigestMarket, TradeFlow,
-  InventorySparkline, BudgetTreemapItem, SeasonalHeatmap, DigestKeyword,
-  ChatResponse,
+  DigestKeyword, ChatResponse,
 } from '../api/types'
+
+export { useWebSocket } from './useWebSocket'
 
 // === Dashboard ===
 
@@ -28,16 +28,8 @@ export function usePriceTrend(months = 12) {
   return useQuery<PriceTrend[]>({ queryKey: ['priceTrend', months], queryFn: () => getPriceTrend(months) })
 }
 
-export function useSupplierComparison() {
-  return useQuery<SupplierComparison[]>({ queryKey: ['supplierComparison'], queryFn: getSupplierComparison })
-}
-
 export function useMarketComparison() {
   return useQuery<MarketComparison[]>({ queryKey: ['marketComparison'], queryFn: getMarketComparison })
-}
-
-export function useForecast(series: 'pitch' | 'coke' | 'market', months = 6) {
-  return useQuery<ForecastResult>({ queryKey: ['forecast', series, months], queryFn: () => getForecast(series, months) })
 }
 
 // === Inventory ===
@@ -87,14 +79,14 @@ export function useAlertsSummary() {
 export function usePricingFormulas(contractId?: string) {
   return useQuery<{ count: number; formulas: PricingFormula[] }>({
     queryKey: ['pricingFormulas', contractId],
-    queryFn: () => getPricingFormulas(contractId),
+    queryFn: () => getPricingFormulas(contractId) as Promise<{ count: number; formulas: PricingFormula[] }>,
   })
 }
 
 export function useFormulaDetail(formulaId: string | null) {
   return useQuery<FormulaDetail>({
     queryKey: ['formulaDetail', formulaId],
-    queryFn: () => getFormulaDetail(formulaId!),
+    queryFn: () => getFormulaDetail(formulaId!) as Promise<FormulaDetail>,
     enabled: !!formulaId,
   })
 }
@@ -137,7 +129,7 @@ export function useCompareContracts() {
 export function useVolumeDiscount(contractId: string | null) {
   return useQuery<VolumeDiscountResult>({
     queryKey: ['volumeDiscount', contractId],
-    queryFn: () => getVolumeDiscount(contractId!),
+    queryFn: () => getVolumeDiscount(contractId!) as Promise<VolumeDiscountResult>,
     enabled: !!contractId,
   })
 }
@@ -166,35 +158,6 @@ export function useGlobalFlows() {
 export function useChatMutation() {
   return useMutation<ChatResponse, Error, { question: string; model?: string }>({
     mutationFn: ({ question, model }) => sendChat(question, model),
-  })
-}
-
-// === V4: Sparkline ===
-
-export function useInventorySparkline() {
-  return useQuery<InventorySparkline[]>({
-    queryKey: ['inventorySparkline'],
-    queryFn: getInventorySparkline,
-    staleTime: 60_000,
-  })
-}
-
-// === V2: Treemap ===
-
-export function useBudgetTreemap(year = new Date().getFullYear()) {
-  return useQuery<BudgetTreemapItem[]>({
-    queryKey: ['budgetTreemap', year],
-    queryFn: () => getBudgetTreemap(year),
-  })
-}
-
-// === V1: Heatmap ===
-
-export function useSeasonalHeatmap() {
-  return useQuery<SeasonalHeatmap[]>({
-    queryKey: ['seasonalHeatmap'],
-    queryFn: getSeasonalHeatmap,
-    staleTime: 60_000,
   })
 }
 

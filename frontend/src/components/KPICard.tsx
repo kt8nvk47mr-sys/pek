@@ -41,7 +41,7 @@ export default function KPICard({ title, value, icon, color = 'blue', danger, lo
         <div className="h-8 w-24 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" />
       ) : (
         <p
-          className={`text-2xl font-bold tracking-tight animate-[fadeIn_0.4s_ease-out]
+          className={`text-2xl font-bold tracking-tight animate-fade-in
             ${danger
               ? 'text-red-600 dark:text-red-400'
               : 'text-neutral-900 dark:text-neutral-50'

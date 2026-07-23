@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -19,7 +19,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger("genbi")
 
-from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts
+from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv
+from .services.db import DB_PATH
+from .websocket import event_bus
 
 app = FastAPI(
     title="GenBI API",
@@ -100,6 +102,17 @@ async def request_logging(request: Request, call_next):
     response.headers["X-Request-ID"] = request_id
     return response
 
+
+@app.on_event("startup")
+async def startup_event():
+    """Проверка существования БД при старте."""
+    if not DB_PATH.exists():
+        logger.error(f"Database not found: {DB_PATH}")
+        logger.error("Run: python scripts/create_full_db.py")
+    else:
+        logger.info(f"Database found: {DB_PATH}")
+
+
 app.include_router(purchases.router, prefix="/api/purchases", tags=["Purchases"])
 app.include_router(quality.router, prefix="/api/quality", tags=["Quality"])
 app.include_router(suppliers.router, prefix="/api/suppliers", tags=["Suppliers"])
@@ -115,6 +128,9 @@ app.include_router(alerts.router, prefix="/api/alerts", tags=["Alerts"])
 app.include_router(budget.router, prefix="/api/budget", tags=["Budget"])
 app.include_router(digest.router, prefix="/api/digest", tags=["Digest"])
 app.include_router(contracts.router, prefix="/api/contracts", tags=["Contracts"])
+app.include_router(reports.router, prefix="/api/reports", tags=["Reports"])
+app.include_router(validation.router, prefix="/api/validation", tags=["Data Validation"])
+app.include_router(import_csv.router, prefix="/api/import", tags=["CSV Import"])
 
 
 @app.get("/")
@@ -138,7 +154,7 @@ def get_schema():
     return {"schema": get_schema_description()}
 
 
-@app.get("/health")
+@app.get("/api/health")
 def health_check():
     """Проверка здоровья сервиса: DB + OpenAI."""
     import sqlite3
@@ -178,4 +194,30 @@ def get_metrics():
         "error_rate_pct": round(error_rate, 2),
         "avg_latency_ms": round(avg_latency, 1),
         "total_latency_ms": round(_metrics["total_latency_ms"], 1),
+        "websocket_channels": event_bus.channels,
     }
+
+
+@app.websocket("/ws/{channel}")
+async def websocket_endpoint(websocket: WebSocket, channel: str):
+    """WebSocket endpoint for real-time updates.
+
+    Channels: kpi, alerts, logistics
+    """
+    valid_channels = {"kpi", "alerts", "logistics"}
+    if channel not in valid_channels:
+        await websocket.close(code=4000, reason=f"Invalid channel. Valid: {valid_channels}")
+        return
+
+    await websocket.accept()
+    event_bus.subscribe(channel, websocket)
+    try:
+        while True:
+            # Keep connection alive; client can send pings
+            data = await websocket.receive_text()
+            if data == "ping":
+                await websocket.send_json({"type": "pong"})
+    except WebSocketDisconnect:
+        event_bus.unsubscribe(channel, websocket)
+    except Exception:
+        event_bus.unsubscribe(channel, websocket)

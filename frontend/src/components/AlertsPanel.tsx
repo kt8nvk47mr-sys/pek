@@ -17,18 +17,20 @@ export default function AlertsPanel() {
   const [open, setOpen] = useState(false)
 
   const { data: summary } = useAlertsSummary()
-  const { data: alerts = [] } = useAlerts()
+  const { data: alerts } = useAlerts()
+  const alertList = (alerts ?? []) as Array<{ id: string; severity: string; type: string; title: string; message: string }>
 
-  const criticalCount = summary?.critical ?? 0
-  const hasAlerts = (summary?.total ?? 0) > 0
+  const summaryData = summary as { critical?: number; warning?: number; total?: number } | undefined
+  const criticalCount = summaryData?.critical ?? 0
+  const hasAlerts = (summaryData?.total ?? 0) > 0
 
   return (
     <div className="relative">
       {/* Bell button */}
       <button
         onClick={() => setOpen(!open)}
-        className={`relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all duration-200 active:scale-95`}
-        aria-label={`Уведомления${hasAlerts ? ` (${summary!.total})` : ''}`}
+        className={`relative p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-700/50 transition-all duration-200 active:scale-95`}
+        aria-label={`Уведомления${hasAlerts ? ` (${summaryData!.total})` : ''}`}
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -37,7 +39,7 @@ export default function AlertsPanel() {
           <span className={`absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center text-white ${
             criticalCount > 0 ? 'bg-red-500' : 'bg-amber-500'
           }`}>
-            {summary!.total}
+            {summaryData!.total}
           </span>
         )}
       </button>
@@ -46,21 +48,21 @@ export default function AlertsPanel() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-50 w-[400px] max-w-[calc(100vw-2rem)] max-h-[500px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl shadow-2xl overflow-hidden origin-top-right">
+          <div className="absolute right-0 top-full mt-2 z-50 w-[400px] max-w-[calc(100vw-2rem)] max-h-[500px] bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 rounded-2xl shadow-2xl overflow-hidden origin-top-right">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+            <div className="px-5 py-4 border-b border-zinc-100 dark:border-zinc-700">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Уведомления</h3>
-                {summary && (
+                <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Уведомления</h3>
+                {summaryData && (
                   <div className="flex gap-2 text-xs">
-                    {summary.critical > 0 && (
+                    {(summaryData.critical ?? 0) > 0 && (
                       <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full font-medium">
-                        {summary.critical} крит.
+                        {summaryData.critical} крит.
                       </span>
                     )}
-                    {summary.warning > 0 && (
+                    {(summaryData.warning ?? 0) > 0 && (
                       <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full font-medium">
-                        {summary.warning} предупр.
+                        {summaryData.warning} предупр.
                       </span>
                     )}
                   </div>
@@ -69,19 +71,19 @@ export default function AlertsPanel() {
             </div>
 
             {/* Alert list */}
-            <div className="overflow-auto max-h-[400px] divide-y divide-slate-100 dark:divide-slate-700">
-              {alerts.length === 0 ? (
+            <div className="overflow-auto max-h-[400px] divide-y divide-zinc-100 dark:divide-zinc-700">
+              {alertList.length === 0 ? (
                 <div className="p-8 text-center">
                   <div className="text-3xl mb-2">✅</div>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Нет активных уведомлений</p>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">Нет активных уведомлений</p>
                 </div>
               ) : (
-                alerts.map((alert) => {
+                alertList.map((alert) => {
                   const config = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.info
                   return (
                     <div
                       key={alert.id}
-                      className={`px-5 py-3 border-l-4 ${config.bg} hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors duration-150`}
+                      className={`px-5 py-3 border-l-4 ${config.bg} hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors duration-150`}
                     >
                       <div className="flex items-start gap-2">
                         <span className="text-sm mt-0.5 transition-transform duration-200 hover:scale-125">{config.icon}</span>
@@ -94,11 +96,11 @@ export default function AlertsPanel() {
                             }`}>
                               {TYPE_LABELS[alert.type] || alert.type}
                             </span>
-                            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">
+                            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 truncate">
                               {alert.title}
                             </p>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                             {alert.message}
                           </p>
                         </div>

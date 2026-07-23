@@ -10,7 +10,7 @@ tags: [routers, api, endpoints, rest]
 
 # Routers — обзор API-эндпоинтов
 
-14 роутеров подключаются в `main.py` с префиксами `/api/...`.
+15 роутеров подключаются в `main.py` с префиксами `/api/...`.
 
 ## Сводная таблица
 
@@ -30,8 +30,9 @@ tags: [routers, api, endpoints, rest]
 | alerts | `/api/alerts` | 2 | Алерты |
 | budget | `/api/budget` | 1 | Бюджет |
 | digest | `/api/digest` | 4 | Дайджест |
+| contracts | `/api/contracts` | 2 | Контракты |
 
-**Итого: ~35 эндпоинтов**
+**Итого: ~37 эндпоинтов**
 
 ## Детальный обзор
 
@@ -161,5 +162,14 @@ tags: [routers, api, endpoints, rest]
 | GET | `/news` | Новости по темам (topics?) |
 
 Зависит от внешнего модуля `rss_digest/`.
+
+### Contracts — Контракты
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | `/` | Список контрактов с фильтрами |
+| POST | `/` | Создание нового контракта |
+
+Связано: [[domains/procurement]] · [[code/pricing-engine]]
 
 Связанные страницы: [[code/backend-overview]] · [[code/ai-service]] · [[code/pricing-engine]]
