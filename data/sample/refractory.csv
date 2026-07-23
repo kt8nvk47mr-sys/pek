@@ -1,0 +1,6 @@
+material_type;supplier_id;price_per_ton;lifespan_hours;temperature_rating;delivery_date
+carbon_block;31;250000;8000;1800;2026-01-18
+refractory_mass;32;85000;5000;1600;2026-02-10
+carbon_block;31;260000;8500;1850;2026-03-01
+lining_brick;33;65000;6000;1700;2026-03-12
+refractory_mass;32;87000;5200;1650;2026-03-25

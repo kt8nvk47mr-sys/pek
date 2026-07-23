@@ -36,6 +36,11 @@ TABLES = {
     "gas_contracts": "gas_contracts.csv",
     "energy_contracts": "energy_contracts.csv",
     "energy_consumption": "energy_consumption.csv",
+    "caustic_soda": "caustic_soda.csv",
+    "cryolite_fluorides": "cryolite_fluorides.csv",
+    "ligature": "ligature.csv",
+    "flux_additives": "flux_additives.csv",
+    "refractory": "refractory.csv",
 }
 
 # SQL для создания таблиц
@@ -414,6 +419,64 @@ CREATE_TABLES = {
             fuel_tons REAL,
             production_volume REAL,
             intensity_kwh_per_ton REAL
+        )
+    """,
+    "caustic_soda": """
+        CREATE TABLE IF NOT EXISTS caustic_soda (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            NaOH_concentration_pct REAL,
+            purity_pct REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "cryolite_fluorides": """
+        CREATE TABLE IF NOT EXISTS cryolite_fluorides (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            material_type TEXT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            purity_pct REAL,
+            moisture_pct REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "ligature": """
+        CREATE TABLE IF NOT EXISTS ligature (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            alloy_element TEXT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            purity_pct REAL,
+            grade TEXT,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "flux_additives": """
+        CREATE TABLE IF NOT EXISTS flux_additives (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            material_type TEXT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            purity_pct REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "refractory": """
+        CREATE TABLE IF NOT EXISTS refractory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            material_type TEXT,
+            supplier_id INTEGER,
+            price_per_ton REAL,
+            lifespan_hours REAL,
+            temperature_rating REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
         )
     """,
 }

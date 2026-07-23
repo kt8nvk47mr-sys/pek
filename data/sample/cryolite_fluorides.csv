@@ -1,0 +1,6 @@
+material_type;supplier_id;price_per_ton;purity_pct;moisture_pct;delivery_date
+cryolite;21;85000;97.5;0.3;2026-01-15
+aluminum_fluoride;22;42000;96.8;0.5;2026-02-01
+cryolite;21;86000;97.2;0.4;2026-02-20
+calcium_fluoride;23;35000;95.5;0.8;2026-03-05
+aluminum_fluoride;22;43000;97.0;0.4;2026-03-15

@@ -1,0 +1,6 @@
+alloy_element;supplier_id;price_per_ton;purity_pct;grade;delivery_date
+silicon;24;180000;99.5;冶金级;2026-01-20
+manganese;25;95000;99.0;电解级;2026-02-05
+copper;26;720000;99.9;阴极铜;2026-02-15
+silicon;24;185000;99.3;冶金级;2026-03-01
+titanium;27;350000;99.5;海绵钛;2026-03-10

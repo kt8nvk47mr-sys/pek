@@ -1,0 +1,6 @@
+material_type;supplier_id;price_per_ton;purity_pct;delivery_date
+sodium_fluoride;28;45000;98.5;2026-01-12
+sodium_sulfate;29;12000;97.0;2026-02-01
+magnesium_chloride;30;15000;96.5;2026-02-18
+sodium_fluoride;28;46000;98.3;2026-03-05
+sodium_sulfate;29;12500;97.2;2026-03-20
