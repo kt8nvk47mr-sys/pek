@@ -28,6 +28,9 @@ TABLES = {
     "exchange_rates": "exchange_rates.csv",
     "baaninfo_prices": "baaninfo_prices.csv",
     "argus_prices": "argus_prices.csv",
+    "bauxite": "bauxite.csv",
+    "alumina": "alumina.csv",
+    "anodes": "anodes.csv",
 }
 
 # SQL для создания таблиц
@@ -301,6 +304,48 @@ CREATE_TABLES = {
             assessment TEXT,
             source TEXT,
             notes TEXT
+        )
+    """,
+    "bauxite": """
+        CREATE TABLE IF NOT EXISTS bauxite (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER,
+            deposit TEXT,
+            Al2O3_pct REAL,
+            SiO2_pct REAL,
+            Fe2O3_pct REAL,
+            TiO2_pct REAL,
+            price_per_ton REAL,
+            moisture_pct REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "alumina": """
+        CREATE TABLE IF NOT EXISTS alumina (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER,
+            grade TEXT,
+            price_per_ton REAL,
+            Al2O3_pct REAL,
+            Na2O_pct REAL,
+            Fe2O3_pct REAL,
+            SiO2_pct REAL,
+            LOI_pct REAL,
+            delivery_date TEXT,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "anodes": """
+        CREATE TABLE IF NOT EXISTS anodes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            anode_type TEXT,
+            recipe_id TEXT,
+            coke_consumption_tons REAL,
+            pitch_consumption_tons REAL,
+            baking_cost REAL,
+            quality_grade TEXT,
+            production_date TEXT
         )
     """,
 }

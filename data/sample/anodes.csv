@@ -1,0 +1,6 @@
+anode_type;recipe_id;coke_consumption_tons;pitch_consumption_tons;baking_cost;quality_grade;production_date
+prebaked;RCP-001;0.55;0.18;1200;A;2026-01-15
+prebaked;RCP-001;0.54;0.19;1180;A;2026-02-01
+prebaked;RCP-002;0.56;0.17;1250;B;2026-01-20
+soderberg;RCP-003;0.58;0.20;950;B;2026-02-10
+prebaked;RCP-001;0.53;0.18;1190;A;2026-03-01
