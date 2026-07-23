@@ -87,6 +87,7 @@ CREATE_TABLES = {
             contact_person TEXT,
             contact_email TEXT,
             contract_types TEXT,
+            material_category TEXT,
             is_active INTEGER,
             notes TEXT
         )

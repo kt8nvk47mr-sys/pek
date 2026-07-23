@@ -436,6 +436,28 @@ def get_inventory_sparkline() -> list[dict]:
 
 
 # === V1: Heatmap — сезонные закупки по месяцам и площадкам ===
+def get_material_summary(material_grade: str, date_from: str, date_to: str) -> dict:
+    """Get summary stats for a material grade."""
+    with get_conn() as conn:
+        df = pd.read_sql(
+            """SELECT
+                material_grade,
+                COUNT(*) as purchase_count,
+                SUM(total_cost) as total_spent,
+                ROUND(AVG(price_per_ton), 2) as avg_price,
+                MIN(price_per_ton) as min_price,
+                MAX(price_per_ton) as max_price
+            FROM purchases
+            WHERE material_grade = ? AND date BETWEEN ? AND ?
+            GROUP BY material_grade""",
+            conn, params=(material_grade, date_from, date_to),
+        )
+        if df.empty:
+            return {}
+        return df.iloc[0].to_dict()
+
+
+# === V1: Heatmap — сезонные закупки по месяцам и площадкам ===
 def get_seasonal_heatmap() -> list[dict]:
     """Суммарные закупки по месяцам и площадкам за последний год."""
     with get_conn() as conn:
