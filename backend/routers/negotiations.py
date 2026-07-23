@@ -281,6 +281,60 @@ def analyze_opponent(opponent_id: int):
     return {"profile": profile, "message": "Profile generated and saved"}
 
 
+@router.get("/opponents/{opponent_id}/strategy")
+def get_strategy(opponent_id: int, our_goals: str | None = None):
+    """Generate negotiation strategy based on opponent profile."""
+    from backend.services.strategy_service import generate_strategy
+
+    conn = sqlite3.connect(str(DB_PATH))
+
+    opp = conn.execute("SELECT name FROM opponents WHERE id = ?", (opponent_id,)).fetchone()
+    if not opp:
+        conn.close()
+        return {"error": "Opponent not found"}
+
+    row = conn.execute(
+        "SELECT * FROM opponent_profiles WHERE opponent_id = ? ORDER BY created_at DESC LIMIT 1",
+        (opponent_id,),
+    ).fetchone()
+    if not row:
+        conn.close()
+        return {"error": "No profile found. Analyze opponent first."}
+
+    profile = {
+        "negotiation_style": row[2],
+        "pressure_tactics": json.loads(row[3]) if row[3] else [],
+        "weaknesses": json.loads(row[4]) if row[4] else [],
+        "strengths": json.loads(row[5]) if row[5] else [],
+        "communication_patterns": row[6],
+        "risk_tolerance": row[7],
+    }
+    conn.close()
+
+    strategy = generate_strategy(profile, opp[0], our_goals)
+
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.execute(
+        """
+        INSERT INTO negotiation_strategies
+            (opponent_id, scenario, recommended_approach, dos_and_donts, opening_lines, concessions_strategy)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            opponent_id,
+            our_goals or "general",
+            strategy.get("recommended_approach"),
+            json.dumps(strategy.get("dos_and_donts", {})),
+            strategy.get("opening_lines"),
+            strategy.get("concessions_strategy"),
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    return {"strategy": strategy}
+
+
 @router.get("/opponents/{opponent_id}/profile")
 def get_opponent_profile(opponent_id: int):
     """Get latest profile for opponent."""

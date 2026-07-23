@@ -1,7 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Building2, Phone, FileText, Upload, Mic, Calendar, Target } from 'lucide-react'
+import { ArrowLeft, Building2, Phone, FileText, Upload, Mic, Calendar, Target, Lightbulb, ChevronDown, ChevronRight } from 'lucide-react'
 import { Card, PageHeader, Button, Badge } from '../components/ui'
 
 interface Opponent {
@@ -157,6 +157,8 @@ export default function OpponentDetail() {
           </div>
         )}
       </Card>
+
+      <StrategySection opponentId={Number(id)} />
     </div>
   )
 }
@@ -245,6 +247,142 @@ function AudioRecordings({ negotiationId }: { negotiationId: number }) {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+interface Strategy {
+  recommended_approach: string
+  dos_and_donts: Record<string, string[]>
+  opening_lines: string
+  concessions_strategy: string
+  key_arguments: string[]
+  topics_to_avoid: string[]
+}
+
+function StrategySection({ opponentId }: { opponentId: number }) {
+  const [expanded, setExpanded] = useState(false)
+  const [strategy, setStrategy] = useState<Strategy | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  const generate = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch(`/api/negotiations/opponents/${opponentId}/strategy`)
+      const data = await res.json()
+      if (data.error) {
+        setError(data.error)
+      } else {
+        setStrategy(data.strategy)
+        setExpanded(true)
+      }
+    } catch {
+      setError('Ошибка при генерации стратегии')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-sm font-medium text-zinc-500">
+          <span className="inline-flex items-center gap-1.5">
+            <Lightbulb className="w-4 h-4" />
+            Стратегия переговоров
+          </span>
+        </h3>
+        <div className="flex items-center gap-2">
+          {strategy && (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="text-zinc-400 hover:text-zinc-600 transition-colors"
+            >
+              {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </button>
+          )}
+          <Button variant="ghost" size="sm" onClick={generate} disabled={loading}>
+            {loading ? (
+              <span className="inline-flex items-center gap-1">
+                <span className="w-3 h-3 border border-zinc-300 border-t-zinc-600 rounded-full animate-spin" />
+                Генерация...
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1">
+                <Lightbulb className="w-3.5 h-3.5" />
+                {strategy ? 'Обновить' : 'Сгенерировать'}
+              </span>
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {error && (
+        <p className="text-sm text-red-500 mb-3">{error}</p>
+      )}
+
+      {strategy && expanded && (
+        <div className="space-y-4 text-sm">
+          <StrategyBlock title="Рекомендуемый подход" content={strategy.recommended_approach} />
+          {Object.keys(strategy.dos_and_donts).length > 0 && (
+            <div>
+              <h4 className="font-medium text-zinc-700 dark:text-zinc-300 mb-1">Рекомендации</h4>
+              {Object.entries(strategy.dos_and_donts).map(([key, values]) => (
+                <div key={key} className="ml-2 mb-1">
+                  <span className="font-medium text-zinc-600 dark:text-zinc-400">{key}:</span>
+                  {Array.isArray(values) ? (
+                    <ul className="list-disc list-inside ml-2 text-zinc-600 dark:text-zinc-400">
+                      {values.map((v, i) => <li key={i}>{v}</li>)}
+                    </ul>
+                  ) : (
+                    <span className="ml-2 text-zinc-600 dark:text-zinc-400">{String(values)}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          <StrategyBlock title="Вступительные фразы" content={strategy.opening_lines} />
+          <StrategyBlock title="Стратегия уступок" content={strategy.concessions_strategy} />
+          {strategy.key_arguments?.length > 0 && (
+            <div>
+              <h4 className="font-medium text-zinc-700 dark:text-zinc-300 mb-1">Ключевые аргументы</h4>
+              <ul className="list-disc list-inside ml-2 text-zinc-600 dark:text-zinc-400">
+                {strategy.key_arguments.map((arg, i) => <li key={i}>{arg}</li>)}
+              </ul>
+            </div>
+          )}
+          {strategy.topics_to_avoid?.length > 0 && (
+            <div>
+              <h4 className="font-medium text-zinc-700 dark:text-zinc-300 mb-1">Темы-триггеры (избегать)</h4>
+              <ul className="list-disc list-inside ml-2 text-zinc-600 dark:text-zinc-400">
+                {strategy.topics_to_avoid.map((topic, i) => <li key={i}>{topic}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {strategy && !expanded && (
+        <p className="text-xs text-zinc-400">Стратегия сгенерирована. Нажмите для просмотра.</p>
+      )}
+
+      {!strategy && !error && !loading && (
+        <p className="text-xs text-zinc-400">
+          Сгенерируйте стратегию на основе профиля оппонента. Сначала необходимо провести анализ.
+        </p>
+      )}
+    </Card>
+  )
+}
+
+function StrategyBlock({ title, content }: { title: string; content: string | undefined }) {
+  if (!content) return null
+  return (
+    <div>
+      <h4 className="font-medium text-zinc-700 dark:text-zinc-300 mb-1">{title}</h4>
+      <p className="text-zinc-600 dark:text-zinc-400 whitespace-pre-line">{content}</p>
     </div>
   )
 }
