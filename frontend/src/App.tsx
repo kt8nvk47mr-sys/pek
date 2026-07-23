@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import ErrorBoundary from './components/shared/ErrorBoundary'
+import { RoleProvider } from './context/RoleContext'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Chat = lazy(() => import('./pages/Chat'))
@@ -35,8 +36,9 @@ function Page({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <RoleProvider>
+      <BrowserRouter>
+        <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Page><Dashboard /></Page>} />
           <Route path="chat" element={<Page><Chat /></Page>} />
@@ -53,6 +55,7 @@ export default function App() {
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Route>
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </RoleProvider>
   )
 }

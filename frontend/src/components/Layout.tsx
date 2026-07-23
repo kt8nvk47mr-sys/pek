@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import AlertsPanel from './AlertsPanel'
+import RoleSelector from './RoleSelector'
 import { MascotLogo } from '../mascot/MascotAvatar'
 
 const navItems = [
@@ -227,6 +228,9 @@ export default function Layout() {
             <Menu size={20} strokeWidth={1.75} />
           </button>
           <MascotLogo collapsed={false} />
+          <div className="ml-auto">
+            <RoleSelector />
+          </div>
         </div>
 
         <main className="flex-1 overflow-auto">
