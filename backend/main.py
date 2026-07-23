@@ -20,7 +20,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("genbi")
 
-from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv, integrations
+from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv, integrations, negotiations
 from .services.db import DB_PATH
 from .websocket import event_bus
 
@@ -143,6 +143,7 @@ app.include_router(reports.router, prefix="/api/reports", tags=["Reports"])
 app.include_router(validation.router, prefix="/api/validation", tags=["Data Validation"])
 app.include_router(import_csv.router, prefix="/api/import", tags=["CSV Import"])
 app.include_router(integrations.router, prefix="/api/integrations", tags=["Integrations"])
+app.include_router(negotiations.router, prefix="/api/negotiations", tags=["Negotiations"])
 
 
 @app.get("/")
