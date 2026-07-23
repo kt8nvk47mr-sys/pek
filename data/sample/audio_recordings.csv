@@ -1,0 +1,4 @@
+negotiation_id;file_path;duration_sec;format;transcription_status
+1;/audio/neg_001.mp3;3600;mp3;completed
+2;/audio/neg_002.wav;2700;wav;completed
+3;/audio/neg_003.mp3;4200;mp3;pending

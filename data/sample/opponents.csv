@@ -1,0 +1,4 @@
+supplier_id;name;role;company;contact_info;notes
+1;Ivan Petrov;Director;OOO Supplier A;+7-495-123-45-67;Aggressive negotiator
+2;Maria Sidorova;Sales Manager;ZAO Supplier B;+7-812-987-65-43;Relationship-focused
+3;Alex Kozlov;Commercial Director;PAO Supplier C;+7-343-555-12-34;Data-driven, analytical

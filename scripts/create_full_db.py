@@ -41,6 +41,10 @@ TABLES = {
     "ligature": "ligature.csv",
     "flux_additives": "flux_additives.csv",
     "refractory": "refractory.csv",
+    "opponents": "opponents.csv",
+    "negotiations": "negotiations.csv",
+    "audio_recordings": "audio_recordings.csv",
+    "transcripts": "transcripts.csv",
 }
 
 # SQL для создания таблиц
@@ -477,6 +481,106 @@ CREATE_TABLES = {
             temperature_rating REAL,
             delivery_date TEXT,
             FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "opponents": """
+        CREATE TABLE IF NOT EXISTS opponents (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER,
+            name TEXT,
+            role TEXT,
+            company TEXT,
+            contact_info TEXT,
+            notes TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        )
+    """,
+    "negotiations": """
+        CREATE TABLE IF NOT EXISTS negotiations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opponent_id INTEGER,
+            date TEXT,
+            topic TEXT,
+            our_goals TEXT,
+            outcome TEXT,
+            notes TEXT,
+            audio_file_path TEXT,
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id)
+        )
+    """,
+    "audio_recordings": """
+        CREATE TABLE IF NOT EXISTS audio_recordings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            negotiation_id INTEGER,
+            file_path TEXT,
+            duration_sec INTEGER,
+            format TEXT,
+            transcription_status TEXT DEFAULT 'pending',
+            FOREIGN KEY (negotiation_id) REFERENCES negotiations(id)
+        )
+    """,
+    "transcripts": """
+        CREATE TABLE IF NOT EXISTS transcripts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            recording_id INTEGER,
+            text TEXT,
+            language TEXT DEFAULT 'ru',
+            word_count INTEGER,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (recording_id) REFERENCES audio_recordings(id)
+        )
+    """,
+    "transcript_segments": """
+        CREATE TABLE IF NOT EXISTS transcript_segments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            transcript_id INTEGER,
+            speaker TEXT,
+            text TEXT,
+            start_time REAL,
+            end_time REAL,
+            sentiment TEXT,
+            FOREIGN KEY (transcript_id) REFERENCES transcripts(id)
+        )
+    """,
+    "opponent_profiles": """
+        CREATE TABLE IF NOT EXISTS opponent_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opponent_id INTEGER,
+            negotiation_style TEXT,
+            pressure_tactics TEXT,
+            weaknesses TEXT,
+            strengths TEXT,
+            communication_patterns TEXT,
+            risk_tolerance TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id)
+        )
+    """,
+    "negotiation_strategies": """
+        CREATE TABLE IF NOT EXISTS negotiation_strategies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opponent_id INTEGER,
+            scenario TEXT,
+            recommended_approach TEXT,
+            dos_and_donts TEXT,
+            opening_lines TEXT,
+            concessions_strategy TEXT,
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id)
+        )
+    """,
+    "simulation_sessions": """
+        CREATE TABLE IF NOT EXISTS simulation_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            opponent_id INTEGER,
+            scenario TEXT,
+            messages TEXT,
+            score REAL,
+            feedback TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id)
         )
     """,
 }
