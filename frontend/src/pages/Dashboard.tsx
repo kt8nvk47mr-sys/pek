@@ -5,10 +5,12 @@ import {
 } from 'recharts'
 import { TrendingUp, Package, DollarSign, AlertTriangle } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
+import { useRole } from '../context/RoleContext'
 import { tooltipStyle, tickColor, gridColor } from '../lib/chartTheme'
 import KPICard from '../components/KPICard'
 import ChartCard from '../components/shared/ChartCard'
 import ErrorState from '../components/shared/ErrorState'
+import DashboardZakupshchik from './DashboardZakupshchik'
 import { useKpi, usePriceTrend, useMarketComparison } from '../hooks'
 
 const PERIOD_OPTIONS = [
@@ -18,6 +20,12 @@ const PERIOD_OPTIONS = [
 ]
 
 export default function Dashboard() {
+  const { role } = useRole()
+
+  if (role === 'zakupshchik') {
+    return <DashboardZakupshchik />
+  }
+
   const { theme } = useTheme()
   const dark = theme === 'dark'
   const [period, setPeriod] = useState(12)

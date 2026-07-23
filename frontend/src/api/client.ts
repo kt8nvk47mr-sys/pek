@@ -4,7 +4,7 @@ import type {
   Alert, AlertsSummary, PricingFormula, FormulaDetail,
   PriceCalcResult, SensitivityResult, CompareResult, VolumeDiscountResult,
   BacktestResult, DigestTopic, DigestMarket, TradeFlow,
-  DigestKeyword, ChatResponse,
+  DigestKeyword, ChatResponse, ZakupshchikDashboard,
 } from './types'
 
 const BASE = '/api'
@@ -119,6 +119,9 @@ export const getDigestNews = (topics?: string) =>
 
 export const getDigestMarket = () => get<DigestMarket>('/digest/market')
 export const getDigestKeywords = () => get<{ words: DigestKeyword[] }>('/digest/keywords')
+
+// Zakupshchik Dashboard
+export const getZakupshchikDashboard = () => get<ZakupshchikDashboard>('/dashboard/zakupshchik')
 
 // Health / Demo mode
 export const getHealthStatus = () => fetch('/api/health').then(r => r.json())

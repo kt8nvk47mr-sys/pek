@@ -5,7 +5,7 @@ import {
   getAlertsSummary, getPricingFormulas, getFormulaDetail, calculatePrice,
   runSensitivity, runBacktest, compareContracts, getVolumeDiscount,
   getDigestNews, getDigestMarket, getDigestKeywords, getGlobalFlows,
-  sendChat,
+  sendChat, getZakupshchikDashboard,
 } from '../api/client'
 import type {
   KPIMetrics, PriceTrend, MarketComparison,
@@ -13,7 +13,7 @@ import type {
   Alert, AlertsSummary, PricingFormula, FormulaDetail,
   PriceCalcResult, SensitivityResult, CompareResult, VolumeDiscountResult,
   BacktestResult, DigestTopic, DigestMarket, TradeFlow,
-  DigestKeyword, ChatResponse,
+  DigestKeyword, ChatResponse, ZakupshchikDashboard,
 } from '../api/types'
 
 export { useWebSocket } from './useWebSocket'
@@ -168,5 +168,15 @@ export function useDigestKeywords() {
     queryKey: ['digestKeywords'],
     queryFn: getDigestKeywords,
     staleTime: 300_000,
+  })
+}
+
+// === Zakupshchik Dashboard ===
+
+export function useZakupshchikDashboard() {
+  return useQuery<ZakupshchikDashboard>({
+    queryKey: ['zakupshchikDashboard'],
+    queryFn: getZakupshchikDashboard,
+    staleTime: 60_000,
   })
 }

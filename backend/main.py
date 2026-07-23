@@ -138,6 +138,41 @@ def root():
     return {"message": "GenBI API — Снабжение алюминиевого производства", "docs": "/docs"}
 
 
+@app.get("/api/dashboard/zakupshchik")
+def get_zakupshchik_dashboard():
+    from .services.data_service import run_query, df_to_records
+
+    in_transit = run_query("""
+        SELECT l.*, p.supplier_name
+        FROM logistics l
+        LEFT JOIN purchases p ON l.purchase_id = p.purchase_id
+        WHERE l.current_status = 'in_transit'
+        ORDER BY l.eta_date
+    """)
+
+    overdue = run_query("""
+        SELECT l.*, p.supplier_name
+        FROM logistics l
+        LEFT JOIN purchases p ON l.purchase_id = p.purchase_id
+        WHERE l.deviation_days > 0
+        ORDER BY l.deviation_days DESC
+        LIMIT 10
+    """)
+
+    inventory = run_query("""
+        SELECT *
+        FROM inventory
+        WHERE volume_tons > 0
+        ORDER BY volume_tons DESC
+    """)
+
+    return {
+        "in_transit": df_to_records(in_transit) if in_transit is not None else [],
+        "overdue": df_to_records(overdue) if overdue is not None else [],
+        "inventory": df_to_records(inventory) if inventory is not None else [],
+    }
+
+
 @app.get("/api/kpi")
 def get_kpi(
     date_from: str | None = None,

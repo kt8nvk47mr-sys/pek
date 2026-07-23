@@ -83,6 +83,52 @@ export interface LogisticsItem {
   deviation_days: number
 }
 
+// === Zakupshchik Dashboard ===
+export interface ZakupshchikTransitItem {
+  purchase_id: string
+  ship_date: string
+  current_status: string
+  eta_date: string
+  actual_arrival_date: string
+  transporter: string
+  transport_number: string
+  deviation_days: number
+  deviation_reason: string
+  supplier_name: string | null
+}
+
+export interface ZakupshchikOverdueItem {
+  purchase_id: string
+  ship_date: string
+  current_status: string
+  eta_date: string
+  actual_arrival_date: string
+  transporter: string
+  transport_number: string
+  deviation_days: number
+  deviation_reason: string
+  supplier_name: string | null
+}
+
+export interface ZakupshchikInventoryItem {
+  date: string
+  plant: string
+  warehouse: string
+  material_type: string
+  material_grade: string
+  volume_tons: number
+  min_safety_stock_tons: number
+  max_capacity_tons: number
+  days_of_stock: number
+  notes: string
+}
+
+export interface ZakupshchikDashboard {
+  in_transit: ZakupshchikTransitItem[]
+  overdue: ZakupshchikOverdueItem[]
+  inventory: ZakupshchikInventoryItem[]
+}
+
 // === Chat ===
 export interface NavigationLink {
   path: string
