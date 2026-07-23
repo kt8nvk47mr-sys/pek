@@ -1,9 +1,118 @@
-"""Report generation service: PDF and scheduled reports."""
+"""Report generation service: PDF, Excel, and scheduled reports."""
+import io
 import logging
+import os
+import tempfile
 from datetime import datetime, timedelta
 from typing import Any
 
 logger = logging.getLogger("genbi.reports")
+
+
+# ---------------------------------------------------------------------------
+# PDF generation via reportlab
+# ---------------------------------------------------------------------------
+
+def generate_pdf_report(data: dict, title: str, output_path: str) -> str:
+    """Generate a simple PDF report from a data dict.
+
+    Each top-level key is rendered as a section heading; scalars and short
+    lists are rendered inline, DataFrames / list-of-dict get a simple table.
+    Returns the output_path on success, raises on missing reportlab.
+    """
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib import colors
+        from reportlab.lib.units import mm
+        from reportlab.pdfgen import canvas as rl_canvas
+    except ImportError:
+        raise ImportError("reportlab not installed. Run: pip install reportlab")
+
+    try:
+        import pandas as pd
+    except ImportError:
+        pd = None  # type: ignore
+
+    c = rl_canvas.Canvas(output_path, pagesize=A4)
+    width, height = A4
+    margin_x = 40
+    y = height - 50
+
+    def _new_page():
+        nonlocal y
+        c.showPage()
+        y = height - 50
+
+    def _check_space(needed: int = 30):
+        nonlocal y
+        if y < margin_x + needed:
+            _new_page()
+
+    # Title
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(margin_x, y, title)
+    y -= 22
+
+    # Timestamp
+    c.setFont("Helvetica", 9)
+    c.drawString(margin_x, y, f"Сформировано: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    y -= 20
+
+    # Separator
+    c.setStrokeColor(colors.grey)
+    c.line(margin_x, y, width - margin_x, y)
+    y -= 15
+
+    c.setFont("Helvetica", 11)
+
+    for key, value in data.items():
+        _check_space(40)
+        # Section heading
+        c.setFont("Helvetica-Bold", 12)
+        c.drawString(margin_x, y, str(key))
+        y -= 18
+        c.setFont("Helvetica", 11)
+
+        # Render value
+        if isinstance(value, dict):
+            for sub_k, sub_v in value.items():
+                _check_space(16)
+                c.drawString(margin_x + 10, y, f"{sub_k}: {sub_v}")
+                y -= 16
+        elif pd is not None and isinstance(value, pd.DataFrame):
+            # Simple table rendering
+            cols = list(value.columns)
+            col_width = min((width - 2 * margin_x) / max(len(cols), 1), 120)
+            for row_idx, row in value.head(50).iterrows():
+                _check_space(14)
+                line = " | ".join(str(row[c_])[:30] for c_ in cols)
+                c.drawString(margin_x + 10, y, line)
+                y -= 14
+            if len(value) > 50:
+                _check_space(14)
+                c.drawString(margin_x + 10, y, f"... ({len(value)} строк)")
+                y -= 14
+        elif isinstance(value, list) and value and isinstance(value[0], dict):
+            # List of dicts → table
+            cols = list(value[0].keys())
+            for row in value[:50]:
+                _check_space(14)
+                line = " | ".join(str(row.get(c_, ""))[:30] for c_ in cols)
+                c.drawString(margin_x + 10, y, line)
+                y -= 14
+            if len(value) > 50:
+                _check_space(14)
+                c.drawString(margin_x + 10, y, f"... ({len(value)} строк)")
+                y -= 14
+        else:
+            _check_space(16)
+            c.drawString(margin_x + 10, y, str(value)[:200])
+            y -= 16
+
+        y -= 8  # gap between sections
+
+    c.save()
+    return output_path
 
 
 def generate_kpi_report(date_from: str | None = None, date_to: str | None = None) -> dict[str, Any]:

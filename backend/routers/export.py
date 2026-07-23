@@ -1,18 +1,176 @@
-"""Export router: генерация CSV/Excel файлов."""
+"""Export router: генерация CSV/Excel/PDF файлов, email-digest."""
 import io
+import os
+import tempfile
 import time
 from collections import defaultdict
 from datetime import date
+from typing import Any
 
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 from ..services.data_service import get_connection
 
 _export_hits: dict[str, list[float]] = defaultdict(list)
 
 router = APIRouter()
+
+# ── Role → export format mapping ─────────────────────────────────────────
+# zakupshchik / analitik  →  Excel (tabular data)
+# rukovoditel / director  →  PDF  (summary reports)
+ROLE_EXPORT_FORMAT = {
+    "zakupshchik": "excel",
+    "analitik": "excel",
+    "rukovoditel": "pdf",
+    "director": "pdf",
+}
+
+# Queries per role for role-based export
+ROLE_QUERIES = {
+    "zakupshchik": {
+        "title": "Закупки — статус отправлений",
+        "sql": "SELECT * FROM logistics ORDER BY eta_date",
+    },
+    "analitik": {
+        "title": "Аналитика — последние закупки",
+        "sql": "SELECT * FROM purchases ORDER BY date DESC LIMIT 200",
+    },
+    "rukovoditel": {
+        "title": "Руководитель — сводка по бюджету и рискам",
+        "sql": None,  # uses report_service
+    },
+    "director": {
+        "title": "Директор — сводный отчёт",
+        "sql": None,  # uses report_service
+    },
+}
+
+# ── Role-based export endpoints ────────────────────────────────────────────
+
+@router.get("/role/{role}")
+def export_role(
+    role: str,
+    request: Request,
+    format: str | None = Query(None, pattern="^(xlsx|pdf)$", description="Принудительный формат"),
+):
+    """Ролевой экспорт: zakupshchik/analitik → Excel, rukovoditel/director → PDF."""
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    _export_hits[client_ip] = [t for t in _export_hits[client_ip] if now - t < 60]
+    if len(_export_hits[client_ip]) >= 10:
+        raise HTTPException(status_code=429, detail="Export rate limit exceeded (10/min)")
+    _export_hits[client_ip].append(now)
+
+    role = role.lower()
+    if role not in ROLE_EXPORT_FORMAT:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Неизвестная роль: {role}. Доступные: {list(ROLE_EXPORT_FORMAT.keys())}",
+        )
+
+    export_fmt = format or ROLE_EXPORT_FORMAT[role]
+    cfg = ROLE_QUERIES[role]
+
+    if export_fmt == "xlsx":
+        conn = get_connection()
+        try:
+            df = pd.read_sql(cfg["sql"], conn) if cfg["sql"] else pd.DataFrame()
+        finally:
+            conn.close()
+
+        if df.empty:
+            raise HTTPException(status_code=404, detail="Нет данных для экспорта")
+        df = df.fillna("")
+
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+            df.to_excel(writer, index=False, sheet_name=role[:31])
+        buf.seek(0)
+        filename = f"{role}_{date.today().isoformat()}.xlsx"
+        return StreamingResponse(
+            buf,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+
+    # PDF path
+    return _generate_role_pdf(role, cfg["title"])
+
+
+def _generate_role_pdf(role: str, title: str) -> FileResponse:
+    """Build a PDF report for a leadership role."""
+    from ..services.report_service import generate_pdf_report
+    from ..services.data_service import run_query
+
+    # Assemble data dict depending on role
+    data: dict[str, Any] = {}
+
+    if role == "rukovoditel":
+        budget_df = run_query("""
+            SELECT category as material_category,
+                   SUM(planned_amount_rub) as planned,
+                   SUM(planned_volume_tons) as planned_volume
+            FROM budget_plan GROUP BY category
+        """)
+        risk_df = run_query("""
+            SELECT s.name, COUNT(CASE WHEN l.deviation_days > 0 THEN 1 END) as delays
+            FROM suppliers s
+            LEFT JOIN purchases p ON s.supplier_id = p.supplier_id
+            LEFT JOIN logistics l ON p.purchase_id = l.purchase_id
+            GROUP BY s.name HAVING delays > 0 ORDER BY delays DESC
+        """)
+        if budget_df is not None and not budget_df.empty:
+            data["Бюджет по категориям"] = budget_df
+        if risk_df is not None and not risk_df.empty:
+            data["Риски по поставщикам"] = risk_df
+    elif role == "director":
+        cost_df = run_query("""
+            SELECT material_grade, SUM(total_cost) as total
+            FROM purchases GROUP BY material_grade ORDER BY total DESC
+        """)
+        trend_df = run_query("""
+            SELECT strftime('%Y-%m', date) as month, SUM(total_cost) as total
+            FROM purchases WHERE date >= date('now', '-12 months')
+            GROUP BY month ORDER BY month
+        """)
+        if cost_df is not None and not cost_df.empty:
+            data["Стоимость по маркам"] = cost_df
+        if trend_df is not None and not trend_df.empty:
+            data["Тренд по месяцам"] = trend_df
+
+    if not data:
+        data["Информация"] = "Нет данных для отчёта"
+
+    output_path = os.path.join(tempfile.gettempdir(), f"{role}_report_{date.today().isoformat()}.pdf")
+    generate_pdf_report(data, f"GenBI — {title}", output_path)
+    return FileResponse(output_path, media_type="application/pdf", filename=f"{role}_report.pdf")
+
+
+# ── Email digest ──────────────────────────────────────────────────────────
+
+@router.get("/email-digest")
+def send_email_digest(
+    to: str | None = Query(None, description="Email получателя"),
+):
+    """Сформировать и отправить email-digest с текущими алертами."""
+    from ..services.alerter_engine import check_alerts
+    from ..integrations.email_service import send_alert_email
+
+    alerts = check_alerts()
+    if not alerts:
+        return {"message": "Нет алертов для отправки", "sent": False}
+
+    body = "<h1>GenBI — Ежедневный дайджест</h1><ul>"
+    for a in alerts:
+        body += f"<li><b>{a['severity'].upper()}</b>: {a['message']} ({a.get('count', '?')})</li>"
+    body += "</ul>"
+
+    recipient = to or os.getenv("ALERT_EMAIL", "admin@example.com")
+    sent = send_alert_email(recipient, "GenBI Daily Digest", body)
+    return {"sent": sent, "alert_count": len(alerts), "to": recipient}
+
 
 TABLES = {
     "purchases": "SELECT * FROM purchases ORDER BY date DESC",
