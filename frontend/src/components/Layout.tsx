@@ -19,6 +19,8 @@ import {
   X,
   Pin,
   PinOff,
+  Users,
+  Swords,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import AlertsPanel from './AlertsPanel'
@@ -35,6 +37,8 @@ const navItems = [
   { to: '/digest', label: 'Дайджест', icon: Newspaper },
   { to: '/world', label: 'Мир', icon: Globe },
   { to: '/reports', label: 'Отчёты', icon: BarChart3 },
+  { to: '/negotiations', label: 'Оппоненты', icon: Users },
+  { to: '/training', label: 'Тренировка', icon: Swords },
   { to: '/quality-check', label: 'Качество данных', icon: Shield },
   { to: '/import', label: 'Импорт CSV', icon: Upload },
   { to: '/monitoring', label: 'Мониторинг', icon: Activity },

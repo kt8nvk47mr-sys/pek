@@ -189,21 +189,27 @@ wiki/
 ```
 PEK/
 ├── backend/
-│   ├── main.py              ← точка входа, CORS, 14 роутеров
+│   ├── main.py              ← точка входа, CORS, 15 роутеров
 │   ├── models.py            ← Pydantic модели
-│   ├── routers/             ← 14 роутеров (purchases, quality, chat, pricing, ...)
+│   ├── routers/             ← 15 роутеров (purchases, quality, chat, pricing, negotiations, ...)
 │   ├── services/            ← бизнес-логика
 │   │   ├── ai_service.py    ← NL→SQL движок (GPT-4o + few-shot)
 │   │   ├── data_service.py  ← CRUD, аналитика, KPI
 │   │   ├── pricing_service.py ← pricing engine (599 строк)
 │   │   ├── forecast_service.py ← Holt-Winters
 │   │   ├── budget_service.py ← бюджет vs факт
-│   │   └── alerts_service.py ← алерты
+│   │   ├── alerts_service.py ← алерты
+│   │   ├── virtual_opponent.py ← виртуальный оппонент (Digital Twin)
+│   │   ├── strategy_service.py ← генерация стратегий
+│   │   └── nlp_analysis.py  ← NLP-анализ стенограмм
+│   ├── integrations/
+│   │   └── whisper_service.py ← STT (Speech-to-Text)
 │   └── tests/               ← 62 pytest-теста
 ├── frontend/
 │   ├── src/
 │   │   ├── App.tsx          ← маршрутизация
 │   │   ├── api/client.ts    ← Axios API клиент
+│   │   ├── pages/           ← 20 страниц (Dashboard, Negotiations, Training, ...)
 │   │   └── components/      ← 15 компонентов (Dashboard, Chat, Pricing, ...)
 │   └── dist/                ← собранный frontend
 ├── rss_digest/              ← алюминиевый дайджест (RSS + Playwright)
@@ -219,6 +225,20 @@ PEK/
 ├── start.bat                ← Windows запуск
 └── start.sh                 ← Linux/Mac запуск
 ```
+
+---
+
+## Цифровой двойник — Модуль переговоров
+
+Модуль подготовки закупщиков к переговорам: каталог оппонентов, NLP-профили, тренировка с AI-оппонентом, стратегии.
+
+**Страницы:** Negotiations (каталог), OpponentDetail (досье, 4 вкладки), Training (чат-симуляция)
+
+**Backend:** `routers/negotiations.py` — 14 эндпоинтов. Сервисы: `virtual_opponent.py`, `strategy_service.py`, `nlp_analysis.py`. Интеграция: `whisper_service.py` (STT).
+
+**Таблицы:** opponents, negotiations, audio_recordings, transcripts, transcript_segments, opponent_profiles, negotiation_strategies, simulation_sessions
+
+**Wiki:** [[domains/digital-twin]]
 
 ---
 

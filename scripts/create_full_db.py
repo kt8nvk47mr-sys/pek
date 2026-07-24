@@ -583,6 +583,29 @@ CREATE_TABLES = {
             FOREIGN KEY (opponent_id) REFERENCES opponents(id)
         )
     """,
+    "achievements": """
+        CREATE TABLE IF NOT EXISTS achievements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            achievement_type TEXT NOT NULL,
+            achievement_name TEXT NOT NULL,
+            description TEXT,
+            points INTEGER DEFAULT 0,
+            unlocked_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """,
+    "user_levels": """
+        CREATE TABLE IF NOT EXISTS user_levels (
+            user_id INTEGER PRIMARY KEY,
+            level INTEGER DEFAULT 1,
+            experience INTEGER DEFAULT 0,
+            total_sessions INTEGER DEFAULT 0,
+            total_score REAL DEFAULT 0,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """,
 }
 
 # Индексы

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Users, Plus, Building2, Phone } from 'lucide-react'
+import { Users, Plus, Building2, Phone, Shield } from 'lucide-react'
 import { Card, PageHeader, Button, DataTable, type Column } from '../components/ui'
 
 interface Opponent {
@@ -13,6 +13,7 @@ interface Opponent {
   supplier_name: string | null
   contact_info: string | null
   notes: string | null
+  negotiation_style: string | null
   created_at: string
 }
 
@@ -64,7 +65,33 @@ export default function Negotiations() {
         </Link>
       ),
     },
-    { key: 'role', label: 'Роль', sortable: true },
+    {
+      key: 'role',
+      label: 'Роль',
+      sortable: true,
+      render: (item) => {
+        const style = item.negotiation_style as string | null
+        return (
+          <div className="flex items-center gap-2">
+            <span>{String(item.role)}</span>
+            {style && (
+              <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                style === 'aggressive' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                : style === 'passive' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                : style === 'collaborative' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+              }`}>
+                <Shield className="w-2.5 h-2.5" />
+                {style === 'aggressive' ? 'Агрессивный'
+                  : style === 'passive' ? 'Пассивный'
+                  : style === 'collaborative' ? 'Коллаборативный'
+                  : 'Смешанный'}
+              </span>
+            )}
+          </div>
+        )
+      },
+    },
     {
       key: 'company',
       label: 'Компания',

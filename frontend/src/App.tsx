@@ -19,6 +19,9 @@ const Monitoring = lazy(() => import('./pages/Monitoring'))
 const Negotiations = lazy(() => import('./pages/Negotiations'))
 const OpponentDetail = lazy(() => import('./pages/OpponentDetail'))
 const Training = lazy(() => import('./pages/Training'))
+const TrainingHistory = lazy(() => import('./pages/TrainingHistory'))
+const TrainingHistoryDetail = lazy(() => import('./pages/TrainingHistoryDetail'))
+const Gamification = lazy(() => import('./pages/Gamification'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageLoader() {
@@ -58,6 +61,9 @@ export default function App() {
           <Route path="negotiations" element={<Page><Negotiations /></Page>} />
           <Route path="negotiations/:id" element={<Page><OpponentDetail /></Page>} />
           <Route path="training" element={<Page><Training /></Page>} />
+          <Route path="training/history" element={<Page><TrainingHistory /></Page>} />
+          <Route path="training/history/:id" element={<Page><TrainingHistoryDetail /></Page>} />
+          <Route path="gamification" element={<Page><Gamification /></Page>} />
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Route>
       </Routes>
