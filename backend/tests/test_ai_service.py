@@ -180,7 +180,7 @@ class TestGenerateAnswer:
         mock_client.chat.completions.create.return_value = mock_response
 
         with patch("services.ai_service.os.getenv", return_value="fake-key"), \
-             patch("services.ai_service._get_client", return_value=mock_client), \
+             patch("services.ai_service.get_client", return_value=mock_client), \
              patch("services.ai_service.get_schema_description", return_value="schema"), \
              patch("services.ai_service.load_knowledge", return_value=""), \
              patch("services.ai_service.run_query") as mock_run_query:
@@ -198,7 +198,7 @@ class TestGenerateAnswer:
         mock_client.chat.completions.create.side_effect = Exception("Rate limited")
 
         with patch("services.ai_service.os.getenv", return_value="fake-key"), \
-             patch("services.ai_service._get_client", return_value=mock_client), \
+             patch("services.ai_service.get_client", return_value=mock_client), \
              patch("services.ai_service.get_schema_description", return_value="schema"), \
              patch("services.ai_service.load_knowledge", return_value=""):
             from services.ai_service import generate_answer
@@ -214,7 +214,7 @@ class TestGenerateAnswer:
         mock_client.chat.completions.create.return_value = mock_response
 
         with patch("services.ai_service.os.getenv", return_value="fake-key"), \
-             patch("services.ai_service._get_client", return_value=mock_client), \
+             patch("services.ai_service.get_client", return_value=mock_client), \
              patch("services.ai_service.get_schema_description", return_value="schema"), \
              patch("services.ai_service.load_knowledge", return_value=""):
             from services.ai_service import generate_answer
@@ -232,7 +232,7 @@ class TestGenerateAnswer:
         mock_client.chat.completions.create.return_value = mock_response
 
         with patch("services.ai_service.os.getenv", return_value="fake-key"), \
-             patch("services.ai_service._get_client", return_value=mock_client), \
+             patch("services.ai_service.get_client", return_value=mock_client), \
              patch("services.ai_service.get_schema_description", return_value="schema"), \
              patch("services.ai_service.load_knowledge", return_value=""):
             from services.ai_service import generate_answer
@@ -249,7 +249,7 @@ class TestGenerateAnswer:
         mock_client.chat.completions.create.return_value = mock_response
 
         with patch("services.ai_service.os.getenv", return_value="fake-key"), \
-             patch("services.ai_service._get_client", return_value=mock_client), \
+             patch("services.ai_service.get_client", return_value=mock_client), \
              patch("services.ai_service.get_schema_description", return_value="schema"), \
              patch("services.ai_service.load_knowledge", return_value=""), \
              patch("services.ai_service.run_query", return_value=None):

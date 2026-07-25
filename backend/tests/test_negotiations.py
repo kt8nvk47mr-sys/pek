@@ -24,8 +24,8 @@ class TestNegotiationsAPI:
 
     def test_get_opponent_not_found(self):
         response = client.get("/api/negotiations/opponents/99999")
-        assert response.status_code == 200
-        assert 'error' in response.json()
+        assert response.status_code == 404
+        assert 'detail' in response.json()
 
     def test_list_opponents_with_data(self):
         response = client.get("/api/negotiations/opponents")

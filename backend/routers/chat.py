@@ -7,9 +7,10 @@ from fastapi.responses import StreamingResponse
 
 from ..models import ChatRequest, ChatResponse
 from ..services.ai_service import (
-    generate_answer, build_messages, _get_client,
+    generate_answer, build_messages,
     validate_sql, extract_sql, extract_navigation, strip_navigation,
 )
+from ..services.openai_client import get_client
 from ..services.data_service import get_schema_description, run_query
 
 router = APIRouter()
@@ -38,7 +39,7 @@ def chat_stream(request: ChatRequest):
             yield f"data: {json.dumps({'type': 'error', 'message': 'Не настроен OPENAI_API_KEY'})}\n\n"
         return StreamingResponse(err(), media_type="text/event-stream")
 
-    client = _get_client()
+    client = get_client()
     schema = get_schema_description()
     messages = build_messages(request.question, schema)
 

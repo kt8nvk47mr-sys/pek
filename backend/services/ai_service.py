@@ -4,15 +4,13 @@ import os
 import re
 from pathlib import Path
 
-from openai import OpenAI
-
+from .openai_client import get_client, get_model
 from .data_service import get_schema_description, run_query, _FORBIDDEN_SQL
 from .cache import cached
 
 KNOWLEDGE_DIR = Path(__file__).parent.parent.parent / "knowledge"
 DEMO_RESPONSES_PATH = Path(__file__).parent.parent / "demo" / "responses.json"
 
-_client: OpenAI | None = None
 _demo_responses: list[dict] | None = None
 
 
@@ -61,12 +59,6 @@ def _demo_answer(question: str) -> dict:
         "navigation": [],
     }
 
-
-def _get_client() -> OpenAI:
-    global _client
-    if _client is None:
-        _client = OpenAI(api_key=os.getenv("OPENAI_API_KEY", ""))
-    return _client
 
 SYSTEM_PROMPT = """Ты — AI-аналитик департамента обеспечения сырья крупнейшей алюминиевой компании.
 Твоя задача — отвечать на вопросы пользователей о закупках сырья для алюминиевого производства.
@@ -836,7 +828,7 @@ def generate_answer(question: str, model: str = "gpt-4o") -> dict:
     if not api_key:
         return _demo_answer(question)
 
-    client = _get_client()
+    client = get_client()
     schema = get_schema_description()
     knowledge = load_knowledge()
 
