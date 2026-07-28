@@ -1,8 +1,10 @@
 """CSV import router."""
-from fastapi import APIRouter, UploadFile, File, Form
+from fastapi import APIRouter, Depends, UploadFile, File, Form
 from fastapi.responses import JSONResponse
 
-router = APIRouter()
+from ..routers.auth import current_user_if_required
+
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.post("/parse")

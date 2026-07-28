@@ -1,5 +1,4 @@
 """FastAPI приложение для GenBI: Снабжение алюминиевого производства."""
-import atexit
 import logging
 import os
 import time
@@ -20,7 +19,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("genbi")
 
-from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv, integrations, negotiations
+from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv, integrations, negotiations, auth, chat_history
 from .services.db import DB_PATH
 from .websocket import event_bus
 
@@ -106,22 +105,21 @@ async def request_logging(request: Request, call_next):
 
 @app.on_event("startup")
 async def startup_event():
-    """Проверка существования БД при старте."""
+    """Проверка существования БД при старте + auth warning."""
     if not DB_PATH.exists():
         logger.error(f"Database not found: {DB_PATH}")
         logger.error("Run: python scripts/create_full_db.py")
     else:
         logger.info(f"Database found: {DB_PATH}")
 
-
-@app.on_event("startup")
-def startup_scheduler():
-    """Start report scheduler on app startup."""
-    from backend.services.report_scheduler import start_scheduler
-    start_scheduler()
-
-
-atexit.register(lambda: __import__('backend.services.report_scheduler', fromlist=['stop_scheduler']).stop_scheduler())
+    # Auth startup warning
+    auth_required = os.getenv("AUTH_REQUIRED", "false").lower() == "true"
+    secret_key = os.getenv("JWT_SECRET_KEY", "genbi-dev-secret-change-in-production")
+    if auth_required and secret_key == "genbi-dev-secret-change-in-production":
+        logger.warning(
+            "AUTH_REQUIRED=true but JWT_SECRET_KEY is the default value! "
+            "Set a production secret in .env before deploying."
+        )
 
 
 app.include_router(purchases.router, prefix="/api/purchases", tags=["Purchases"])
@@ -144,151 +142,13 @@ app.include_router(validation.router, prefix="/api/validation", tags=["Data Vali
 app.include_router(import_csv.router, prefix="/api/import", tags=["CSV Import"])
 app.include_router(integrations.router, prefix="/api/integrations", tags=["Integrations"])
 app.include_router(negotiations.router, prefix="/api/negotiations", tags=["Negotiations"])
+app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(chat_history.router, prefix="/api/chat/history", tags=["Chat History"])
 
 
 @app.get("/")
 def root():
     return {"message": "GenBI API — Снабжение алюминиевого производства", "docs": "/docs"}
-
-
-@app.get("/api/dashboard/zakupshchik")
-def get_zakupshchik_dashboard():
-    from .services.data_service import run_query, df_to_records
-
-    in_transit = run_query("""
-        SELECT l.*, p.supplier_name
-        FROM logistics l
-        LEFT JOIN purchases p ON l.purchase_id = p.purchase_id
-        WHERE l.current_status = 'in_transit'
-        ORDER BY l.eta_date
-    """)
-
-    overdue = run_query("""
-        SELECT l.*, p.supplier_name
-        FROM logistics l
-        LEFT JOIN purchases p ON l.purchase_id = p.purchase_id
-        WHERE l.deviation_days > 0
-        ORDER BY l.deviation_days DESC
-        LIMIT 10
-    """)
-
-    inventory = run_query("""
-        SELECT *
-        FROM inventory
-        WHERE volume_tons > 0
-        ORDER BY volume_tons DESC
-    """)
-
-    return {
-        "in_transit": df_to_records(in_transit) if in_transit is not None else [],
-        "overdue": df_to_records(overdue) if overdue is not None else [],
-        "inventory": df_to_records(inventory) if inventory is not None else [],
-    }
-
-
-@app.get("/api/dashboard/rukovoditel")
-def get_rukovoditel_dashboard():
-    from .services.data_service import run_query, df_to_records
-
-    budget = run_query("""
-        SELECT category as material_category,
-               SUM(planned_amount_rub) as planned,
-               SUM(planned_volume_tons) as planned_volume
-        FROM budget_plan
-        GROUP BY category
-    """)
-
-    upcoming_contracts = run_query("""
-        SELECT c.*, s.name as supplier_name
-        FROM contracts c
-        JOIN suppliers s ON c.supplier_id = s.supplier_id
-        WHERE c.date_end BETWEEN date('now') AND date('now', '+90 days')
-        ORDER BY c.date_end
-    """)
-
-    risk_summary = run_query("""
-        SELECT s.name, COUNT(CASE WHEN l.deviation_days > 0 THEN 1 END) as delays
-        FROM suppliers s
-        LEFT JOIN purchases p ON s.supplier_id = p.supplier_id
-        LEFT JOIN logistics l ON p.purchase_id = l.purchase_id
-        GROUP BY s.name
-        HAVING delays > 0
-        ORDER BY delays DESC
-    """)
-
-    return {
-        "budget": df_to_records(budget) if budget is not None else [],
-        "upcoming_contracts": df_to_records(upcoming_contracts) if upcoming_contracts is not None else [],
-        "risk_summary": df_to_records(risk_summary) if risk_summary is not None else [],
-    }
-
-
-@app.get("/api/dashboard/director")
-def get_director_dashboard():
-    from .services.data_service import run_query, df_to_records
-
-    cost_breakdown = run_query("""
-        SELECT material_grade, SUM(total_cost) as total
-        FROM purchases
-        GROUP BY material_grade
-        ORDER BY total DESC
-    """)
-
-    annual_trend = run_query("""
-        SELECT strftime('%Y-%m', date) as month, SUM(total_cost) as total
-        FROM purchases
-        WHERE date >= date('now', '-12 months')
-        GROUP BY month
-        ORDER BY month
-    """)
-
-    roi = run_query("""
-        SELECT
-            SUM(p.total_cost) as raw_material_cost,
-            pp.aluminum_output_tons * 2500 as estimated_revenue
-        FROM purchases p
-        CROSS JOIN production_plan pp
-        WHERE p.date >= date('now', '-12 months')
-        LIMIT 1
-    """)
-
-    return {
-        "cost_breakdown": df_to_records(cost_breakdown) if cost_breakdown is not None else [],
-        "annual_trend": df_to_records(annual_trend) if annual_trend is not None else [],
-        "roi": df_to_records(roi) if roi is not None else [],
-    }
-
-
-@app.get("/api/dashboard/analitik")
-def get_analitik_dashboard():
-    from .services.data_service import run_query, df_to_records
-
-    price_trends = run_query("""
-        SELECT date, material_name, price_per_ton
-        FROM market_prices
-        WHERE date >= date('now', '-12 months')
-        ORDER BY date
-    """)
-
-    supplier_comparison = run_query("""
-        SELECT s.name, COUNT(p.id) as purchases, AVG(p.price_per_ton) as avg_price
-        FROM purchases p
-        JOIN suppliers s ON p.supplier_id = s.id
-        GROUP BY s.name
-        ORDER BY avg_price
-    """)
-
-    material_summary = run_query("""
-        SELECT material_category, COUNT(*) as count, SUM(total_cost) as total
-        FROM purchases
-        GROUP BY material_category
-    """)
-
-    return {
-        "price_trends": df_to_records(price_trends) if price_trends is not None else [],
-        "supplier_comparison": df_to_records(supplier_comparison) if supplier_comparison is not None else [],
-        "material_summary": df_to_records(material_summary) if material_summary is not None else [],
-    }
 
 
 @app.get("/api/kpi")

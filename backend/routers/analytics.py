@@ -1,6 +1,7 @@
 """Analytics router: графики, сравнения, тренды."""
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from ..routers.auth import current_user_if_required
 from ..services.data_service import (
     get_price_trend,
     get_market_comparison,
@@ -9,7 +10,7 @@ from ..services.data_service import (
     run_query,
 )
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/price-trend")

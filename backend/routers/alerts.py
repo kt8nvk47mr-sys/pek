@@ -1,18 +1,13 @@
 """Alerts router: уведомления и проверка условий."""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends
 
+from ..routers.auth import current_user_if_required
 from ..services.alerts_service import (
     get_all_alerts, get_alerts_summary,
     acknowledge_alert, dismiss_alert,
 )
 
-router = APIRouter()
-
-
-@router.get("/check")
-def check_alerts_endpoint():
-    from ..services.alerter_engine import check_alerts
-    return {"alerts": check_alerts()}
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/")

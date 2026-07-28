@@ -1,9 +1,10 @@
 """Forecast router: прогноз цен на сырьё."""
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from ..routers.auth import current_user_if_required
 from ..services.forecast_service import forecast_pitch, forecast_coke, forecast_market, ForecastResult
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 def _forecast_response(result: ForecastResult) -> dict:

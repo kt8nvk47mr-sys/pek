@@ -1,45 +1,16 @@
-"""Integration endpoints."""
-import os
+"""Integration endpoints (stubs — external systems not configured)."""
+from fastapi import APIRouter, Depends
 
-from fastapi import APIRouter
+from ..routers.auth import current_user_if_required
 
-router = APIRouter()
-
-
-@router.get("/erp/sync")
-def sync_from_1c():
-    from backend.integrations.erp_1c import get_erp_client
-
-    client = get_erp_client()
-    result = client.sync_to_database()
-    return result
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/erp/status")
 def erp_status():
-    from backend.integrations.erp_1c import get_erp_client
-
-    client = get_erp_client()
-    return {
-        "configured": bool(client.api_key),
-        "base_url": client.base_url,
-    }
-
-
-@router.get("/mes/sync")
-def sync_from_mes():
-    from backend.integrations.mes_scada import get_mes_client
-
-    client = get_mes_client()
-    return client.sync_to_database()
+    return {"configured": False, "message": "1C ERP integration not configured"}
 
 
 @router.get("/mes/status")
 def mes_status():
-    from backend.integrations.mes_scada import get_mes_client
-
-    client = get_mes_client()
-    return {
-        "configured": bool(os.getenv("MES_API_KEY")),
-        "base_url": client.base_url,
-    }
+    return {"configured": False, "message": "MES/SCADA integration not configured"}

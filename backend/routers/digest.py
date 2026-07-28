@@ -2,15 +2,17 @@
 import importlib.util
 import sys
 from pathlib import Path
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
+
+from ..routers.auth import current_user_if_required
 
 # Add rss_digest to sys.path for imports (using importlib-style path setup)
 _rss_path = str(Path(__file__).parent.parent.parent / "rss_digest")
 if _rss_path not in sys.path:
     sys.path.insert(0, _rss_path)
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/generate")

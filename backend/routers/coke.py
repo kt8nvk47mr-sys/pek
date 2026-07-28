@@ -1,9 +1,10 @@
 """Petroleum Coke router."""
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from ..routers.auth import current_user_if_required
 from ..services.data_service import get_petroleum_coke, get_coke_summary, count_petroleum_coke
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/")

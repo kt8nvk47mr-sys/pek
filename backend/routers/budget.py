@@ -1,9 +1,10 @@
 """Budget router: сравнение бюджета и факта."""
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from ..routers.auth import current_user_if_required
 from ..services.budget_service import get_budget_vs_fact, get_budget_treemap
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/")

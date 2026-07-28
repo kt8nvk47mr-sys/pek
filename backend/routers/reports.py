@@ -1,8 +1,10 @@
 """Reports router: PDF and scheduled reports."""
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 
-router = APIRouter()
+from ..routers.auth import current_user_if_required
+
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/{report_type}")

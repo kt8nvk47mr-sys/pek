@@ -3,9 +3,10 @@ import json
 import os
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from ..routers.auth import current_user_if_required
 from ..services.pricing_service import (
     PriceCalculation,
     PricingFormula,
@@ -19,7 +20,7 @@ from ..services.pricing_service import (
     analyze_volume_discounts,
 )
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 _DEFAULT_LOGISTICS = {
     "РусКокс": 3500, "КузбассКокс": 4000, "ЕВРАЗ-ЗапСибКокс": 4200,

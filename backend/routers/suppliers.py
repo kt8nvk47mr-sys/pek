@@ -1,9 +1,10 @@
 """Suppliers router."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from ..routers.auth import current_user_if_required
 from ..services.data_service import get_suppliers, get_supplier_comparison
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/")

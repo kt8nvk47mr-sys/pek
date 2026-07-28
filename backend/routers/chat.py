@@ -2,10 +2,11 @@
 import json
 import os
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 
 from ..models import ChatRequest, ChatResponse
+from ..routers.auth import current_user_if_required
 from ..services.ai_service import (
     generate_answer, build_messages,
     validate_sql, extract_sql, extract_navigation, strip_navigation,
@@ -13,7 +14,7 @@ from ..services.ai_service import (
 from ..services.openai_client import get_client
 from ..services.data_service import get_schema_description, run_query
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 MAX_STREAM_ROWS = 10000
 

@@ -8,14 +8,15 @@ from datetime import date
 from typing import Any
 
 import pandas as pd
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 
+from ..routers.auth import current_user_if_required
 from ..services.data_service import get_connection
 
 _export_hits: dict[str, list[float]] = defaultdict(list)
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 # ── Role → export format mapping ─────────────────────────────────────────
 # zakupshchik / analitik  →  Excel (tabular data)
@@ -146,30 +147,6 @@ def _generate_role_pdf(role: str, title: str) -> FileResponse:
     output_path = os.path.join(tempfile.gettempdir(), f"{role}_report_{date.today().isoformat()}.pdf")
     generate_pdf_report(data, f"GenBI — {title}", output_path)
     return FileResponse(output_path, media_type="application/pdf", filename=f"{role}_report.pdf")
-
-
-# ── Email digest ──────────────────────────────────────────────────────────
-
-@router.get("/email-digest")
-def send_email_digest(
-    to: str | None = Query(None, description="Email получателя"),
-):
-    """Сформировать и отправить email-digest с текущими алертами."""
-    from ..services.alerter_engine import check_alerts
-    from ..integrations.email_service import send_alert_email
-
-    alerts = check_alerts()
-    if not alerts:
-        return {"message": "Нет алертов для отправки", "sent": False}
-
-    body = "<h1>GenBI — Ежедневный дайджест</h1><ul>"
-    for a in alerts:
-        body += f"<li><b>{a['severity'].upper()}</b>: {a['message']} ({a.get('count', '?')})</li>"
-    body += "</ul>"
-
-    recipient = to or os.getenv("ALERT_EMAIL", "admin@example.com")
-    sent = send_alert_email(recipient, "GenBI Daily Digest", body)
-    return {"sent": sent, "alert_count": len(alerts), "to": recipient}
 
 
 TABLES = {

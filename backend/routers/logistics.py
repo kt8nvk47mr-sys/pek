@@ -1,9 +1,10 @@
 """Logistics router: трекинг поставок."""
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from ..routers.auth import current_user_if_required
 from ..services.data_service import get_logistics, count_logistics, count_logistics_by_status
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/")

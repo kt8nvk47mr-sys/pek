@@ -1,12 +1,13 @@
 """Contracts router: контракты с поставщиками."""
 import sqlite3
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from ..routers.auth import current_user_if_required
 from ..services.db import get_conn
 from ..services.data_service import df_to_records
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 
 
 @router.get("/")

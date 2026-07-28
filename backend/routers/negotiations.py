@@ -1,10 +1,13 @@
 """Negotiations router — thin HTTP adapter delegating to NegotiationService."""
-from fastapi import APIRouter, HTTPException, UploadFile, File, Query
-from fastapi.responses import FileResponse
+import json
 
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
+from fastapi.responses import FileResponse, StreamingResponse
+
+from ..routers.auth import current_user_if_required
 from ..services.negotiation_service import NegotiationService, NotFoundError, ValidationError
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user_if_required)])
 svc = NegotiationService()
 
 
@@ -193,6 +196,24 @@ def continue_training(session_id: str, user_message: str):
         return {"reply": reply}
     except NotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.post("/training/continue/stream")
+def continue_training_stream(session_id: str, user_message: str):
+    """SSE streaming for training chat."""
+    def event_stream():
+        try:
+            for event_type, data in svc.continue_training_stream(session_id, user_message):
+                if event_type == "token":
+                    yield f"data: {json.dumps({'type': 'token', 'content': data})}\n\n"
+                elif event_type == "done":
+                    yield f"data: {json.dumps({'type': 'done', 'reply': data})}\n\n"
+        except NotFoundError as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+        except Exception:
+            yield f"data: {json.dumps({'type': 'error', 'message': 'Внутренняя ошибка сервера'})}\n\n"
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @router.post("/training/evaluate")
