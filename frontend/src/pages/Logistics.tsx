@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Truck, Clock, LayoutGrid } from 'lucide-react'
 import type { LogisticsFilters } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
+import ErrorState from '../components/shared/ErrorState'
 import { useLogistics, useLogisticsCounts, useSortable } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
 
@@ -21,7 +22,7 @@ export default function Logistics() {
   const [filters, setFilters] = useState<LogisticsFilters>({})
   const [view, setView] = useState<'table' | 'gantt'>('table')
 
-  const { data } = useLogistics(page, PAGE_SIZE, filters)
+  const { data, isError } = useLogistics(page, PAGE_SIZE, filters)
   const { data: statusCounts } = useLogisticsCounts()
   const items = data?.items ?? []
   const total = data?.total ?? 0
@@ -41,7 +42,16 @@ export default function Logistics() {
   const exportParams: Record<string, string> = {}
   if (filters.status) exportParams.status = filters.status
 
-  const delayed = items.filter((i) => i.current_status === 'delayed' || (i.deviation_days && i.deviation_days > 0))
+  const delayed = useMemo(() => items.filter((i) => i.current_status === 'delayed' || (i.deviation_days && i.deviation_days > 0)), [items])
+
+  if (isError) {
+    return (
+      <div className="p-6 sm:p-8">
+        <PageHeader title="Логистика" description="Трекинг поставок пека и нефтяного кокса" />
+        <ErrorState message="Не удалось загрузить данные логистики" />
+      </div>
+    )
+  }
 
   const columns: Column<Record<string, unknown>>[] = [
     {

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Globe } from 'lucide-react'
 import { Card, Badge, PageHeader, DataTable, type Column } from '../components/ui'
+import ErrorState from '../components/shared/ErrorState'
 import Pagination from '../components/Pagination'
 import { useGlobalFlows } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
@@ -16,15 +17,24 @@ export default function WorldMap() {
   const { data, isLoading: loading, isError } = useGlobalFlows()
   const flows = data?.flows ?? []
 
-  const filtered = filter === 'all' ? flows : flows.filter(f => f.material === filter)
+  const filtered = useMemo(
+    () => (filter === 'all' ? flows : flows.filter((f) => f.material === filter)),
+    [flows, filter],
+  )
 
   const total = filtered.length
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-  const totalByMaterial = flows.reduce((acc, f) => {
-    acc[f.material] = (acc[f.material] || 0) + f.volume_tons
-    return acc
-  }, {} as Record<string, number>)
+  const totalByMaterial = useMemo(
+    () =>
+      flows.reduce((acc, f) => {
+        acc[f.material] = (acc[f.material] || 0) + f.volume_tons
+        return acc
+      }, {} as Record<string, number>),
+    [flows],
+  )
+
+  const totalVolume = useMemo(() => filtered.reduce((s, f) => s + f.volume_tons, 0), [filtered])
 
   if (loading) {
     return (
@@ -37,9 +47,9 @@ export default function WorldMap() {
 
   if (isError) {
     return (
-      <div className="flex items-center justify-center h-96 text-zinc-500">
-        <Globe className="w-5 h-5 mr-2" />
-        Ошибка загрузки данных
+      <div className="p-6 sm:p-8">
+        <PageHeader title="Мировые потоки" description="Торговые маршруты пека и нефтяного кокса" />
+        <ErrorState message="Не удалось загрузить данные о торговых потоках" />
       </div>
     )
   }
@@ -75,8 +85,7 @@ export default function WorldMap() {
       label: '% от общего',
       align: 'right',
       render: (item) => {
-        const totalVolume = filtered.reduce((s, f) => s + f.volume_tons, 0)
-        const pct = (Number(item.volume_tons) / totalVolume * 100).toFixed(1)
+        const pct = totalVolume > 0 ? (Number(item.volume_tons) / totalVolume * 100).toFixed(1) : '0.0'
         return <span className="text-zinc-500">{pct}%</span>
       },
     },

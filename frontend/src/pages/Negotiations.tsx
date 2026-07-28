@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Users, Plus, Building2, Phone, Shield } from 'lucide-react'
 import { Card, PageHeader, Button, DataTable, type Column } from '../components/ui'
+import ErrorState from '../components/shared/ErrorState'
 import { useSortable } from '../hooks'
 
 interface Opponent {
@@ -22,14 +23,23 @@ export default function Negotiations() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name: '', role: '', company: '', contact_info: '', notes: '' })
 
-  const { data } = useQuery<{ opponents: Opponent[] }>({
+  const { data, isError } = useQuery<{ opponents: Opponent[] }>({
     queryKey: ['opponents'],
     queryFn: () => fetch('/api/negotiations/opponents').then((r) => r.json()),
   })
 
-  const opponents = data?.opponents ?? []
+  const opponents = useMemo(() => data?.opponents ?? [], [data])
 
   const { sorted, handleSort, sortConfig } = useSortable(opponents, 'name')
+
+  if (isError) {
+    return (
+      <div>
+        <PageHeader title="Оппоненты" description="Каталог оппонентов для переговоров" />
+        <ErrorState message="Не удалось загрузить список оппонентов" />
+      </div>
+    )
+  }
 
   const handleCreate = async () => {
     const params = new URLSearchParams()

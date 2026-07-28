@@ -10,7 +10,7 @@ import { useBudget, useSortable } from '../hooks'
 import type { BudgetQuarter, BudgetResult } from '../api/types'
 import { FileText, Banknote, TrendingUp, Target } from 'lucide-react'
 import Pagination from '../components/Pagination'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import ErrorState from '../components/shared/ErrorState'
 import { PAGE_SIZE } from '../lib/constants'
 
@@ -52,7 +52,7 @@ export default function Budget() {
 function BudgetContent({ qData, data, page, setPage, dark }: { qData: BudgetQuarter[]; data: BudgetResult; page: number; setPage: (p: number) => void; dark: boolean }) {
   const { sorted, handleSort, sortConfig } = useSortable(data.details, 'quarter')
   const total = sorted.length
-  const paged = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const paged = useMemo(() => sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [sorted, page])
 
   const columns: Column<Record<string, unknown>>[] = [
     {

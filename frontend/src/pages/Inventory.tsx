@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Package, AlertTriangle } from 'lucide-react'
 import type { InventoryFilters } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
+import ErrorState from '../components/shared/ErrorState'
 import { useInventory, useSortable } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
 
@@ -11,7 +12,7 @@ export default function Inventory() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState<InventoryFilters>({})
 
-  const { data } = useInventory(page, PAGE_SIZE, filters)
+  const { data, isError } = useInventory(page, PAGE_SIZE, filters)
   const items = data?.items ?? []
   const total = data?.total ?? 0
 
@@ -26,8 +27,17 @@ export default function Inventory() {
   if (filters.material_type) exportParams.material_type = filters.material_type
   if (filters.plant) exportParams.plant = filters.plant
 
-  const alerts = items.filter((i) => i.volume_tons < i.min_safety_stock_tons)
-  const plants = [...new Set(items.map((i) => i.plant))]
+  const alerts = useMemo(() => items.filter((i) => i.volume_tons < i.min_safety_stock_tons), [items])
+  const plants = useMemo(() => [...new Set(items.map((i) => i.plant))], [items])
+
+  if (isError) {
+    return (
+      <div className="p-6 sm:p-8">
+        <PageHeader title="Остатки на складах" description="Текущие запасы пека и нефтяного кокса" />
+        <ErrorState message="Не удалось загрузить данные об остатках" />
+      </div>
+    )
+  }
 
   const columns: Column<Record<string, unknown>>[] = [
     {
