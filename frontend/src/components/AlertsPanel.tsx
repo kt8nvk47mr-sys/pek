@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useAlerts, useAlertsSummary } from '../hooks'
+import { useState, useCallback } from 'react'
+import { useAlerts, useAlertsSummary, useWebSocket } from '../hooks'
 
 const SEVERITY_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
   critical: { color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800', icon: '🔴' },
@@ -16,8 +16,19 @@ const TYPE_LABELS: Record<string, string> = {
 export default function AlertsPanel() {
   const [open, setOpen] = useState(false)
 
-  const { data: summary } = useAlertsSummary()
-  const { data: alerts } = useAlerts()
+  const { data: summary, refetch: refetchSummary } = useAlertsSummary()
+  const { data: alerts, refetch: refetchAlerts } = useAlerts()
+
+  const handleAlertMessage = useCallback(() => {
+    refetchAlerts()
+    refetchSummary()
+  }, [refetchAlerts, refetchSummary])
+
+  // Live alerts via WebSocket
+  useWebSocket({
+    channel: 'alerts',
+    onMessage: handleAlertMessage,
+  })
   const alertList = (alerts ?? []) as Array<{ id: string; severity: string; type: string; title: string; message: string }>
 
   const summaryData = summary as { critical?: number; warning?: number; total?: number } | undefined

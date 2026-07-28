@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import {
   LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -14,7 +14,7 @@ import DashboardZakupshchik from './DashboardZakupshchik'
 import DashboardAnalitik from './DashboardAnalitik'
 import DashboardRukovoditel from './DashboardRukovoditel'
 import DashboardDirector from './DashboardDirector'
-import { useKpi, usePriceTrend, useMarketComparison } from '../hooks'
+import { useKpi, usePriceTrend, useMarketComparison, useWebSocket } from '../hooks'
 
 const PERIOD_OPTIONS = [
   { value: 3, label: '3 мес.' },
@@ -24,6 +24,21 @@ const PERIOD_OPTIONS = [
 
 export default function Dashboard() {
   const { role } = useRole()
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
+  const [period, setPeriod] = useState(12)
+
+  const { data: kpi, isError: kpiError, refetch: refetchKpi } = useKpi()
+  const { data: trend = [], isLoading: trendLoading, isError: trendError } = usePriceTrend(period)
+  const { data: market = [], isLoading: marketLoading, isError: marketError } = useMarketComparison()
+
+  const handleKpiMessage = useCallback(() => { refetchKpi() }, [refetchKpi])
+
+  // Live KPI updates via WebSocket
+  useWebSocket({
+    channel: 'kpi',
+    onMessage: handleKpiMessage,
+  })
 
   if (role === 'zakupshchik') {
     return <DashboardZakupshchik />
@@ -40,14 +55,6 @@ export default function Dashboard() {
   if (role === 'director') {
     return <DashboardDirector />
   }
-
-  const { theme } = useTheme()
-  const dark = theme === 'dark'
-  const [period, setPeriod] = useState(12)
-
-  const { data: kpi, isError: kpiError } = useKpi()
-  const { data: trend = [], isLoading: trendLoading, isError: trendError } = usePriceTrend(period)
-  const { data: market = [], isLoading: marketLoading, isError: marketError } = useMarketComparison()
 
   if (kpiError || trendError || marketError) {
     return (
