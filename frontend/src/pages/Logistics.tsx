@@ -1,10 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { Truck, Clock, LayoutGrid } from 'lucide-react'
 import type { LogisticsFilters } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
-import { useLogistics, useLogisticsCounts } from '../hooks'
+import { useLogistics, useLogisticsCounts, useWebSocket, useSortable } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'success' | 'warning' | 'error' | 'neutral' }> = {
@@ -19,36 +19,23 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'success' | 'warni
 export default function Logistics() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState<LogisticsFilters>({})
-  const [sortKey, setSortKey] = useState<string>('eta_date')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [view, setView] = useState<'table' | 'gantt'>('table')
 
-  const { data } = useLogistics(page, PAGE_SIZE, filters)
-  const { data: statusCounts } = useLogisticsCounts()
+  const { data, refetch: refetchLogistics } = useLogistics(page, PAGE_SIZE, filters)
+  const { data: statusCounts, refetch: refetchCounts } = useLogisticsCounts()
+
+  // Live logistics updates via WebSocket
+  useWebSocket({
+    channel: 'logistics',
+    onMessage: () => {
+      refetchLogistics()
+      refetchCounts()
+    },
+  })
   const items = data?.items ?? []
   const total = data?.total ?? 0
 
-  const handleSort = (key: string) => {
-    if (sortKey === key) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortKey(key)
-      setSortDir('asc')
-    }
-  }
-
-  const sorted = useMemo(() => {
-    return [...items].sort((a, b) => {
-      const av: unknown = a[sortKey as keyof typeof a]
-      const bv: unknown = b[sortKey as keyof typeof b]
-      if (av == null) return 1
-      if (bv == null) return -1
-      const cmp = typeof av === 'number' && typeof bv === 'number'
-        ? av - bv
-        : String(av).localeCompare(String(bv))
-      return sortDir === 'asc' ? cmp : -cmp
-    })
-  }, [items, sortKey, sortDir])
+  const { sorted, handleSort, sortConfig } = useSortable(items, 'eta_date')
 
   const updateFilter = <K extends keyof LogisticsFilters>(key: K, value: LogisticsFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value || undefined }))
@@ -198,8 +185,8 @@ export default function Logistics() {
         <DataTable
           columns={columns}
           data={sorted as unknown as Record<string, unknown>[]}
-          sortKey={sortKey}
-          sortDir={sortDir}
+          sortKey={sortConfig.key}
+          sortDir={sortConfig.dir}
           onSort={handleSort}
           emptyMessage="Нет данных о поставках"
           emptyIcon={<Truck className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}

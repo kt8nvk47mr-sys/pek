@@ -6,8 +6,8 @@ import { useTheme } from '../context/ThemeContext'
 import { tooltipStyle, tickColor, gridColor } from '../lib/chartTheme'
 import { Card, PageHeader, DataTable, type Column } from '../components/ui'
 import KPICard from '../components/KPICard'
-import { useBudget } from '../hooks'
-import type { BudgetQuarter } from '../api/types'
+import { useBudget, useSortable } from '../hooks'
+import type { BudgetQuarter, BudgetResult } from '../api/types'
 import { FileText, Banknote, TrendingUp, Target } from 'lucide-react'
 import Pagination from '../components/Pagination'
 import { useState } from 'react'
@@ -24,20 +24,9 @@ const KPI_COLORS = ['blue', 'emerald', 'red', 'amber'] as const
 
 export default function Budget() {
   const [page, setPage] = useState(1)
-  const [sortKey, setSortKey] = useState<string>('quarter')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const { theme } = useTheme()
   const dark = theme === 'dark'
   const { data, isLoading, isError } = useBudget(new Date().getFullYear())
-
-  const handleSort = (key: string) => {
-    if (sortKey === key) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortKey(key)
-      setSortDir('asc')
-    }
-  }
 
   if (isLoading || !data) {
     return (
@@ -57,16 +46,11 @@ export default function Budget() {
 
   const qData: BudgetQuarter[] = data.quarterly_summary.filter((q: BudgetQuarter) => q.quarter !== 'ALL')
 
-  const sorted = [...data.details].sort((a, b) => {
-    const av: unknown = a[sortKey as keyof typeof a]
-    const bv: unknown = b[sortKey as keyof typeof b]
-    if (av == null) return 1
-    if (bv == null) return -1
-    const cmp = typeof av === 'number' && typeof bv === 'number'
-      ? av - bv
-      : String(av).localeCompare(String(bv))
-    return sortDir === 'asc' ? cmp : -cmp
-  })
+  return <BudgetContent qData={qData} data={data} page={page} setPage={setPage} dark={dark} />
+}
+
+function BudgetContent({ qData, data, page, setPage, dark }: { qData: BudgetQuarter[]; data: BudgetResult; page: number; setPage: (p: number) => void; dark: boolean }) {
+  const { sorted, handleSort, sortConfig } = useSortable(data.details, 'quarter')
   const total = sorted.length
   const paged = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
@@ -217,8 +201,8 @@ export default function Budget() {
         <DataTable
           columns={columns}
           data={paged as unknown as Record<string, unknown>[]}
-          sortKey={sortKey}
-          sortDir={sortDir}
+          sortKey={sortConfig.key}
+          sortDir={sortConfig.dir}
           onSort={handleSort}
           emptyMessage="Нет данных бюджета"
           footer={<Pagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />}

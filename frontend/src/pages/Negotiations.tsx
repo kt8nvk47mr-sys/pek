@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Users, Plus, Building2, Phone, Shield } from 'lucide-react'
 import { Card, PageHeader, Button, DataTable, type Column } from '../components/ui'
+import { useSortable } from '../hooks'
 
 interface Opponent {
   id: number
@@ -18,8 +19,6 @@ interface Opponent {
 }
 
 export default function Negotiations() {
-  const [sortKey, setSortKey] = useState('name')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name: '', role: '', company: '', contact_info: '', notes: '' })
 
@@ -30,17 +29,7 @@ export default function Negotiations() {
 
   const opponents = data?.opponents ?? []
 
-  const sorted = [...opponents].sort((a, b) => {
-    const av = a[sortKey as keyof Opponent] ?? ''
-    const bv = b[sortKey as keyof Opponent] ?? ''
-    const cmp = String(av).localeCompare(String(bv))
-    return sortDir === 'asc' ? cmp : -cmp
-  })
-
-  const handleSort = (key: string) => {
-    if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-    else { setSortKey(key); setSortDir('asc') }
-  }
+  const { sorted, handleSort, sortConfig } = useSortable(opponents, 'name')
 
   const handleCreate = async () => {
     const params = new URLSearchParams()
@@ -182,8 +171,8 @@ export default function Negotiations() {
         <DataTable
           columns={columns}
           data={sorted as unknown as Record<string, unknown>[]}
-          sortKey={sortKey}
-          sortDir={sortDir}
+          sortKey={sortConfig.key}
+          sortDir={sortConfig.dir}
           onSort={handleSort}
           emptyIcon={<Users className="w-8 h-8 text-zinc-300" />}
           emptyMessage="Оппоненты не найдены"

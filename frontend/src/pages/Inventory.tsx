@@ -1,43 +1,21 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { Package, AlertTriangle } from 'lucide-react'
 import type { InventoryFilters } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
-import { useInventory } from '../hooks'
+import { useInventory, useSortable } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
 
 export default function Inventory() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState<InventoryFilters>({})
-  const [sortKey, setSortKey] = useState<string>('plant')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
 
   const { data } = useInventory(page, PAGE_SIZE, filters)
   const items = data?.items ?? []
   const total = data?.total ?? 0
 
-  const handleSort = (key: string) => {
-    if (sortKey === key) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortKey(key)
-      setSortDir('asc')
-    }
-  }
-
-  const sorted = useMemo(() => {
-    return [...items].sort((a, b) => {
-      const av: unknown = a[sortKey as keyof typeof a]
-      const bv: unknown = b[sortKey as keyof typeof b]
-      if (av == null) return 1
-      if (bv == null) return -1
-      const cmp = typeof av === 'number' && typeof bv === 'number'
-        ? av - bv
-        : String(av).localeCompare(String(bv))
-      return sortDir === 'asc' ? cmp : -cmp
-    })
-  }, [items, sortKey, sortDir])
+  const { sorted, handleSort, sortConfig } = useSortable(items, 'plant')
 
   const updateFilter = <K extends keyof InventoryFilters>(key: K, value: InventoryFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value || undefined }))
@@ -173,8 +151,8 @@ export default function Inventory() {
         <DataTable
           columns={columns}
           data={sorted as unknown as Record<string, unknown>[]}
-          sortKey={sortKey}
-          sortDir={sortDir}
+          sortKey={sortConfig.key}
+          sortDir={sortConfig.dir}
           onSort={handleSort}
           emptyMessage="Нет данных об остатках"
           emptyIcon={<Package className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
