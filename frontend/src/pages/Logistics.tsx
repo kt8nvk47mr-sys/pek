@@ -4,7 +4,7 @@ import type { LogisticsFilters } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
-import { useLogistics, useLogisticsCounts, useWebSocket, useSortable } from '../hooks'
+import { useLogistics, useLogisticsCounts, useSortable } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'success' | 'warning' | 'error' | 'neutral' }> = {
@@ -21,17 +21,8 @@ export default function Logistics() {
   const [filters, setFilters] = useState<LogisticsFilters>({})
   const [view, setView] = useState<'table' | 'gantt'>('table')
 
-  const { data, refetch: refetchLogistics } = useLogistics(page, PAGE_SIZE, filters)
-  const { data: statusCounts, refetch: refetchCounts } = useLogisticsCounts()
-
-  // Live logistics updates via WebSocket
-  useWebSocket({
-    channel: 'logistics',
-    onMessage: () => {
-      refetchLogistics()
-      refetchCounts()
-    },
-  })
+  const { data } = useLogistics(page, PAGE_SIZE, filters)
+  const { data: statusCounts } = useLogisticsCounts()
   const items = data?.items ?? []
   const total = data?.total ?? 0
 

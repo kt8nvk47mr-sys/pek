@@ -19,9 +19,6 @@ import type {
 } from '../api/types'
 
 export { useWebSocket } from './useWebSocket'
-export { useChatStream } from './useChatStream'
-export { useTrainingSession } from './useTrainingSession'
-export { useTTS } from './useTTS'
 export { useSortable } from './useSortable'
 
 // === Dashboard ===

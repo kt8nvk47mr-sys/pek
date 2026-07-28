@@ -1,11 +1,12 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 
 export interface SortConfig {
   key: string
   dir: 'asc' | 'desc'
 }
 
-export function useSortable<T extends Record<string, unknown> | object>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function useSortable<T extends Record<string, any>>(
   data: T[],
   defaultSortKey: string = '',
 ) {
@@ -21,9 +22,18 @@ export function useSortable<T extends Record<string, unknown> | object>(
     }
   }
 
+  // Stable ref to avoid re-sorting when caller passes `?? []` on every render
+  const dataRef = useRef(data)
+  const keyRef = useRef('')
+  const nextKey = JSON.stringify(data)
+  if (nextKey !== keyRef.current) {
+    dataRef.current = data
+    keyRef.current = nextKey
+  }
+
   const sorted = useMemo(() => {
-    if (!sortKey) return data
-    return [...data].sort((a, b) => {
+    if (!sortKey) return dataRef.current
+    return [...dataRef.current].sort((a, b) => {
       const av: unknown = a[sortKey as keyof T]
       const bv: unknown = b[sortKey as keyof T]
       if (av == null) return 1
@@ -34,7 +44,7 @@ export function useSortable<T extends Record<string, unknown> | object>(
           : String(av).localeCompare(String(bv))
       return sortDir === 'asc' ? cmp : -cmp
     })
-  }, [data, sortKey, sortDir])
+  }, [nextKey, sortKey, sortDir])
 
   const sortConfig: SortConfig = { key: sortKey, dir: sortDir }
 
