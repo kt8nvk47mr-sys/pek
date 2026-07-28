@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -20,6 +20,7 @@ logging.basicConfig(
 logger = logging.getLogger("genbi")
 
 from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv, integrations, negotiations, auth, chat_history
+from .routers.auth import current_user_if_required
 from .services.db import DB_PATH
 from .websocket import event_bus
 
@@ -151,7 +152,7 @@ def root():
     return {"message": "GenBI API — Снабжение алюминиевого производства", "docs": "/docs"}
 
 
-@app.get("/api/kpi")
+@app.get("/api/kpi", dependencies=[Depends(current_user_if_required)])
 def get_kpi(
     date_from: str | None = None,
     date_to: str | None = None,
@@ -161,7 +162,7 @@ def get_kpi(
     return get_kpi_metrics(date_from=date_from, date_to=date_to, plant=plant)
 
 
-@app.get("/api/schema")
+@app.get("/api/schema", dependencies=[Depends(current_user_if_required)])
 def get_schema():
     from .services.data_service import get_schema_description
     return {"schema": get_schema_description()}
