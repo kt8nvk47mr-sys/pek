@@ -2,6 +2,7 @@
 import io
 import logging
 import os
+import sqlite3
 import tempfile
 from datetime import datetime, timedelta
 from typing import Any
@@ -136,28 +137,26 @@ def generate_kpi_report(date_from: str | None = None, date_to: str | None = None
 
 def generate_procurement_report(date_from: str | None = None, date_to: str | None = None) -> dict[str, Any]:
     """Generate procurement summary report."""
-    import sqlite3
-    from .db import DB_PATH
+    from .db import get_conn
 
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.row_factory = sqlite3.Row
+    with get_conn() as conn:
+        conn.row_factory = sqlite3.Row
 
-    query = "SELECT * FROM purchases"
-    params: list = []
-    conditions: list[str] = []
+        query = "SELECT * FROM purchases"
+        params: list = []
+        conditions: list[str] = []
 
-    if date_from:
-        conditions.append("date >= ?")
-        params.append(date_from)
-    if date_to:
-        conditions.append("date <= ?")
-        params.append(date_to)
+        if date_from:
+            conditions.append("date >= ?")
+            params.append(date_from)
+        if date_to:
+            conditions.append("date <= ?")
+            params.append(date_to)
 
-    if conditions:
-        query += " WHERE " + " AND ".join(conditions)
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
 
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
+        rows = conn.execute(query, params).fetchall()
 
     total_volume = sum(r["volume_tons"] for r in rows)
     total_cost = sum(r["total_cost"] for r in rows)
@@ -180,32 +179,30 @@ def generate_procurement_report(date_from: str | None = None, date_to: str | Non
 
 def generate_quality_report(date_from: str | None = None, date_to: str | None = None) -> dict[str, Any]:
     """Generate quality analysis report."""
-    import sqlite3
-    from .db import DB_PATH
+    from .db import get_conn
 
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.row_factory = sqlite3.Row
+    with get_conn() as conn:
+        conn.row_factory = sqlite3.Row
 
-    query = """
-        SELECT q.*, p.supplier_name, p.material_grade
-        FROM quality q
-        JOIN purchases p ON q.purchase_id = p.purchase_id
-    """
-    params: list = []
-    conditions: list[str] = []
+        query = """
+            SELECT q.*, p.supplier_name, p.material_grade
+            FROM quality q
+            JOIN purchases p ON q.purchase_id = p.purchase_id
+        """
+        params: list = []
+        conditions: list[str] = []
 
-    if date_from:
-        conditions.append("q.analysis_date >= ?")
-        params.append(date_from)
-    if date_to:
-        conditions.append("q.analysis_date <= ?")
-        params.append(date_to)
+        if date_from:
+            conditions.append("q.analysis_date >= ?")
+            params.append(date_from)
+        if date_to:
+            conditions.append("q.analysis_date <= ?")
+            params.append(date_to)
 
-    if conditions:
-        query += " WHERE " + " AND ".join(conditions)
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
 
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
+        rows = conn.execute(query, params).fetchall()
 
     total = len(rows)
     passed = sum(1 for r in rows if r["pass_tu"] == 1)

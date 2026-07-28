@@ -19,7 +19,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("genbi")
 
-from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, validation, import_csv, integrations, negotiations, auth, chat_history
+from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, import_csv, negotiations, auth, chat_history
 from .routers.auth import current_user_if_required
 from .services.db import DB_PATH
 from .websocket import event_bus
@@ -139,9 +139,7 @@ app.include_router(budget.router, prefix="/api/budget", tags=["Budget"])
 app.include_router(digest.router, prefix="/api/digest", tags=["Digest"])
 app.include_router(contracts.router, prefix="/api/contracts", tags=["Contracts"])
 app.include_router(reports.router, prefix="/api/reports", tags=["Reports"])
-app.include_router(validation.router, prefix="/api/validation", tags=["Data Validation"])
 app.include_router(import_csv.router, prefix="/api/import", tags=["CSV Import"])
-app.include_router(integrations.router, prefix="/api/integrations", tags=["Integrations"])
 app.include_router(negotiations.router, prefix="/api/negotiations", tags=["Negotiations"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(chat_history.router, prefix="/api/chat/history", tags=["Chat History"])

@@ -2,7 +2,6 @@
 import csv
 import io
 import logging
-import sqlite3
 from typing import Any
 
 logger = logging.getLogger("genbi.import")
@@ -23,19 +22,18 @@ def _validate_table_name(table_name: str) -> None:
 def get_table_columns(table_name: str) -> list[dict[str, Any]]:
     """Get column info for a table."""
     _validate_table_name(table_name)
-    from .db import DB_PATH
+    from .db import get_conn
 
-    conn = sqlite3.connect(str(DB_PATH))
-    columns = []
-    for row in conn.execute(f"PRAGMA table_info({table_name})"):
-        columns.append({
-            "name": row[1],
-            "type": row[2],
-            "notnull": row[3] == 1,
-            "pk": row[5] == 1,
-        })
-    conn.close()
-    return columns
+    with get_conn() as conn:
+        columns = []
+        for row in conn.execute(f"PRAGMA table_info({table_name})"):
+            columns.append({
+                "name": row[1],
+                "type": row[2],
+                "notnull": row[3] == 1,
+                "pk": row[5] == 1,
+            })
+        return columns
 
 
 def parse_csv(file_content: str) -> dict[str, Any]:
@@ -153,7 +151,7 @@ def validate_import(table_name: str, csv_data: dict, mapping: list[dict]) -> dic
 def import_csv(table_name: str, file_content: str, mapping: list[dict]) -> dict[str, Any]:
     """Import CSV data into a table."""
     _validate_table_name(table_name)
-    from .db import DB_PATH
+    from .db import get_conn
 
     csv_data = parse_csv(file_content)
     if "error" in csv_data:
@@ -171,29 +169,27 @@ def import_csv(table_name: str, file_content: str, mapping: list[dict]) -> dict[
     query = f"INSERT INTO {table_name} ({', '.join(columns)}) VALUES ({placeholders})"
 
     # Insert rows
-    conn = sqlite3.connect(str(DB_PATH))
-    inserted = 0
-    errors = []
+    with get_conn() as conn:
+        inserted = 0
+        errors = []
 
-    try:
-        for row in csv_data["preview"]:
-            values = []
-            for m in mapped:
-                csv_idx = csv_data["headers"].index(m["csv_column"])
-                val = row[csv_idx] if csv_idx < len(row) else None
-                values.append(val if val else None)
-            try:
-                conn.execute(query, values)
-                inserted += 1
-            except Exception as e:
-                errors.append(str(e))
+        try:
+            for row in csv_data["preview"]:
+                values = []
+                for m in mapped:
+                    csv_idx = csv_data["headers"].index(m["csv_column"])
+                    val = row[csv_idx] if csv_idx < len(row) else None
+                    values.append(val if val else None)
+                try:
+                    conn.execute(query, values)
+                    inserted += 1
+                except Exception as e:
+                    errors.append(str(e))
 
-        conn.commit()
-    except Exception as e:
-        conn.rollback()
-        return {"success": False, "error": str(e)}
-    finally:
-        conn.close()
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            return {"success": False, "error": str(e)}
 
     return {
         "success": True,
