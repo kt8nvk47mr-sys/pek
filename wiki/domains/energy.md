@@ -188,7 +188,7 @@ SELECT
     SUM(fuel_tons) as total_fuel_tons,
     SUM(production_volume) as total_production
 FROM energy_consumption
-WHERE month >= date('now', '-6 months')
+WHERE month >= strftime('%Y-%m', 'now', '-6 months')
 GROUP BY month;
 ```
 
