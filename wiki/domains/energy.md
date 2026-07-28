@@ -4,8 +4,8 @@ type: domain
 created: 2026-07-28
 updated: 2026-07-28
 sources:
+  - scripts/create_full_db.py
   - wiki/domains/aluminum-production.md
-  - wiki/domains/procurement.md
 tags: [энергия, электричество, газ, нефтепродукты, уголь, энергоснабжение, контракты]
 ---
 
@@ -13,7 +13,7 @@ tags: [энергия, электричество, газ, нефтепроду�
 
 ## Миссия домена
 
-Обеспечить бесперебойное и экономически эффективное энергоснабжение алюминиевого производства. Энергия — крупнейшая статья расходов (до 40% себестоимости Al), поэтому управление энергоресурсами strategically.
+Обеспечить бесперебойное и экономически эффективное энергоснабжение алюминиевого производства. Энергия — крупнейшая статья расходов (до 40% себестоимости Al), поэтому управление энергоресурсами стратегически важно.
 
 ## Роль в производстве
 
@@ -29,55 +29,46 @@ tags: [энергия, электричество, газ, нефтепроду�
 
 ### energy_contracts
 
-Контракты на поставку энергоресурсов (электричество, газ, уголь).
+Контракты на поставку электроэнергии.
 
 | Колонка | Тип | Описание |
 |---------|-----|----------|
 | id | INTEGER PK | Идентификатор контракта |
-| contract_number | TEXT | Номер контракта |
-| energy_type | TEXT | Тип: electricity, gas, coal, oil |
 | supplier_id | INTEGER FK | Поставщик ([[domains/suppliers]]) |
-| volume | REAL | Объём (кВт·ч, м³, тонн) |
-| unit_price | REAL | Цена за единицу |
-| total_cost | REAL | Общая стоимость |
-| start_date | DATE | Дата начала |
-| end_date | DATE | Дата окончания |
-| status | TEXT | active, expired, terminated |
-| delivery_terms | TEXT | Условия поставки |
-| penalty_clause | TEXT | Штрафные санкции |
+| tariff_per_mwh | REAL | Тариф за МВт·ч |
+| peak_offpeak_ratio | REAL | Соотношение пик/вне-пик |
+| capacity_mw | REAL | Мощность (МВт) |
+| voltage_class | TEXT | Класс напряжения |
+| period | TEXT | Период действия |
 
 ### energy_consumption
 
-Потребление энергоресурсов по подразделениям и периодам.
+Потребление энергоресурсов по предприятиям и месяцам.
 
 | Колонка | Тип | Описание |
 |---------|-----|----------|
 | id | INTEGER PK | Идентификатор записи |
-| period | DATE | Период (месяц) |
-| department | TEXT | Подразделение (electrolysis, anode, calcination) |
-| energy_type | TEXT | Тип энергоресурса |
-| planned_volume | REAL | Плановое потребление |
-| actual_volume | REAL | Фактическое потребление |
-| cost | REAL | Стоимость |
-| deviation | REAL | Отклонение от плана (%) |
-| comment | TEXT | Комментарий |
+| plant_id | INTEGER | Идентификатор завода |
+| month | TEXT | Месяц (YYYY-MM) |
+| electricity_mwh | REAL | Потребление электроэнергии (МВт·ч) |
+| gas_m3 | REAL | Потребление газа (м³) |
+| fuel_tons | REAL | Потребление топлива (тонн) |
+| production_volume | REAL | Объём производства |
+| intensity_kwh_per_ton | REAL | Удельный расход (кВт·ч/т) |
 
 ### gas_contracts
 
-Специализированные контракты на природный газ.
+Контракты на поставку природного газа.
 
 | Колонка | Тип | Описание |
 |---------|-----|----------|
 | id | INTEGER PK | Идентификатор |
-| contract_number | TEXT | Номер контракта |
 | supplier_id | INTEGER FK | Поставщик газа |
+| tariff_per_m3 | REAL | Тариф за м³ |
 | volume_m3 | REAL | Объём в м³ |
-| price_per_m3 | REAL | Цена за м³ |
-| delivery_point | TEXT | Точка поставки |
-| pressure | TEXT | Давление (high, medium, low) |
-| start_date | DATE | Начало |
-| end_date | DATE | Окончание |
-| status | TEXT | active, expired |
+| heating_value | REAL | Теплотворная способность |
+| period | TEXT | Период действия |
+| pressure_mpa | REAL | Давление (МПа) |
 
 ### oil_products
 
@@ -88,11 +79,11 @@ tags: [энергия, электричество, газ, нефтепроду�
 | id | INTEGER PK | Идентификатор |
 | product_type | TEXT | Тип: anode_oil, lubricant, hydraulic |
 | supplier_id | INTEGER FK | Поставщик |
-| volume_tonnes | REAL | Объём в тоннах |
 | price_per_ton | REAL | Цена за тонну |
-| quality_grade | TEXT | Марка/сорт |
-| delivery_date | DATE | Дата поставки |
-| storage_location | TEXT | Место хранения |
+| density | REAL | Плотность |
+| sulfur_pct | REAL | Содержание серы (%) |
+| flash_point | REAL | Температура вспышки |
+| delivery_date | TEXT | Дата поставки |
 
 ### coal
 
@@ -101,14 +92,14 @@ tags: [энергия, электричество, газ, нефтепроду�
 | Колонка | Тип | Описание |
 |---------|-----|----------|
 | id | INTEGER PK | Идентификатор |
-| supplier_id | INTEGER FK | Поставщик |
 | coal_type | TEXT | Тип: thermal, coking |
-| grade | TEXT | Марка (Д, Г, СС, Т) |
-| volume_tonnes | REAL | Объём в тоннах |
+| supplier_id | INTEGER FK | Поставщик |
 | price_per_ton | REAL | Цена за тонну |
-| ash_content | REAL | Зольность (%) |
-| calorific_value | REAL | Теплота сгорания (ккал/кг) |
-| delivery_date | DATE | Дата поставки |
+| calorific_value_kcal | REAL | Теплота сгорания (ккал/кг) |
+| ash_pct | REAL | Зольность (%) |
+| moisture_pct | REAL | Влажность (%) |
+| sulfur_pct | REAL | Содержание серы (%) |
+| delivery_date | TEXT | Дата поставки |
 
 ## Связи с другими доменами
 
@@ -172,47 +163,44 @@ tags: [энергия, электричество, газ, нефтепроду�
 ```sql
 -- Потребление электроэнергии по месяцам
 SELECT
-    period,
-    SUM(actual_volume) as total_kwh,
-    SUM(cost) as total_cost,
-    AVG(deviation) as avg_deviation
+    month,
+    SUM(electricity_mwh) as total_mwh,
+    AVG(intensity_kwh_per_ton) as avg_intensity
 FROM energy_consumption
-WHERE energy_type = 'electricity'
-GROUP BY period
-ORDER BY period DESC;
+GROUP BY month
+ORDER BY month DESC;
 
 -- Активные контракты на газ
 SELECT
-    ec.contract_number,
+    gc.id,
     s.name as supplier,
-    ec.volume_m3,
-    ec.price_per_m3,
-    ec.end_date
-FROM gas_contracts ec
-JOIN suppliers s ON ec.supplier_id = s.id
-WHERE ec.status = 'active'
-ORDER BY ec.end_date;
+    gc.volume_m3,
+    gc.tariff_per_m3,
+    gc.pressure_mpa
+FROM gas_contracts gc
+JOIN suppliers s ON gc.supplier_id = s.id
+ORDER BY gc.period DESC;
 
--- Сравнение план/факт по энергоресурсам
+-- Сравнение потребления газа и топлива
 SELECT
-    energy_type,
-    SUM(planned_volume) as planned,
-    SUM(actual_volume) as actual,
-    ROUND((SUM(actual_volume) - SUM(planned_volume)) / SUM(planned_volume) * 100, 2) as deviation_pct
+    month,
+    SUM(gas_m3) as total_gas_m3,
+    SUM(fuel_tons) as total_fuel_tons,
+    SUM(production_volume) as total_production
 FROM energy_consumption
-WHERE period >= date('now', '-6 months')
-GROUP BY energy_type;
+WHERE month >= date('now', '-6 months')
+GROUP BY month;
 ```
 
 ## KPI
 
 | KPI | Формула | Цель |
 |-----|---------|------|
-| Удельный расход электроэнергии | кВт·ч / т Al | ≤ 14,000 |
-| Стоимость энергии на тонну Al | Энергозатраты / Объём Al | ≤ рыночная |
-| Выполнение контрактных объёмов | Факт / Контракт | ≥ 95% |
-| Отклонение от плана потребления | (Факт - План) / План | ≤ 5% |
-| Количество активных контрактов | COUNT(active) | ≥ 3 по типу |
+| Удельный расход электроэнергии | intensity_kwh_per_ton | ≤ 14,000 |
+| Стоимость энергии на тонну Al | tariff_per_mwh × electricity_mwh / production_volume | ≤ рыночная |
+| Мощность контрактов | SUM(capacity_mw) | ≥ потребность |
+| Потребление газа | SUM(gas_m3) / production_volume | ≤ норматив |
+| Теплотворная способность газа | heating_value | ≥ стандарт |
 
 ## Связи с другими страницами
 
