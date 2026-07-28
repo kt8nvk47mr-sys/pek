@@ -2,7 +2,7 @@
 title: Wiki Log
 type: spec
 created: 2026-07-16
-updated: 2026-07-20
+updated: 2026-07-24
 sources: []
 tags: [wiki, log]
 ---
@@ -99,3 +99,16 @@ Append-only лог всех wiki-операций. Формат:
 ## [2026-07-20 21:00] create | specs/authentication.md | Спецификация аутентификации: JWT, роли, защита эндпоинтов
 ## [2026-07-20 21:00] update | index.md | Добавлены 4 новых spec-страницы: websocket, e2e, docker, auth
 ## [2026-07-20 21:30] update | .claude/agents/wiki-maintainer.md | Исправлен путь wiki/ADR/ → wiki/adr/ (case sensitivity)
+## [2026-07-23 23:00] create | data tables | Новые таблицы материалов: bauxite, alumina, anodes, oil_products, coal, gas, energy, caustic_soda, cryolite, ligature, flux, refractory (12 таблиц, 140+ записей)
+## [2026-07-23 23:00] update | existing tables | Расширение существующих таблиц полем material_category и multi-material полями
+## [2026-07-23 23:00] create | AI few-shot | 15 новых few-shot примеров для таблиц материалов
+## [2026-07-23 23:00] create | UI | Role selector (4 бизнес-роли), MaterialSidebar (13 категорий), дашборды: zakupshchik, analitik, rukovoditel, director
+## [2026-07-24 00:00] create | backend | Alerter engine (5 правил), email-сервис, role-based export (Excel/PDF), email digest
+## [2026-07-24 00:00] create | UI | PWA manifest, service worker, responsive layout
+## [2026-07-24 00:00] create | integrations | 1C ERP adapter, MES/SCADA adapter, report scheduler (daily/weekly/quarterly)
+## [2026-07-24 00:00] create | .claude/agents/ | Новые агенты: energik, technolog, strateg-zakupok
+## [2026-07-24 00:00] create | digital twin | 7 таблиц: opponents, negotiations, audio, transcripts, profiles, strategies, simulations + семплы CSV
+## [2026-07-24 00:00] create | negotiations | CRUD оппонентов, список переговоров, загрузка аудио, Whisper-транскрипция, NLP-анализ, профили оппонентов, виртуальный тренинг, стратегические рекомендации
+## [2026-07-24 00:00] create | wiki/domains/digital-twin.md | Доменная модель цифрового двойника: оппоненты, переговоры, тренировки, геймификация
+## [2026-07-24 00:00] update | wiki/index.md | Добавлена ссылка на digital-twin
+## [2026-07-24 21:00] create | digital-twin-frontend | Training history, gamification (progress/achievements/leaderboard), TTS-voice, extended dossier UI

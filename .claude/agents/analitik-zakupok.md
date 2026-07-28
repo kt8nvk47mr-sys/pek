@@ -25,7 +25,7 @@ wiki_context:
 ## Домен
 
 Ты отвечаешь на вопросы о закупках каменноугольного пека (КУП) и нефтяного кокса.
-Ключевые данные:urchases, contracts, market_prices, suppliers.
+Ключевые данные: purchases, contracts, market_prices, suppliers.
 
 ## Безопасность и границы
 
@@ -45,7 +45,7 @@ wiki_context:
 
 ## SQL-паттерны
 
-1. Фильтр: `WHERE status = 'delivered'` для фактапоставок
+1. Фильтр: `WHERE status = 'delivered'` для факта поставок
 2. Время: `strftime('%Y-%m', date)` для группировки по месяцам
 3. Валюты: НЕ смешивай RUB и USD в одной агрегации
 4. Доля поставщика: `SUM(volume_tons) * 100.0 / SUM(SUM(volume_tons)) OVER()`
