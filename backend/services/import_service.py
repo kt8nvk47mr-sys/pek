@@ -7,9 +7,22 @@ from typing import Any
 
 logger = logging.getLogger("genbi.import")
 
+ALLOWED_TABLES = frozenset({
+    "purchases", "quality", "suppliers", "market_prices",
+    "production_plan", "contracts", "inventory", "logistics",
+    "budget_plan", "petroleum_coke", "contract_pricing_formulas",
+})
+
+
+def _validate_table_name(table_name: str) -> None:
+    """Raise ValueError if table_name is not in whitelist."""
+    if table_name not in ALLOWED_TABLES:
+        raise ValueError(f"Unknown table: {table_name}. Allowed: {sorted(ALLOWED_TABLES)}")
+
 
 def get_table_columns(table_name: str) -> list[dict[str, Any]]:
     """Get column info for a table."""
+    _validate_table_name(table_name)
     from .db import DB_PATH
 
     conn = sqlite3.connect(str(DB_PATH))
@@ -110,6 +123,7 @@ def map_columns(csv_columns: list[dict], table_columns: list[dict]) -> list[dict
 
 def validate_import(table_name: str, csv_data: dict, mapping: list[dict]) -> dict[str, Any]:
     """Validate CSV data before import."""
+    _validate_table_name(table_name)
     from .db import DB_PATH
 
     issues = []
@@ -138,6 +152,7 @@ def validate_import(table_name: str, csv_data: dict, mapping: list[dict]) -> dic
 
 def import_csv(table_name: str, file_content: str, mapping: list[dict]) -> dict[str, Any]:
     """Import CSV data into a table."""
+    _validate_table_name(table_name)
     from .db import DB_PATH
 
     csv_data = parse_csv(file_content)

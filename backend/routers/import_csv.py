@@ -18,7 +18,10 @@ async def parse_csv(file: UploadFile = File(...)):
 def get_table_columns(table_name: str):
     """Get column info for a target table."""
     from ..services.import_service import get_table_columns
-    return {"table": table_name, "columns": get_table_columns(table_name)}
+    try:
+        return {"table": table_name, "columns": get_table_columns(table_name)}
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"error": str(e)})
 
 
 @router.post("/map")
@@ -30,8 +33,11 @@ async def map_columns(
     content = await file.read()
     text = content.decode("utf-8")
     from ..services.import_service import parse_csv, get_table_columns, map_columns
-    csv_data = parse_csv(text)
-    table_columns = get_table_columns(table_name)
+    try:
+        csv_data = parse_csv(text)
+        table_columns = get_table_columns(table_name)
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"error": str(e)})
     mapping = map_columns(csv_data["columns"], table_columns)
     return {"mapping": mapping, "csv_columns": csv_data["headers"], "table_columns": [c["name"] for c in table_columns]}
 
@@ -48,4 +54,7 @@ async def import_csv(
     text = content.decode("utf-8")
     mapping = json.loads(mapping_json)
     from ..services.import_service import import_csv as do_import
-    return do_import(table_name, text, mapping)
+    try:
+        return do_import(table_name, text, mapping)
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"error": str(e)})
