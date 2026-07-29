@@ -553,6 +553,8 @@ CREATE_TABLES = {
             strengths TEXT,
             communication_patterns TEXT,
             risk_tolerance TEXT,
+            trigger_topics TEXT,
+            concession_patterns TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (opponent_id) REFERENCES opponents(id)
@@ -570,6 +572,16 @@ CREATE_TABLES = {
             FOREIGN KEY (opponent_id) REFERENCES opponents(id)
         )
     """,
+    "users": """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'viewer',
+            display_name TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """,
     "simulation_sessions": """
         CREATE TABLE IF NOT EXISTS simulation_sessions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -580,7 +592,8 @@ CREATE_TABLES = {
             score REAL,
             feedback TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (opponent_id) REFERENCES opponents(id)
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id),
+            FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """,
     "achievements": """
@@ -721,6 +734,24 @@ def create_database():
             pass  # Column already exists
     conn.commit()
 
+    # Сидируем demo-пользователей
+    try:
+        from passlib.context import CryptContext
+        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        demo_users = [
+            ("admin", pwd_context.hash("admin123"), "admin", "Администратор"),
+            ("analyst", pwd_context.hash("analyst123"), "analyst", "Аналитик"),
+            ("viewer", pwd_context.hash("viewer123"), "viewer", "Наблюдатель"),
+        ]
+        cur.executemany(
+            "INSERT OR IGNORE INTO users (username, password_hash, role, display_name) VALUES (?, ?, ?, ?)",
+            demo_users,
+        )
+        conn.commit()
+        print(f"\n✓ Demo-пользователи: {len(demo_users)} записей")
+    except ImportError:
+        print("\n⚠ passlib не установлен, demo-пользователи не добавлены")
+
     # Импортируем данные
     print("\nИмпорт данных...")
     total_rows = 0
@@ -782,3 +813,10 @@ def create_database():
 
 if __name__ == "__main__":
     create_database()
+
+    # Авто-генерация модели данных
+    print("\n" + "=" * 50)
+    print("Генерация модели данных...")
+    print("=" * 50)
+    from generate_data_model import main as generate_model
+    generate_model()

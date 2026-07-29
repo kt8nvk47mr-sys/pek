@@ -12,6 +12,14 @@ from backend.services.negotiation_service import (
     ValidationError,
 )
 
+# Module paths where get_conn is used (after refactoring to negotiation/ package)
+_CONN_PATCH_PATHS = [
+    "backend.services.negotiation.catalog.get_conn",
+    "backend.services.negotiation.analytics.get_conn",
+    "backend.services.negotiation.training.get_conn",
+    "backend.services.negotiation.audio.get_conn",
+]
+
 
 @pytest.fixture
 def db():
@@ -50,6 +58,8 @@ def db():
             strengths TEXT,
             communication_patterns TEXT,
             risk_tolerance TEXT,
+            trigger_topics TEXT,
+            concession_patterns TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
@@ -142,7 +152,8 @@ def db():
 @pytest.fixture
 def svc(db, monkeypatch):
     """Service with in-memory DB."""
-    monkeypatch.setattr("backend.services.negotiation_service.get_conn", lambda: _ctx(db))
+    for path in _CONN_PATCH_PATHS:
+        monkeypatch.setattr(path, lambda: _ctx(db))
     return NegotiationService()
 
 
@@ -234,7 +245,7 @@ class TestNegotiations:
 
 class TestAudio:
     def test_upload_and_list_recordings(self, svc, monkeypatch):
-        monkeypatch.setattr("backend.services.negotiation_service.DB_PATH", Path(":memory:"))
+        monkeypatch.setattr("backend.services.negotiation.audio.DB_PATH", Path(":memory:"))
         oid = svc.create_opponent("A", "Роль", "Компания")
         nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
         rid = svc.upload_audio(nid, "test.wav", b"fake-audio")
@@ -243,7 +254,7 @@ class TestAudio:
         assert recordings[0]["id"] == rid
 
     def test_upload_stores_file(self, svc, tmp_path, monkeypatch):
-        monkeypatch.setattr("backend.services.negotiation_service.DB_PATH", tmp_path / "dummy.db")
+        monkeypatch.setattr("backend.services.negotiation.audio.DB_PATH", tmp_path / "dummy.db")
         oid = svc.create_opponent("A", "Роль", "Компания")
         nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
         rid = svc.upload_audio(nid, "test.wav", b"fake-audio-data")
@@ -252,7 +263,7 @@ class TestAudio:
         assert recordings[0]["transcription_status"] == "pending"
 
     def test_transcribe_success(self, svc, tmp_path, monkeypatch):
-        monkeypatch.setattr("backend.services.negotiation_service.DB_PATH", tmp_path / "dummy.db")
+        monkeypatch.setattr("backend.services.negotiation.audio.DB_PATH", tmp_path / "dummy.db")
         oid = svc.create_opponent("A", "Роль", "Компания")
         nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
         audio_file = tmp_path / "test.wav"
@@ -283,7 +294,7 @@ class TestAudio:
         assert len(transcripts) == 1
 
     def test_transcribe_failure_marks_failed(self, svc, tmp_path, monkeypatch):
-        monkeypatch.setattr("backend.services.negotiation_service.DB_PATH", tmp_path / "dummy.db")
+        monkeypatch.setattr("backend.services.negotiation.audio.DB_PATH", tmp_path / "dummy.db")
         oid = svc.create_opponent("A", "Роль", "Компания")
         nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
         audio_file = tmp_path / "test.wav"
@@ -304,7 +315,7 @@ class TestAudio:
         assert recordings[0]["transcription_status"] == "failed"
 
     def test_transcribe_file_not_on_disk(self, svc, tmp_path, monkeypatch):
-        monkeypatch.setattr("backend.services.negotiation_service.DB_PATH", tmp_path / "dummy.db")
+        monkeypatch.setattr("backend.services.negotiation.audio.DB_PATH", tmp_path / "dummy.db")
         oid = svc.create_opponent("A", "Роль", "Компания")
         nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
         rid = svc.upload_audio(nid, "test.wav", b"fake-audio")
