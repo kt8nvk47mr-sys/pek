@@ -569,6 +569,9 @@ CREATE_TABLES = {
             dos_and_donts TEXT,
             opening_lines TEXT,
             concessions_strategy TEXT,
+            key_arguments TEXT,
+            topics_to_avoid TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (opponent_id) REFERENCES opponents(id)
         )
     """,

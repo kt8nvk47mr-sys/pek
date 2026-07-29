@@ -136,8 +136,9 @@ class OpponentAnalytics:
         with get_conn() as conn:
             conn.execute(
                 """INSERT INTO negotiation_strategies
-                    (opponent_id, scenario, recommended_approach, dos_and_donts, opening_lines, concessions_strategy)
-                VALUES (?, ?, ?, ?, ?, ?)""",
+                    (opponent_id, scenario, recommended_approach, dos_and_donts,
+                     opening_lines, concessions_strategy, key_arguments, topics_to_avoid)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     opponent_id,
                     our_goals or "general",
@@ -145,6 +146,8 @@ class OpponentAnalytics:
                     json.dumps(strategy.get("dos_and_donts", {})),
                     strategy.get("opening_lines"),
                     strategy.get("concessions_strategy"),
+                    json.dumps(strategy.get("key_arguments", [])),
+                    json.dumps(strategy.get("topics_to_avoid", [])),
                 ),
             )
             conn.commit()

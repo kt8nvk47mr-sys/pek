@@ -106,7 +106,10 @@ def db():
             recommended_approach TEXT,
             dos_and_donts TEXT,
             opening_lines TEXT,
-            concessions_strategy TEXT
+            concessions_strategy TEXT,
+            key_arguments TEXT,
+            topics_to_avoid TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
     conn.execute("""
@@ -531,6 +534,15 @@ class TestAnalytics:
         result = svc.get_strategy(oid, our_goals="снизить цену на 5%")
         assert result["recommended_approach"] == "Use collaborative framing"
         assert "listen" in result["dos_and_donts"]["do"]
+        assert "quality advantage" in result["key_arguments"]
+        assert "competitor names" in result["topics_to_avoid"]
+        # Verify saved to DB
+        saved = db.execute(
+            "SELECT key_arguments, topics_to_avoid FROM negotiation_strategies WHERE opponent_id = ?",
+            (oid,),
+        ).fetchone()
+        assert "quality advantage" in json.loads(saved[0])
+        assert "competitor names" in json.loads(saved[1])
 
     def test_get_recommendations_success(self, svc, db, monkeypatch):
         oid = svc.create_opponent("A", "Роль", "Компания")
