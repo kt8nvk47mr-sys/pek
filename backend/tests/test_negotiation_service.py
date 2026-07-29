@@ -399,6 +399,41 @@ class TestAnalytics:
         assert profile is not None
         assert profile["negotiation_style"] == "aggressive"
 
+    def test_analyze_includes_negotiation_data(self, svc, db, monkeypatch):
+        """Opponent analysis prompt should include negotiation topic/goals/outcome/notes."""
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid = svc.create_negotiation(oid, "2025-01-15", "Цена на глинозём")
+        db.execute(
+            "UPDATE negotiations SET our_goals = 'Снизить цену на 7%', outcome = 'Договорились на скидку 3%', notes = 'Оппонент упомянал рост себестоимости' WHERE id = ?",
+            (nid,),
+        )
+        db.execute(
+            "INSERT INTO audio_recordings (negotiation_id, file_path, format, transcription_status) VALUES (?, 'test.wav', 'wav', 'completed')",
+            (nid,),
+        )
+        db.execute(
+            "INSERT INTO transcripts (recording_id, text, language, word_count) VALUES (1, 'Обсуждение цены на глинозём, стороны обменялись предложениями.', 'ru', 8)",
+        )
+        db.commit()
+
+        mock_profile = {"negotiation_style": "mixed", "pressure_tactics": [], "weaknesses": [], "strengths": [], "communication_patterns": "calm", "risk_tolerance": "medium"}
+        mock_response = MagicMock()
+        mock_response.choices = [MagicMock()]
+        mock_response.choices[0].message.content = json.dumps(mock_profile)
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        monkeypatch.setattr("backend.services.openai_client.get_client", lambda: mock_client)
+        monkeypatch.setattr("backend.services.openai_client.get_model", lambda: "gpt-4o")
+
+        svc.analyze_opponent(oid)
+
+        call_args = mock_client.chat.completions.create.call_args
+        prompt = call_args[1]["messages"][0]["content"]
+        assert "Цена на глинозём" in prompt, "Negotiation topic missing from prompt"
+        assert "Снизить цену на 7%" in prompt, "our_goals missing from prompt"
+        assert "Договорились на скидку 3%" in prompt, "outcome missing from prompt"
+        assert "рост себестоимости" in prompt, "notes missing from prompt"
+
     def test_analyze_opponent_preserves_old_transcripts(self, svc, db, monkeypatch):
         """Re-analyze should aggregate ALL transcripts, not just the latest."""
         oid = svc.create_opponent("A", "Роль", "Компания")

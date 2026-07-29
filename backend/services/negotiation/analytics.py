@@ -27,8 +27,30 @@ class OpponentAnalytics:
 
             combined_text = "\n".join(r[0] for r in rows)
 
+            neg_rows = conn.execute("""
+                SELECT date, topic, our_goals, outcome, notes
+                FROM negotiations
+                WHERE opponent_id = ?
+                ORDER BY date ASC
+            """, (opponent_id,)).fetchall()
+
+            context_parts = []
+            for neg in neg_rows:
+                date, topic, goals, outcome, notes = neg
+                parts = [f"Встреча {date}: {topic}"]
+                if goals:
+                    parts.append(f"  Цели: {goals}")
+                if outcome:
+                    parts.append(f"  Результат: {outcome}")
+                if notes:
+                    parts.append(f"  Заметки: {notes}")
+                context_parts.append("\n".join(parts))
+            context = ""
+            if context_parts:
+                context = "Контекст встреч:\n" + "\n".join(context_parts)
+
         client = get_client()
-        prompt = prompts.opponent_analysis(combined_text)
+        prompt = prompts.opponent_analysis(combined_text, context)
 
         response = client.chat.completions.create(
             model=get_model(),
