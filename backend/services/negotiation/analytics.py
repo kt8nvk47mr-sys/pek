@@ -96,7 +96,7 @@ class OpponentAnalytics:
                     record[field] = json.loads(record[field])
             return record
 
-    def get_strategy(self, opponent_id: int, our_goals: str | None = None) -> dict:
+    def get_strategy(self, opponent_id: int, our_goals: str | None = None, force_regenerate: bool = False) -> dict:
         from ..openai_client import get_client, get_model
         with get_conn() as conn:
             conn.row_factory = None
@@ -104,6 +104,26 @@ class OpponentAnalytics:
             opp = opp_cur.fetchone()
             if not opp:
                 raise NotFoundError(f"Opponent {opponent_id} not found")
+
+            if not force_regenerate:
+                cached = conn.execute(
+                    """SELECT recommended_approach, dos_and_donts, opening_lines,
+                       concessions_strategy, key_arguments, topics_to_avoid
+                    FROM negotiation_strategies
+                    WHERE opponent_id = ? AND scenario = ?
+                    ORDER BY created_at DESC LIMIT 1""",
+                    (opponent_id, our_goals or "general"),
+                ).fetchone()
+                if cached:
+                    return {
+                        "recommended_approach": cached[0],
+                        "dos_and_donts": json.loads(cached[1]) if cached[1] else {},
+                        "opening_lines": cached[2],
+                        "concessions_strategy": cached[3],
+                        "key_arguments": json.loads(cached[4]) if cached[4] else [],
+                        "topics_to_avoid": json.loads(cached[5]) if cached[5] else [],
+                    }
+
             prof_cur = conn.execute(
                 "SELECT * FROM opponent_profiles WHERE opponent_id = ? ORDER BY created_at DESC LIMIT 1",
                 (opponent_id,),

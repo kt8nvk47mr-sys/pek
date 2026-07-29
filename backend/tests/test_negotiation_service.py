@@ -544,6 +544,31 @@ class TestAnalytics:
         assert "quality advantage" in json.loads(saved[0])
         assert "competitor names" in json.loads(saved[1])
 
+    def test_get_strategy_returns_cached(self, svc, db, monkeypatch):
+        """Second call should return from DB without calling GPT."""
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        db.execute(
+            "INSERT INTO opponent_profiles (opponent_id, negotiation_style, pressure_tactics, weaknesses, strengths, communication_patterns, risk_tolerance) VALUES (?, 'collaborative', '[]', '[]', '[]', 'calm', 'low')",
+            (oid,),
+        )
+        # Pre-populate strategy in DB
+        db.execute(
+            """INSERT INTO negotiation_strategies
+                (opponent_id, scenario, recommended_approach, dos_and_donts, opening_lines, concessions_strategy, key_arguments, topics_to_avoid)
+            VALUES (?, 'general', 'Be collaborative', '{}', 'Hello', 'Hold price', '[]', '[]')""",
+            (oid,),
+        )
+        db.commit()
+
+        mock_client = MagicMock()
+        monkeypatch.setattr("backend.services.openai_client.get_client", lambda: mock_client)
+        monkeypatch.setattr("backend.services.openai_client.get_model", lambda: "gpt-4o")
+
+        result = svc.get_strategy(oid)
+        assert result["recommended_approach"] == "Be collaborative"
+        # GPT should NOT be called
+        mock_client.chat.completions.create.assert_not_called()
+
     def test_get_recommendations_success(self, svc, db, monkeypatch):
         oid = svc.create_opponent("A", "Роль", "Компания")
         db.execute(
