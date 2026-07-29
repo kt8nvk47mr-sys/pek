@@ -161,11 +161,6 @@ class OpponentAnalytics:
                 raise NotFoundError(f"Opponent {opponent_id} not found")
             opp_dict = row_to_dict(opp_cur, opp)
 
-            profile = conn.execute(
-                "SELECT * FROM opponent_profiles WHERE opponent_id = ? ORDER BY created_at DESC LIMIT 1",
-                (opponent_id,),
-            ).fetchone()
-
             prof_cur = conn.execute(
                 "SELECT * FROM opponent_profiles WHERE opponent_id = ? ORDER BY created_at DESC LIMIT 1",
                 (opponent_id,),
