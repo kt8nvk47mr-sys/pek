@@ -399,6 +399,76 @@ class TestAnalytics:
         assert profile is not None
         assert profile["negotiation_style"] == "aggressive"
 
+    def test_analyze_opponent_preserves_old_transcripts(self, svc, db, monkeypatch):
+        """Re-analyze should aggregate ALL transcripts, not just the latest."""
+        oid = svc.create_opponent("A", "Роль", "Компания")
+
+        # Two negotiations with transcripts before first analysis
+        n1 = svc.create_negotiation(oid, "2025-01-01", "Тема1")
+        db.execute(
+            "INSERT INTO audio_recordings (negotiation_id, file_path, format, transcription_status) VALUES (?, 'a1.wav', 'wav', 'completed')",
+            (n1,),
+        )
+        db.execute(
+            "INSERT INTO transcripts (recording_id, text, language, word_count) VALUES (1, 'TRANSCRIPT_ALPHA обсуждение условий контракта', 'ru', 5)",
+        )
+        n2 = svc.create_negotiation(oid, "2025-02-01", "Тема2")
+        db.execute(
+            "INSERT INTO audio_recordings (negotiation_id, file_path, format, transcription_status) VALUES (?, 'a2.wav', 'wav', 'completed')",
+            (n2,),
+        )
+        db.execute(
+            "INSERT INTO transcripts (recording_id, text, language, word_count) VALUES (2, 'TRANSCRIPT_BETA переговоры о скидках', 'ru', 5)",
+        )
+        db.commit()
+
+        mock_profile = {
+            "negotiation_style": "aggressive",
+            "pressure_tactics": [],
+            "weaknesses": [],
+            "strengths": [],
+            "communication_patterns": "direct",
+            "risk_tolerance": "high",
+        }
+        mock_response = MagicMock()
+        mock_response.choices = [MagicMock()]
+        mock_response.choices[0].message.content = json.dumps(mock_profile)
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        monkeypatch.setattr("backend.services.openai_client.get_client", lambda: mock_client)
+        monkeypatch.setattr("backend.services.openai_client.get_model", lambda: "gpt-4o")
+
+        # First analysis
+        svc.analyze_opponent(oid)
+
+        # Add a third negotiation after first analysis
+        n3 = svc.create_negotiation(oid, "2025-03-01", "Тема3")
+        db.execute(
+            "INSERT INTO audio_recordings (negotiation_id, file_path, format, transcription_status) VALUES (?, 'a3.wav', 'wav', 'completed')",
+            (n3,),
+        )
+        db.execute(
+            "INSERT INTO transcripts (recording_id, text, language, word_count) VALUES (3, 'TRANSCRIPT_GAMMA финальные условия поставки', 'ru', 5)",
+        )
+        db.commit()
+
+        # Second analysis — should include ALL three transcripts
+        svc.analyze_opponent(oid)
+
+        # Grab the prompt from the second call
+        second_call = mock_client.chat.completions.create.call_args
+        prompt_sent = second_call[1]["messages"][0]["content"]
+
+        assert "TRANSCRIPT_ALPHA" in prompt_sent, "First transcript missing from re-analyze prompt"
+        assert "TRANSCRIPT_BETA" in prompt_sent, "Second transcript missing from re-analyze prompt"
+        assert "TRANSCRIPT_GAMMA" in prompt_sent, "Third transcript missing from re-analyze prompt"
+
+        # Old profile rows should NOT be deleted — at least 2 rows exist
+        count = db.execute(
+            "SELECT COUNT(*) FROM opponent_profiles WHERE opponent_id = ?", (oid,)
+        ).fetchone()[0]
+        assert count >= 2, f"Expected >=2 profile rows after re-analyze, got {count}"
+
     def test_get_strategy_success(self, svc, db, monkeypatch):
         oid = svc.create_opponent("A", "Роль", "Компания")
         db.execute(

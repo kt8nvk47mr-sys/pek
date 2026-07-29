@@ -20,6 +20,7 @@ class OpponentAnalytics:
                 JOIN audio_recordings a ON t.recording_id = a.id
                 JOIN negotiations n ON a.negotiation_id = n.id
                 WHERE n.opponent_id = ?
+                ORDER BY n.date ASC
             """, (opponent_id,)).fetchall()
             if not rows:
                 raise NotFoundError("No transcripts found for this opponent")
@@ -53,10 +54,6 @@ class OpponentAnalytics:
                 json.dumps(profile.get("trigger_topics", [])),
                 profile.get("concession_patterns"),
             ))
-            conn.execute("""
-                DELETE FROM opponent_profiles
-                WHERE opponent_id = ? AND id != last_insert_rowid()
-            """, (opponent_id,))
             conn.commit()
 
         return profile
