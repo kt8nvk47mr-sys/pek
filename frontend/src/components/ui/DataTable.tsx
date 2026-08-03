@@ -20,7 +20,7 @@ interface DataTableProps<T> {
   footer?: ReactNode
 }
 
-export function DataTable<T extends Record<string, unknown>>({
+export function DataTable<T extends object>({
   columns,
   data,
   sortKey,
@@ -64,7 +64,7 @@ export function DataTable<T extends Record<string, unknown>>({
                     key={col.key}
                     className={`px-5 py-4 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'}`}
                   >
-                    {col.render ? col.render(item) : String(item[col.key] ?? '')}
+                    {col.render ? col.render(item) : String((item as Record<string, unknown>)[col.key] ?? '')}
                   </td>
                 ))}
               </tr>

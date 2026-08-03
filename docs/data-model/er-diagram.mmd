@@ -1,0 +1,499 @@
+erDiagram
+    purchases {
+        TEXT purchase_id PK "Уникальный идентификатор закупки"
+        TEXT date "Дата"
+        TEXT supplier_id "ID поставщика (внешний ключ)"
+        TEXT supplier_name "Название поставщика"
+        TEXT material_grade "Марка/тип материала"
+        REAL volume_tons "Объём по контракту, тонн"
+        REAL price_per_ton "Цена за тонну"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        REAL total_cost "Общая стоимость"
+        TEXT delivery_date "Фактическая дата поставки"
+        TEXT planned_delivery_date "Плановая дата поставки"
+        TEXT contract_id "Номер контракта (внешний ключ)"
+        TEXT transport_type "Тип транспорта (ж/д, авто, море)"
+        TEXT incoterm "Условия поставки (Incoterms)"
+        TEXT warehouse "Склад получения"
+        TEXT plant "Площадка получения"
+        TEXT status "Статус (delivered/cancelled/pending)"
+        TEXT notes "Комментарии"
+        TEXT material_category DEFAULT 'carbon'
+        TEXT unit DEFAULT 'tons'
+    }
+    quality {
+        TEXT purchase_id PK "Уникальный идентификатор закупки"
+        TEXT analysis_date "Дата анализа"
+        REAL softening_temp_c "Температура размягчения, °C"
+        REAL ash_content_pct "Зольность, %"
+        REAL carbon_content_pct "Содержание углерода, %"
+        REAL toluene_insolubles_pct "Нерастворимые в толуоле, %"
+        REAL quinoline_insolubles_pct "Нерастворимые в хинолине, %"
+        REAL density_g_cm3 "Плотность, г/см³"
+        REAL moisture_pct "Влажность, %"
+        REAL sulfur_pct "Содержание серы, %"
+        REAL metanthracene_pct "Метилантрацен, %"
+        INT pass_tu "Соответствие ТУ (1=да, 0=нет)"
+        TEXT tu_number "Номер ТУ/ГОСТ"
+        TEXT lab_name "Название лаборатории"
+        TEXT non_conformance_note "Описание несоответствия"
+        TEXT material_category DEFAULT 'carbon'
+    }
+    suppliers {
+        TEXT supplier_id PK "ID поставщика (внешний ключ)"
+        TEXT name "Название"
+        TEXT country "Страна"
+        TEXT city "Город"
+        INT production_capacity_tons_year "Производственная мощность, тонн/год"
+        REAL reliability_score "Индекс надёжности (0-100)"
+        INT payment_terms_days "Условия оплаты, дней"
+        REAL quality_rating "Средний балл качества (0-5)"
+        TEXT certifications "Сертификаты (через |)"
+        TEXT contact_person "Контактное лицо"
+        TEXT contact_email "Email"
+        TEXT contract_types "Типы контрактов"
+        TEXT material_category
+        INT is_active "Активен ли поставщик (1=да, 0=нет)"
+        TEXT notes "Комментарии"
+        TEXT category DEFAULT 'carbon' "Категория расходов"
+    }
+    market_prices {
+        TEXT date "Дата"
+        TEXT region "Регион котировки"
+        TEXT grade "Марка"
+        REAL price_usd_per_mt "Цена USD за метрическую тонну"
+        REAL price_rub_per_ton "Цена RUB за тонну"
+        TEXT source "Источник котировки"
+        TEXT basis "База поставки"
+        TEXT notes "Комментарии"
+    }
+    production_plan {
+        TEXT month "Месяц (YYYY-MM)"
+        TEXT plant "Площадка получения"
+        REAL aluminum_output_tons "План выпуска алюминия, тонн"
+        REAL anode_consumption_factor "Коэффициент расхода анодов"
+        INT pitch_content_in_anode_pct "Содержание пека в аноде, %"
+        REAL pitch_demand_tons "Потребность в пеке, тонн"
+        REAL actual_pitch_consumed_tons "Фактически израсходовано пека, тонн"
+        REAL efficiency_pct "Коэффициент эффективности, %"
+        TEXT notes "Комментарии"
+    }
+    contracts {
+        TEXT contract_id PK "Номер контракта (внешний ключ)"
+        TEXT supplier_id "ID поставщика (внешний ключ)"
+        TEXT date_signed "Дата подписания"
+        TEXT date_start "Дата начала действия"
+        TEXT date_end "Дата окончания действия"
+        INT volume_tons "Объём по контракту, тонн"
+        INT price_per_ton "Цена за тонну"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        INT payment_terms_days "Условия оплаты, дней"
+        TEXT delivery_schedule "График поставок"
+        TEXT quality_requirements "Требования к качеству"
+        TEXT penalty_clause "Штрафные санкции"
+        TEXT status "Статус (delivered/cancelled/pending)"
+        TEXT notes "Комментарии"
+        TEXT material_category DEFAULT 'carbon'
+        TEXT pricing_basis DEFAULT 'fixed'
+    }
+    inventory {
+        TEXT date "Дата"
+        TEXT plant "Площадка получения"
+        TEXT warehouse "Склад получения"
+        TEXT material_type "Тип материала (cryolite/aluminum_fluoride)"
+        TEXT material_grade "Марка/тип материала"
+        REAL volume_tons "Объём по контракту, тонн"
+        REAL min_safety_stock_tons "Минимальный запас, тонн"
+        REAL max_capacity_tons "Максимальная вместимость, тонн"
+        REAL days_of_stock "Запас в днях"
+        TEXT notes "Комментарии"
+        TEXT material_category DEFAULT 'carbon'
+        INT shelf_life_days "Срок хранения, дней"
+        TEXT expiration_date "Дата истечения срока"
+    }
+    logistics {
+        TEXT purchase_id PK "Уникальный идентификатор закупки"
+        TEXT ship_date "Дата отгрузки"
+        TEXT current_status "Текущий статус"
+        TEXT eta_date "Ожидаемая дата прибытия"
+        TEXT actual_arrival_date "Фактическая дата прибытия"
+        TEXT transporter "Перевозчик"
+        TEXT transport_number "Номер транспорта"
+        INT deviation_days "Отклонение, дней"
+        TEXT deviation_reason "Причина отклонения"
+        TEXT notes "Комментарии"
+    }
+    budget_plan {
+        INT year "Год"
+        TEXT quarter "Квартал"
+        TEXT category "Категория расходов"
+        TEXT plant "Площадка получения"
+        REAL planned_volume_tons "Плановый объём, тонн"
+        INT planned_amount_rub "Плановая сумма, RUB"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        TEXT notes "Комментарии"
+    }
+    contract_pricing_formulas {
+        TEXT formula_id PK "Уникальный ID формулы"
+        TEXT contract_id "Номер контракта (внешний ключ)"
+        TEXT supplier_id "ID поставщика (внешний ключ)"
+        TEXT formula_type "Тип формулы (fixed/indexed/blended)"
+        TEXT base_price_component "Базовая компонента цены"
+        INT base_price_value "Значение базовой цены"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        TEXT indexation_method "Метод индексации"
+        TEXT indexation_index "Индекс индексации (LME, Argus, ...)"
+        TEXT indexation_frequency "Периодичность индексации"
+        REAL premium_or_discount "Премия/скидка, абсолютная"
+        REAL premium_pct "Премия/скидка, %"
+        INT volume_discount_threshold_tons "Порог объёмной скидки, тонн"
+        REAL volume_discount_pct "Объёмная скидка, %"
+        REAL penalty_per_day_pct "Пеня за просрочку, %/день"
+        TEXT logistics_included "Логистика включена (да/нет)"
+        INT logistics_cost_per_ton "Стоимость логистики, RUB/тонна"
+        TEXT currency_hedge "Хеджирование валюты"
+        TEXT valid_from "Действует с"
+        TEXT valid_to "Действует по"
+        INT is_active "Активен ли поставщик (1=да, 0=нет)"
+        TEXT notes "Комментарии"
+    }
+    petroleum_coke {
+        TEXT coke_id PK "Уникальный ID закупки кокса"
+        TEXT date "Дата"
+        TEXT supplier_id "ID поставщика (внешний ключ)"
+        TEXT supplier_name "Название поставщика"
+        TEXT coke_type "Тип кокса (fuel/calcined/green)"
+        REAL volume_tons "Объём по контракту, тонн"
+        REAL price_per_ton "Цена за тонну"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        REAL sulfur_pct "Содержание серы, %"
+        REAL ash_content_pct "Зольность, %"
+        REAL volatile_matter_pct "Летучие вещества, %"
+        REAL real_density "Истинная плотность"
+        REAL cte_coefficient "Коэффициент теплового расширения"
+        TEXT status "Статус (delivered/cancelled/pending)"
+    }
+    lme_prices {
+        TEXT date "Дата"
+        TEXT metal "Металл (Al, Cu, ...)"
+        TEXT contract_month "Месяц контракта"
+        REAL price_usd_per_ton "Цена USD за тонну"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        TEXT exchange "Биржа"
+        TEXT price_type "Тип цены (cash/3month)"
+        REAL volume_tons "Объём по контракту, тонн"
+        REAL open_interest "Открытый интерес"
+        TEXT source "Источник котировки"
+        TEXT notes "Комментарии"
+    }
+    production_log {
+        TEXT incident_id PK "Уникальный ID инцидента"
+        TEXT date "Дата"
+        TEXT plant "Площадка получения"
+        TEXT line "Производственная линия"
+        TEXT shift "Смена"
+        TEXT incident_type "Тип инцидента (defect/downtime/quality)"
+        TEXT severity "Серьёзность (low/medium/high/critical)"
+        TEXT description "Описание"
+        TEXT root_cause "Корневая причина"
+        REAL ash_content_pct "Зольность, %"
+        TEXT pitch_grade "Марка пека (если связана)"
+        TEXT supplier_name "Название поставщика"
+        REAL downtime_hours "Простой, часов"
+        REAL defect_tons "Брак, тонн"
+        TEXT corrective_action "Корректирующее действие"
+        TEXT status "Статус (delivered/cancelled/pending)"
+        TEXT resolved_date "Дата урегулирования"
+        TEXT notes "Комментарии"
+    }
+    global_trade_flows {
+        TEXT source_country "Страна-источник"
+        TEXT dest_country "Страна назначения"
+        TEXT material "Материал"
+        REAL volume_tons "Объём по контракту, тонн"
+        INT year "Год"
+    }
+    exchange_rates {
+        TEXT date "Дата"
+        TEXT currency_pair "Валютная пара (RUB/USD)"
+        REAL rate "Курс"
+        TEXT source "Источник котировки"
+        TEXT notes "Комментарии"
+    }
+    baaninfo_prices {
+        TEXT date "Дата"
+        TEXT product "Продукт"
+        TEXT grade "Марка"
+        TEXT region "Регион котировки"
+        REAL price_usd_per_ton "Цена USD за тонну"
+        REAL price_rub_per_ton "Цена RUB за тонну"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        TEXT basis "База поставки"
+        TEXT source "Источник котировки"
+        TEXT notes "Комментарии"
+    }
+    argus_prices {
+        TEXT date "Дата"
+        TEXT product "Продукт"
+        TEXT grade "Марка"
+        TEXT region "Регион котировки"
+        REAL price_usd_per_ton "Цена USD за тонну"
+        REAL price_rub_per_ton "Цена RUB за тонну"
+        TEXT currency "Валюта (RUB/USD/CNY)"
+        TEXT basis "База поставки"
+        TEXT assessment "Оценка (Argus-specific)"
+        TEXT source "Источник котировки"
+        TEXT notes "Комментарии"
+    }
+    bauxite {
+        INT id PK
+        INT supplier_id "ID поставщика (внешний ключ)"
+        TEXT deposit "Месторождение"
+        REAL Al2O3_pct "Содержание Al₂O₃, %"
+        REAL SiO2_pct "Содержание SiO₂, %"
+        REAL Fe2O3_pct "Содержание Fe₂O₃, %"
+        REAL TiO2_pct "Содержание TiO₂, %"
+        REAL price_per_ton "Цена за тонну"
+        REAL moisture_pct "Влажность, %"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    alumina {
+        INT id PK
+        INT supplier_id "ID поставщика (внешний ключ)"
+        TEXT grade "Марка"
+        REAL price_per_ton "Цена за тонну"
+        REAL Al2O3_pct "Содержание Al₂O₃, %"
+        REAL Na2O_pct "Содержание Na₂O, %"
+        REAL Fe2O3_pct "Содержание Fe₂O₃, %"
+        REAL SiO2_pct "Содержание SiO₂, %"
+        REAL LOI_pct "Потери при прокаливании, %"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    anodes {
+        INT id PK
+        TEXT anode_type "Тип анода"
+        TEXT recipe_id "ID рецептуры"
+        REAL coke_consumption_tons "Расход кокса, тонн"
+        REAL pitch_consumption_tons "Расход пека, тонн"
+        REAL baking_cost "Стоимость обжига"
+        TEXT quality_grade "Группа качества"
+        TEXT production_date "Дата производства"
+    }
+    oil_products {
+        INT id PK
+        TEXT product_type "Тип нефтепродукта"
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL density "Плотность"
+        REAL sulfur_pct "Содержание серы, %"
+        REAL flash_point "Температура вспышки"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    coal {
+        INT id PK
+        TEXT coal_type "Тип угля"
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL calorific_value_kcal "Теплота сгорания, ккал"
+        REAL ash_pct
+        REAL moisture_pct "Влажность, %"
+        REAL sulfur_pct "Содержание серы, %"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    gas_contracts {
+        INT id PK
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL tariff_per_m3 "Тариф за м³"
+        REAL volume_m3 "Объём, м³"
+        REAL heating_value "Теплотворная способность"
+        TEXT period
+        REAL pressure_mpa "Давление, МПа"
+    }
+    energy_contracts {
+        INT id PK
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL tariff_per_mwh "Тариф за МВт·ч"
+        REAL peak_offpeak_ratio "Соотношение пик/полупик"
+        REAL capacity_mw "Мощность, МВт"
+        TEXT voltage_class "Класс напряжения"
+        TEXT period
+    }
+    energy_consumption {
+        INT id PK
+        INT plant_id "ID площадки"
+        TEXT month "Месяц (YYYY-MM)"
+        REAL electricity_mwh "Электроэнергия, МВт·ч"
+        REAL gas_m3 "Газ, м³"
+        REAL fuel_tons "Топливо, тонн"
+        REAL production_volume "Объём производства"
+        REAL intensity_kwh_per_ton "Энергоёмкость, кВт·ч/тонна"
+    }
+    caustic_soda {
+        INT id PK
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL NaOH_concentration_pct "Концентрация NaOH, %"
+        REAL purity_pct "Чистота, %"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    cryolite_fluorides {
+        INT id PK
+        TEXT material_type "Тип материала (cryolite/aluminum_fluoride)"
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL purity_pct "Чистота, %"
+        REAL moisture_pct "Влажность, %"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    ligature {
+        INT id PK
+        TEXT alloy_element "Легирующий элемент"
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL purity_pct "Чистота, %"
+        TEXT grade "Марка"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    flux_additives {
+        INT id PK
+        TEXT material_type "Тип материала (cryolite/aluminum_fluoride)"
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL purity_pct "Чистота, %"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    refractory {
+        INT id PK
+        TEXT material_type "Тип материала (cryolite/aluminum_fluoride)"
+        INT supplier_id "ID поставщика (внешний ключ)"
+        REAL price_per_ton "Цена за тонну"
+        REAL lifespan_hours "Срок службы, часов"
+        REAL temperature_rating "Рабочая температура, °C"
+        TEXT delivery_date "Фактическая дата поставки"
+    }
+    opponents {
+        INT id PK
+        INT supplier_id "ID поставщика (внешний ключ)"
+        TEXT name "Название"
+        TEXT role "Должность/роль"
+        TEXT company "Компания"
+        TEXT contact_info "Контактная информация"
+        TEXT notes "Комментарии"
+        TEXT created_at DEFAULT CURRENT_TIMESTAMP "Дата создания записи"
+    }
+    negotiations {
+        INT id PK
+        INT opponent_id "ID оппонента (внешний ключ)"
+        TEXT date "Дата"
+        TEXT topic "Тема переговоров"
+        TEXT our_goals "Наши цели"
+        TEXT outcome "Исход переговоров"
+        TEXT notes "Комментарии"
+        TEXT audio_file_path "Путь к аудиофайлу"
+    }
+    audio_recordings {
+        INT id PK
+        INT negotiation_id "ID переговоров (внешний ключ)"
+        TEXT file_path "Путь к файлу"
+        INT duration_sec "Длительность, секунды"
+        TEXT format "Формат аудио"
+        TEXT transcription_status DEFAULT 'pending' "Статус транскрипции"
+    }
+    transcripts {
+        INT id PK
+        INT recording_id "ID записи (внешний ключ)"
+        TEXT text "Полный текст"
+        TEXT language DEFAULT 'ru' "Язык"
+        INT word_count "Количество слов"
+        TEXT created_at DEFAULT CURRENT_TIMESTAMP "Дата создания записи"
+    }
+    transcript_segments {
+        INT id PK
+        INT transcript_id "ID транскрипции (внешний ключ)"
+        TEXT speaker "Спикер"
+        TEXT text "Полный текст"
+        REAL start_time "Время начала, сек"
+        REAL end_time "Время окончания, сек"
+        TEXT sentiment "Тональность (positive/negative/neutral)"
+    }
+    opponent_profiles {
+        INT id PK
+        INT opponent_id "ID оппонента (внешний ключ)"
+        TEXT negotiation_style "Стиль ведения переговоров"
+        TEXT pressure_tactics "Тактики давления"
+        TEXT weaknesses "Слабые стороны"
+        TEXT strengths "Сильные стороны"
+        TEXT communication_patterns "Паттерны коммуникации"
+        TEXT risk_tolerance "Тolerantность к рискам"
+        TEXT created_at DEFAULT CURRENT_TIMESTAMP "Дата создания записи"
+        TEXT updated_at DEFAULT CURRENT_TIMESTAMP "Дата обновления записи"
+    }
+    negotiation_strategies {
+        INT id PK
+        INT opponent_id "ID оппонента (внешний ключ)"
+        TEXT scenario "Сценарий"
+        TEXT recommended_approach "Рекомендуемый подход"
+        TEXT dos_and_donts "Что делать / чего избегать"
+        TEXT opening_lines "Вступительные фразы"
+        TEXT concessions_strategy "Стратегия уступок"
+    }
+    users {
+        INT id PK
+        TEXT username NOT NULL
+        TEXT password_hash NOT NULL
+        TEXT role NOT NULL DEFAULT 'viewer' "Должность/роль"
+        TEXT display_name
+        TEXT created_at DEFAULT CURRENT_TIMESTAMP "Дата создания записи"
+    }
+    simulation_sessions {
+        INT id PK
+        INT user_id "ID пользователя"
+        INT opponent_id "ID оппонента (внешний ключ)"
+        TEXT scenario "Сценарий"
+        TEXT messages "Сообщения сессии (JSON)"
+        REAL score "Оценка (0-100)"
+        TEXT feedback "Обратная связь"
+        TEXT created_at DEFAULT CURRENT_TIMESTAMP "Дата создания записи"
+    }
+    achievements {
+        INT id PK
+        INT user_id NOT NULL "ID пользователя"
+        TEXT achievement_type NOT NULL "Тип достижения"
+        TEXT achievement_name NOT NULL "Название достижения"
+        TEXT description "Описание"
+        INT points DEFAULT 0 "Баллы"
+        TEXT unlocked_at DEFAULT CURRENT_TIMESTAMP "Дата разблокировки"
+    }
+    user_levels {
+        INT user_id PK "ID пользователя"
+        INT level DEFAULT 1 "Уровень"
+        INT experience DEFAULT 0 "Опыт"
+        INT total_sessions DEFAULT 0 "Всего сессий"
+        REAL total_score DEFAULT 0 "Общий балл"
+        TEXT updated_at DEFAULT CURRENT_TIMESTAMP "Дата обновления записи"
+    }
+    suppliers ||--o{ bauxite : "supplier_id"
+    suppliers ||--o{ alumina : "supplier_id"
+    suppliers ||--o{ oil_products : "supplier_id"
+    suppliers ||--o{ coal : "supplier_id"
+    suppliers ||--o{ gas_contracts : "supplier_id"
+    suppliers ||--o{ energy_contracts : "supplier_id"
+    suppliers ||--o{ caustic_soda : "supplier_id"
+    suppliers ||--o{ cryolite_fluorides : "supplier_id"
+    suppliers ||--o{ ligature : "supplier_id"
+    suppliers ||--o{ flux_additives : "supplier_id"
+    suppliers ||--o{ refractory : "supplier_id"
+    suppliers ||--o{ opponents : "supplier_id"
+    opponents ||--o{ negotiations : "opponent_id"
+    negotiations ||--o{ audio_recordings : "negotiation_id"
+    audio_recordings ||--o{ transcripts : "recording_id"
+    transcripts ||--o{ transcript_segments : "transcript_id"
+    opponents ||--o{ opponent_profiles : "opponent_id"
+    opponents ||--o{ negotiation_strategies : "opponent_id"
+    users ||--o{ simulation_sessions : "user_id"
+    opponents ||--o{ simulation_sessions : "opponent_id"
+    users ||--o{ achievements : "user_id"
+    users ||--o{ user_levels : "user_id"
+    purchases ||--o| quality : "purchase_id"
+    purchases ||--o| logistics : "purchase_id"
+    production_plan ||--o{ purchases : "plant"

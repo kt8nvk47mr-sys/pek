@@ -2,6 +2,7 @@ import { AlertTriangle, FileText, ShieldAlert } from 'lucide-react'
 import { Card, Badge, PageHeader, DataTable, type Column } from '../components/ui'
 import ErrorState from '../components/shared/ErrorState'
 import { useRukovoditelDashboard } from '../hooks'
+import type { RukovoditelBudgetItem, RukovoditelContractItem, RukovoditelRiskItem } from '../api/types'
 
 export default function DashboardRukovoditel() {
   const { data, isLoading, isError } = useRukovoditelDashboard()
@@ -18,7 +19,7 @@ export default function DashboardRukovoditel() {
   const contracts = data?.upcoming_contracts ?? []
   const riskSummary = data?.risk_summary ?? []
 
-  const budgetColumns: Column<Record<string, unknown>>[] = [
+  const budgetColumns: Column<RukovoditelBudgetItem>[] = [
     {
       key: 'material_category',
       label: 'Категория',
@@ -50,7 +51,7 @@ export default function DashboardRukovoditel() {
     },
   ]
 
-  const contractColumns: Column<Record<string, unknown>>[] = [
+  const contractColumns: Column<RukovoditelContractItem>[] = [
     {
       key: 'contract_id',
       label: 'Договор',
@@ -96,7 +97,7 @@ export default function DashboardRukovoditel() {
     },
   ]
 
-  const riskColumns: Column<Record<string, unknown>>[] = [
+  const riskColumns: Column<RukovoditelRiskItem>[] = [
     {
       key: 'name',
       label: 'Поставщик',
@@ -176,7 +177,7 @@ export default function DashboardRukovoditel() {
           <Card className="overflow-hidden">
             <DataTable
               columns={budgetColumns}
-              data={budget as unknown as Record<string, unknown>[]}
+              data={budget}
               emptyMessage="Нет данных о бюджете"
               emptyIcon={<AlertTriangle className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
             />
@@ -191,7 +192,7 @@ export default function DashboardRukovoditel() {
           <Card className="overflow-hidden">
             <DataTable
               columns={contractColumns}
-              data={contracts as unknown as Record<string, unknown>[]}
+              data={contracts}
               emptyMessage="Нет истекающих договоров"
               emptyIcon={<FileText className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
             />
@@ -206,7 +207,7 @@ export default function DashboardRukovoditel() {
           <Card className="overflow-hidden">
             <DataTable
               columns={riskColumns}
-              data={riskSummary as unknown as Record<string, unknown>[]}
+              data={riskSummary}
               emptyMessage="Нет поставщиков с задержками"
               emptyIcon={<ShieldAlert className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
             />

@@ -622,6 +622,37 @@ CREATE_TABLES = {
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """,
+    "opponent_notes": """
+        CREATE TABLE IF NOT EXISTS opponent_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            negotiation_id INTEGER NOT NULL,
+            author TEXT NOT NULL,
+            text TEXT NOT NULL,
+            category TEXT DEFAULT 'insight',
+            sentiment REAL,
+            importance INTEGER DEFAULT 3,
+            linked_segment_id INTEGER,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (negotiation_id) REFERENCES negotiations(id),
+            FOREIGN KEY (linked_segment_id) REFERENCES transcript_segments(id)
+        )
+    """,
+    "reference_examples": """
+        CREATE TABLE IF NOT EXISTS reference_examples (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opponent_id INTEGER,
+            transcript_segment_id INTEGER,
+            context TEXT,
+            action TEXT NOT NULL,
+            outcome TEXT,
+            tags TEXT,
+            confirmed_by TEXT,
+            is_confirmed INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id),
+            FOREIGN KEY (transcript_segment_id) REFERENCES transcript_segments(id)
+        )
+    """,
 }
 
 # Индексы

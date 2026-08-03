@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Package, AlertTriangle } from 'lucide-react'
-import type { InventoryFilters } from '../api/types'
+import type { InventoryFilters, InventoryItem } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
@@ -39,7 +39,7 @@ export default function Inventory() {
     )
   }
 
-  const columns: Column<Record<string, unknown>>[] = [
+  const columns: Column<InventoryItem>[] = [
     {
       key: 'plant',
       label: 'Площадка',
@@ -160,7 +160,7 @@ export default function Inventory() {
       <Card className="overflow-hidden">
         <DataTable
           columns={columns}
-          data={sorted as unknown as Record<string, unknown>[]}
+          data={sorted}
           sortKey={sortConfig.key}
           sortDir={sortConfig.dir}
           onSort={handleSort}

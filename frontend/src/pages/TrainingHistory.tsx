@@ -1,8 +1,44 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { History, Play, ChevronLeft, ChevronRight, Calendar, BarChart3, TrendingUp, Trophy, Users } from 'lucide-react'
+import { History, Play, ChevronLeft, ChevronRight, Calendar, BarChart3, TrendingUp, Trophy, Users, Lock } from 'lucide-react'
 import { Card, PageHeader, Button, DataTable, type Column } from '../components/ui'
+
+import firstTrainingIcon from '../assets/badges/first-training.svg'
+import firstWinIcon from '../assets/badges/first-win.svg'
+import score10Icon from '../assets/badges/score-10.svg'
+import avg8PlusIcon from '../assets/badges/avg-8-plus.svg'
+import allOpponentsIcon from '../assets/badges/all-opponents.svg'
+import trainings10Icon from '../assets/badges/trainings-10.svg'
+import trainings50Icon from '../assets/badges/trainings-50.svg'
+
+const BADGE_ICONS: Record<string, string> = {
+  first_training: firstTrainingIcon,
+  first_win: firstWinIcon,
+  score_10: score10Icon,
+  avg_8_plus: avg8PlusIcon,
+  all_opponents: allOpponentsIcon,
+  trainings_10: trainings10Icon,
+  trainings_50: trainings50Icon,
+}
+
+const BADGE_COLORS: Record<string, string> = {
+  first_training: 'text-blue-600 dark:text-blue-400',
+  first_win: 'text-green-600 dark:text-green-400',
+  score_10: 'text-yellow-500 dark:text-yellow-400',
+  avg_8_plus: 'text-purple-600 dark:text-purple-400',
+  all_opponents: 'text-cyan-600 dark:text-cyan-400',
+  trainings_10: 'text-orange-500 dark:text-orange-400',
+  trainings_50: 'text-red-600 dark:text-red-400',
+}
+
+interface Badge {
+  achievement_type: string
+  name: string
+  description: string
+  unlocked: boolean
+  unlocked_at: string | null
+}
 
 interface TrainingSession {
   id: string
@@ -55,6 +91,11 @@ export default function TrainingHistory() {
     queryFn: () => fetch(`/api/negotiations/training/history?${params}`).then((r) => r.json()),
   })
 
+  const { data: achievementsData } = useQuery<{ achievements: Badge[] }>({
+    queryKey: ['training-achievements'],
+    queryFn: () => fetch('/api/negotiations/training/achievements').then((r) => r.json()),
+  })
+
   const sessions = data?.sessions ?? []
   const opponents = opponentsData?.opponents ?? []
   const hasMore = sessions.length === PAGE_SIZE
@@ -64,7 +105,7 @@ export default function TrainingHistory() {
     : score >= 4 ? 'text-amber-600 dark:text-amber-400'
     : 'text-red-600 dark:text-red-400'
 
-  const columns: Column<Record<string, unknown>>[] = [
+  const columns: Column<TrainingSession>[] = [
     {
       key: 'created_at',
       label: 'Дата',
@@ -120,7 +161,7 @@ export default function TrainingHistory() {
   ]
 
   return (
-    <div>
+    <div className="p-6 sm:p-8">
       <PageHeader
         title="История тренировок"
         description="Завершённые сессии тренировок с оппонентами"
@@ -135,7 +176,7 @@ export default function TrainingHistory() {
       />
 
       {statsData?.stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[
             { label: 'Всего тренировок', value: statsData.stats.total_sessions, icon: BarChart3, color: 'text-blue-600 dark:text-blue-400' },
             { label: 'Средний балл', value: statsData.stats.avg_score, icon: TrendingUp,
@@ -143,24 +184,55 @@ export default function TrainingHistory() {
                 : statsData.stats.avg_score >= 4 ? 'text-amber-600 dark:text-amber-400'
                 : 'text-red-600 dark:text-red-400' },
             { label: 'Лучшая оценка', value: statsData.stats.best_score, icon: Trophy, color: 'text-purple-600 dark:text-purple-400' },
-            { label: 'Оппонентов', value: opponents.length, icon: Users, color: 'text-zinc-600 dark:text-zinc-400' },
+            { label: 'Оппонентов', value: opponents.length, icon: Users, color: 'text-neutral-600 dark:text-neutral-400' },
           ].map(({ label, value, icon: Icon, color }) => (
-            <Card key={label} className="p-4">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg bg-zinc-50 dark:bg-zinc-800`}>
-                  <Icon className={`w-5 h-5 ${color}`} />
-                </div>
-                <div>
-                  <div className={`text-2xl font-bold ${color}`}>{value}</div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400">{label}</div>
-                </div>
+            <Card key={label} className="p-5">
+              <div className="flex items-start justify-between mb-3">
+                <div className={`w-2 h-2 rounded-full ${color.replace('text-', 'bg-')}`} />
+                <Icon className={`h-4 w-4 text-neutral-400 dark:text-neutral-600`} strokeWidth={1.5} />
               </div>
+              <div className={`text-2xl font-bold tracking-tight ${color}`}>{value}</div>
+              <div className="text-xs font-medium uppercase tracking-wide text-neutral-500 mt-1">{label}</div>
             </Card>
           ))}
         </div>
       )}
 
-      <Card className="mb-4 p-3">
+      {achievementsData?.achievements && (
+        <Card className="mb-8 p-5">
+          <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-4">Достижения</h3>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3">
+            {achievementsData.achievements.map((badge) => (
+              <div
+                key={badge.achievement_type}
+                className={`flex flex-col items-center text-center p-3 rounded-lg transition-all ${
+                  badge.unlocked
+                    ? 'bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 shadow-sm'
+                    : 'bg-neutral-50 dark:bg-neutral-800/50 opacity-60'
+                }`}
+                title={badge.unlocked ? `Получен: ${new Date(badge.unlocked_at!).toLocaleDateString('ru-RU')}` : badge.description}
+              >
+                {badge.unlocked ? (
+                  <img src={BADGE_ICONS[badge.achievement_type]} alt={badge.name} className={`w-7 h-7 mb-2 ${BADGE_COLORS[badge.achievement_type]}`} />
+                ) : (
+                  <Lock className="w-7 h-7 mb-2 text-neutral-300 dark:text-neutral-600" />
+                )}
+                <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 leading-tight">{badge.name}</span>
+                {badge.unlocked && badge.unlocked_at && (
+                  <span className="text-[10px] text-neutral-400 mt-1">
+                    {new Date(badge.unlocked_at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}
+                  </span>
+                )}
+                {!badge.unlocked && (
+                  <span className="text-[10px] text-neutral-400 mt-1 line-clamp-2">{badge.description}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <Card className="mb-6 p-4">
         <div className="flex items-center gap-3">
           <label className="text-sm text-zinc-600 dark:text-zinc-400">Оппонент:</label>
           <select
@@ -179,7 +251,7 @@ export default function TrainingHistory() {
       <Card>
         <DataTable
           columns={columns}
-          data={sessions as unknown as Record<string, unknown>[]}
+          data={sessions}
           emptyIcon={<History className="w-8 h-8 text-zinc-300" />}
           emptyMessage="Нет завершённых тренировок"
         />

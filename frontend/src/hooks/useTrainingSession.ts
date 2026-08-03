@@ -15,10 +15,17 @@ export interface Evaluation {
   recommendations: string
 }
 
+export interface NewBadge {
+  achievement_type: string
+  name: string
+  description: string
+}
+
 export function useTrainingSession() {
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null)
+  const [newBadges, setNewBadges] = useState<NewBadge[]>([])
   const [hint, setHint] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [hintLoading, setHintLoading] = useState(false)
@@ -102,14 +109,17 @@ export function useTrainingSession() {
   }, [sessionId, loading])
 
   const evaluate = useCallback(async () => {
-    if (!sessionId || loading) return
+    if (!sessionId || loading) return null
     setLoading(true)
     try {
       const params = new URLSearchParams({ session_id: sessionId })
       const res = await fetch(`/api/negotiations/training/evaluate?${params}`, { method: 'POST' })
       const data = await res.json()
-      if (data.error) { setError(data.error); return }
+      if (data.error) { setError(data.error); return null }
       setEvaluation(data.evaluation)
+      const badges = data.evaluation?.new_badges ?? []
+      setNewBadges(badges)
+      return badges as NewBadge[]
     } finally {
       setLoading(false)
     }
@@ -137,6 +147,7 @@ export function useTrainingSession() {
     setSessionId(null)
     setMessages([])
     setEvaluation(null)
+    setNewBadges([])
     setHint(null)
     setError(null)
   }, [])
@@ -145,6 +156,7 @@ export function useTrainingSession() {
     sessionId,
     messages,
     evaluation,
+    newBadges,
     hint,
     loading,
     hintLoading,

@@ -8,6 +8,7 @@ import ErrorState from '../components/shared/ErrorState'
 import { useAnalitikDashboard } from '../hooks'
 import { useTheme } from '../context/ThemeContext'
 import { tooltipStyle, tickColor, gridColor } from '../lib/chartTheme'
+import type { AnalitikSupplierComparison } from '../api/types'
 
 export default function DashboardAnalitik() {
   const { data, isLoading, isError } = useAnalitikDashboard()
@@ -38,7 +39,7 @@ export default function DashboardAnalitik() {
   // Colors for multiple material lines
   const lineColors = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
-  const supplierColumns: Column<Record<string, unknown>>[] = [
+  const supplierColumns: Column<AnalitikSupplierComparison>[] = [
     {
       key: 'name',
       label: 'Поставщик',
@@ -188,7 +189,7 @@ export default function DashboardAnalitik() {
         <Card className="overflow-hidden">
           <DataTable
             columns={supplierColumns}
-            data={supplierComparison as unknown as Record<string, unknown>[]}
+            data={supplierComparison}
             emptyMessage="Нет данных о поставщиках"
             emptyIcon={<TrendingUp className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
           />

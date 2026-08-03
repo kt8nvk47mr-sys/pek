@@ -11,14 +11,22 @@ import type {
 const BASE = '/api'
 const TIMEOUT = 30000
 
+function getAuthHeaders(): Record<string, string> {
+  const token = localStorage.getItem('genbi_token')
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
 async function get<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
-  const url = new URL(path, window.location.origin)
+  const url = new URL(BASE + path, window.location.origin)
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined) url.searchParams.set(k, String(v))
     }
   }
-  const res = await fetch(url.pathname + url.search, { signal: AbortSignal.timeout(TIMEOUT) })
+  const res = await fetch(url.pathname + url.search, {
+    signal: AbortSignal.timeout(TIMEOUT),
+    headers: getAuthHeaders(),
+  })
   if (!res.ok) throw new Error(`API error: ${res.status}`)
   return res.json()
 }
@@ -26,7 +34,7 @@ async function get<T>(path: string, params?: Record<string, string | number | un
 async function post<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(BASE + path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(TIMEOUT),
   })
@@ -61,6 +69,85 @@ export const getBudget = (year = 2025) => get<BudgetResult>('/budget/', { year }
 
 // Chat
 export const sendChat = (question: string, model = 'gpt-4o') => post<ChatResponse>('/chat/', { question, model })
+
+// Chat History
+export interface ChatHistorySession {
+  id: string
+  title: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ChatHistoryMessage {
+  role: 'user' | 'assistant'
+  content: string
+  sql?: string
+  data?: Record<string, unknown>[]
+  navigation?: { path: string; label: string }[]
+  created_at: string
+}
+
+export const getChatSessions = () =>
+  get<{ sessions: ChatHistorySession[] }>('/chat/history/sessions')
+
+export const createChatSession = () =>
+  post<ChatHistorySession>('/chat/history/sessions')
+
+export const getChatMessages = (sessionId: string) =>
+  get<ChatHistoryMessage[]>(`/chat/history/sessions/${sessionId}/messages`)
+
+export const addChatMessage = (sessionId: string, message: { role: string; content: string; sql?: string; data?: unknown; navigation?: unknown }) =>
+  post<{ ok: boolean }>(`/chat/history/sessions/${sessionId}/messages`, message)
+
+export const deleteChatSession = (sessionId: string) =>
+  fetch(`/api/chat/history/sessions/${sessionId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${localStorage.getItem('genbi_token') ?? ''}` },
+  }).then(r => r.json())
+
+export interface StreamEvent {
+  type: 'token' | 'sql' | 'data' | 'navigation' | 'error' | 'done'
+  content?: string
+  sql?: string
+  data?: Record<string, unknown>[]
+  navigation?: { path: string; label: string }[]
+  message?: string
+}
+
+export async function* sendChatStream(question: string, model = 'gpt-4o'): AsyncGenerator<StreamEvent> {
+  const res = await fetch('/api/chat/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, model }),
+  })
+
+  if (!res.ok) {
+    yield { type: 'error', message: `API error: ${res.status}` }
+    return
+  }
+
+  const reader = res.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop()!
+
+    for (const line of lines) {
+      if (line.startsWith('data: ')) {
+        try {
+          const event = JSON.parse(line.slice(6)) as StreamEvent
+          yield event
+        } catch { /* ignore parse errors */ }
+      }
+    }
+  }
+}
 
 // Pricing
 export const getPricingFormulas = (contractId?: string) =>

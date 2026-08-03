@@ -23,26 +23,50 @@ import {
   Swords,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
+import { useWebSocket } from '../hooks'
+import { useAuth } from '../context/AuthContext'
 import AlertsPanel from './AlertsPanel'
 import RoleSelector from './RoleSelector'
-import { MascotLogo } from '../mascot/MascotAvatar'
 
-const navItems = [
-  { to: '/', label: 'Дашборд', icon: LayoutDashboard },
-  { to: '/chat', label: 'Чат AI', icon: MessageSquare },
-  { to: '/inventory', label: 'Склад', icon: Package },
-  { to: '/logistics', label: 'Логистика', icon: Truck },
-  { to: '/pricing', label: 'Цены', icon: DollarSign },
-  { to: '/budget', label: 'Бюджет', icon: FileText },
-  { to: '/digest', label: 'Дайджест', icon: Newspaper },
-  { to: '/world', label: 'Мир', icon: Globe },
-  { to: '/reports', label: 'Отчёты', icon: BarChart3 },
-  { to: '/negotiations', label: 'Оппоненты', icon: Users },
-  { to: '/training', label: 'Тренировка', icon: Swords },
-  { to: '/quality-check', label: 'Качество данных', icon: Shield },
-  { to: '/import', label: 'Импорт CSV', icon: Upload },
-  { to: '/monitoring', label: 'Мониторинг', icon: Activity },
+interface NavItem {
+  to: string
+  label: string
+  icon: typeof LayoutDashboard
+}
+
+const navSections: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'Работа',
+    items: [
+      { to: '/', label: 'Дашборд', icon: LayoutDashboard },
+      { to: '/chat', label: 'Чат AI', icon: MessageSquare },
+      { to: '/inventory', label: 'Склад', icon: Package },
+      { to: '/logistics', label: 'Логистика', icon: Truck },
+      { to: '/pricing', label: 'Цены', icon: DollarSign },
+      { to: '/budget', label: 'Бюджет', icon: FileText },
+    ],
+  },
+  {
+    title: 'Аналитика',
+    items: [
+      { to: '/digest', label: 'Дайджест', icon: Newspaper },
+      { to: '/world', label: 'Мир', icon: Globe },
+      { to: '/reports', label: 'Отчёты', icon: BarChart3 },
+      { to: '/negotiations', label: 'Оппоненты', icon: Users },
+      { to: '/training', label: 'Тренировка', icon: Swords },
+    ],
+  },
+  {
+    title: 'Система',
+    items: [
+      { to: '/quality-check', label: 'Качество данных', icon: Shield },
+      { to: '/import', label: 'Импорт CSV', icon: Upload },
+      { to: '/monitoring', label: 'Мониторинг', icon: Activity },
+    ],
+  },
 ]
+
+const navItems: NavItem[] = navSections.flatMap((s) => s.items)
 
 const SIDEBAR_COLLAPSED = 64
 const SIDEBAR_EXPANDED = 240
@@ -53,53 +77,68 @@ function SidebarContent({
   closeMobile,
   theme,
   toggle,
+  user,
 }: {
   collapsed: boolean
   isActive: (to: string) => boolean
   closeMobile: () => void
   theme: string
   toggle: () => void
+  user: { display_name: string; role: string } | null
 }) {
   return (
     <>
       {/* Logo */}
       <div className="flex items-center justify-center h-16 border-b border-black/[0.06] dark:border-white/[0.06] px-3">
-        <MascotLogo collapsed={collapsed} />
+        <span className={`text-base font-bold tracking-tight text-slate-800 dark:text-white ${collapsed ? 'hidden' : ''}`}>
+          GenBI
+        </span>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
-          const Icon = item.icon
-          const active = isActive(item.to)
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={closeMobile}
-              aria-current={active ? 'page' : undefined}
-              className="relative flex items-center h-11 rounded-lg text-sm font-medium transition-colors duration-150 group"
-            >
-              {active && (
-                <div className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-blue-600" />
-              )}
-              <div
-                className={`flex items-center justify-center w-full h-full rounded-lg transition-colors duration-150 ${
-                  active
-                    ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400'
-                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-              >
-                <Icon size={20} strokeWidth={1.75} className="shrink-0" />
-                {!collapsed && (
-                  <span className="ml-3 overflow-hidden whitespace-nowrap">
-                    {item.label}
-                  </span>
-                )}
-              </div>
-            </NavLink>
-          )
-        })}
+      <nav className="flex-1 py-3 px-2 space-y-3 overflow-y-auto">
+        {navSections.map((section) => (
+          <div key={section.title}>
+            {!collapsed && (
+              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                {section.title}
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {section.items.map((item) => {
+                const Icon = item.icon
+                const active = isActive(item.to)
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={closeMobile}
+                    aria-current={active ? 'page' : undefined}
+                    className="relative flex items-center h-10 rounded-lg text-sm font-medium transition-colors duration-150 group"
+                  >
+                    {active && (
+                      <div className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-blue-600" />
+                    )}
+                    <div
+                      className={`flex items-center justify-center w-full h-full rounded-lg transition-colors duration-150 ${
+                        active
+                          ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400'
+                          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      <Icon size={18} strokeWidth={1.75} className="shrink-0" />
+                      {!collapsed && (
+                        <span className="ml-3 overflow-hidden whitespace-nowrap text-[13px]">
+                          {item.label}
+                        </span>
+                      )}
+                    </div>
+                  </NavLink>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Footer */}
@@ -123,14 +162,14 @@ function SidebarContent({
 
         <div className="flex items-center justify-center h-11">
           <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
-            АД
+            {user?.display_name?.charAt(0) ?? '?'}
           </div>
           {!collapsed && (
             <div className="ml-3 overflow-hidden">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                Администратор
+                {user?.display_name ?? 'Гость'}
               </p>
-              <p className="text-xs text-slate-400 whitespace-nowrap">admin@genbi.ru</p>
+              <p className="text-xs text-slate-400 whitespace-nowrap">{user?.role ?? ''}</p>
             </div>
           )}
         </div>
@@ -142,9 +181,13 @@ function SidebarContent({
 export default function Layout() {
   const location = useLocation()
   const { theme, toggle } = useTheme()
+  const { user } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [pinned, setPinned] = useState(false)
+
+  // WebSocket connection status (lightweight heartbeat on kpi channel)
+  const { connected } = useWebSocket({ channel: 'kpi' })
 
   const closeMobile = useCallback(() => setMobileOpen(false), [])
 
@@ -172,7 +215,7 @@ export default function Layout() {
             shadow-2xl lg:hidden animate-slide-in-left`}
         >
           <div className="flex items-center justify-between h-16 px-4 border-b border-black/[0.06] dark:border-white/[0.06]">
-            <MascotLogo collapsed={false} />
+            <span className="text-base font-bold tracking-tight text-slate-800 dark:text-white">GenBI</span>
             <button
               onClick={closeMobile}
               className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
@@ -181,7 +224,7 @@ export default function Layout() {
               <X size={18} />
             </button>
           </div>
-          <SidebarContent collapsed={false} isActive={isActive} closeMobile={closeMobile} theme={theme} toggle={toggle} />
+          <SidebarContent collapsed={false} isActive={isActive} closeMobile={closeMobile} theme={theme} toggle={toggle} user={user} />
         </aside>
       )}
 
@@ -195,7 +238,7 @@ export default function Layout() {
           border-r border-black/[0.06] dark:border-white/[0.06]
           transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       >
-        <SidebarContent collapsed={!sidebarExpanded} isActive={isActive} closeMobile={closeMobile} theme={theme} toggle={toggle} />
+        <SidebarContent collapsed={!sidebarExpanded} isActive={isActive} closeMobile={closeMobile} theme={theme} toggle={toggle} user={user} />
         {/* Pin button */}
         <div className="border-t border-black/[0.06] dark:border-white/[0.06] p-2">
           <button
@@ -231,8 +274,13 @@ export default function Layout() {
           >
             <Menu size={20} strokeWidth={1.75} />
           </button>
-          <MascotLogo collapsed={false} />
-          <div className="ml-auto">
+          <span className="text-base font-bold tracking-tight text-slate-800 dark:text-white">GenBI</span>
+          <div className="ml-auto flex items-center gap-2">
+            <span
+              className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-zinc-400'}`}
+              title={connected ? 'WebSocket подключён' : 'WebSocket отключён'}
+              aria-label={connected ? 'WebSocket подключён' : 'WebSocket отключён'}
+            />
             <RoleSelector />
           </div>
         </div>
@@ -244,7 +292,7 @@ export default function Layout() {
         {/* Bottom nav for mobile */}
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.06]">
           <div className="flex items-center justify-around h-16 px-1">
-            {navItems.slice(0, 5).map((item) => {
+            {navSections[0].items.slice(0, 4).map((item) => {
               const Icon = item.icon
               const active = isActive(item.to)
               return (
@@ -269,7 +317,7 @@ export default function Layout() {
               aria-label="Ещё разделы"
             >
               <Menu size={20} strokeWidth={1.75} />
-              <span className="mt-0.5 leading-tight">Ещё</span>
+              <span className="mt-0.5 leading-tight">Ещё ({navItems.length - 4})</span>
             </button>
           </div>
         </nav>

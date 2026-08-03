@@ -39,6 +39,9 @@ Thumbs.db
 # Logs
 *.log
 
+# Scratch (planning artifacts)
+.scratch/
+
 # Ponytail
 .ponytail/
 

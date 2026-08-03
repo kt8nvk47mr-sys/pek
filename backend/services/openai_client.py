@@ -17,11 +17,15 @@ def get_client(
     """Return a shared OpenAI client. Creates on first call."""
     global _client
     if _client is None:
-        _client = OpenAI(
+        base_url = os.getenv("OPENAI_BASE_URL") or None
+        kwargs: dict = dict(
             api_key=api_key or os.getenv("OPENAI_API_KEY"),
             timeout=timeout,
             max_retries=max_retries,
         )
+        if base_url:
+            kwargs["base_url"] = base_url
+        _client = OpenAI(**kwargs)
     return _client
 
 

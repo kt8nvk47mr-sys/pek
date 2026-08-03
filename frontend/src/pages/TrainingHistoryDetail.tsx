@@ -61,7 +61,7 @@ export default function TrainingHistoryDetail() {
   const feedback = session.feedback
 
   return (
-    <div>
+    <div className="p-6 sm:p-8">
       <PageHeader
         title={`Тренировка с ${session.opponent_name}`}
         description={new Date(session.created_at).toLocaleDateString('ru-RU', {

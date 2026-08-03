@@ -875,7 +875,7 @@ function CompareTab({ currentOpponentId }: { currentOpponentId: number }) {
   const idsParam = selectedIds.join(',')
   const { data, isLoading } = useQuery<{ comparison: { opponent_id: number; name: string; company: string; style: string | null; tactics: string[]; weaknesses: string[]; strengths: string[]; sessions: number; avg_score: number }[] }>({
     queryKey: ['compare', idsParam],
-    queryFn: () => fetch(`/api/negotiations/opponents/compare?ids=${idsParam}`).then((r) => r.json()),
+    queryFn: () => fetch(`/api/negotiations/opponents/compare?opponent_ids=${idsParam}`).then((r) => r.json()),
     enabled: selectedIds.length >= 2,
   })
 

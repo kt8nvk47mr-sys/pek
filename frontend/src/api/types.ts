@@ -8,29 +8,6 @@ export interface KPIMetrics {
   overdue_deliveries: number
 }
 
-export interface ForecastPoint {
-  month: string
-  value: number
-  lower?: number
-  upper?: number
-}
-
-export interface ForecastResult {
-  series_name: string
-  method: string
-  alpha: number
-  historical: ForecastPoint[]
-  forecast: ForecastPoint[]
-}
-
-export interface SupplierComparison {
-  supplier_name: string
-  deliveries: number
-  total_volume: number
-  avg_price: number
-  pass_rate_pct: number
-}
-
 export interface PriceTrend {
   month: string
   avg_price: number
@@ -443,33 +420,6 @@ export interface BacktestResult {
     total_savings_if_fixed: number
   }
   monthly: BacktestMonth[]
-}
-
-// === V4: Sparkline ===
-export interface InventorySparkline {
-  plant: string
-  warehouse: string
-  material_type: string
-  material_grade: string
-  date: string
-  volume_tons: number
-}
-
-// === V2: Treemap ===
-export interface BudgetTreemapItem {
-  name: string
-  category: string
-  plant: string
-  size: number
-  fact: number
-}
-
-// === V1: Heatmap ===
-export interface SeasonalHeatmap {
-  month: string
-  plant: string
-  volume_tons: number
-  purchases_count: number
 }
 
 // === V5: Word Cloud ===

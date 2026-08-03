@@ -19,3 +19,9 @@ def get_conn():
         yield conn
     finally:
         conn.close()
+
+
+def row_to_dict(cursor: sqlite3.Cursor, row) -> dict:
+    """Convert a sqlite3 row to a dict using cursor.description column names."""
+    cols = [desc[0] for desc in cursor.description]
+    return dict(zip(cols, row))

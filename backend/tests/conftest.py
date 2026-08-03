@@ -1,5 +1,7 @@
-"""Shared fixtures for pricing_service tests."""
+"""Shared fixtures for pricing_service and badge tests."""
 import sqlite3
+from contextlib import contextmanager
+from unittest.mock import patch
 
 import pytest
 
@@ -152,3 +154,76 @@ def sample_formulas():
             "notes": "Гибридная формула",
         },
     }
+
+
+@pytest.fixture
+def badge_db():
+    """In-memory SQLite DB with users, opponents, simulation_sessions, achievements tables."""
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = None
+    cur = conn.cursor()
+
+    cur.execute("""
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'viewer',
+            display_name TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE opponents (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            company TEXT
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE simulation_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            opponent_id INTEGER,
+            scenario TEXT,
+            messages TEXT,
+            score REAL,
+            feedback TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (opponent_id) REFERENCES opponents(id),
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE achievements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            achievement_type TEXT NOT NULL,
+            achievement_name TEXT NOT NULL,
+            description TEXT,
+            points INTEGER DEFAULT 0,
+            unlocked_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
+    # Seed a test user and 3 opponents
+    cur.execute("INSERT INTO users (username, password_hash, role, display_name) VALUES (?, ?, ?, ?)",
+                ("testuser", "hash", "analyst", "Test User"))
+    for i in range(1, 4):
+        cur.execute("INSERT INTO opponents (name, company) VALUES (?, ?)", (f"Opponent {i}", f"Company {i}"))
+    conn.commit()
+
+    @contextmanager
+    def _mock_conn():
+        yield conn
+
+    patcher = patch("services.badges.get_conn", side_effect=_mock_conn)
+    patcher.start()
+    yield conn
+    patcher.stop()
+
+    conn.close()

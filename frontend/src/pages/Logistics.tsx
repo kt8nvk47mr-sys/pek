@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Truck, Clock, LayoutGrid } from 'lucide-react'
-import type { LogisticsFilters } from '../api/types'
+import type { LogisticsFilters, LogisticsItem } from '../api/types'
 import ExportButton from '../components/ExportButton'
 import Pagination from '../components/Pagination'
 import { Card, Badge, PageHeader, FilterBar, DataTable, type Column } from '../components/ui'
@@ -53,7 +53,7 @@ export default function Logistics() {
     )
   }
 
-  const columns: Column<Record<string, unknown>>[] = [
+  const columns: Column<LogisticsItem>[] = [
     {
       key: 'purchase_id',
       label: 'Закупка',
@@ -185,7 +185,7 @@ export default function Logistics() {
       <Card className="overflow-hidden">
         <DataTable
           columns={columns}
-          data={sorted as unknown as Record<string, unknown>[]}
+          data={sorted}
           sortKey={sortConfig.key}
           sortDir={sortConfig.dir}
           onSort={handleSort}

@@ -7,7 +7,7 @@ import { tooltipStyle, tickColor, gridColor } from '../lib/chartTheme'
 import { Card, PageHeader, DataTable, type Column } from '../components/ui'
 import KPICard from '../components/KPICard'
 import { useBudget, useSortable } from '../hooks'
-import type { BudgetQuarter, BudgetResult } from '../api/types'
+import type { BudgetQuarter, BudgetResult, BudgetDetail } from '../api/types'
 import { FileText, Banknote, TrendingUp, Target } from 'lucide-react'
 import Pagination from '../components/Pagination'
 import { useState, useMemo } from 'react'
@@ -54,7 +54,7 @@ function BudgetContent({ qData, data, page, setPage, dark }: { qData: BudgetQuar
   const total = sorted.length
   const paged = useMemo(() => sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [sorted, page])
 
-  const columns: Column<Record<string, unknown>>[] = [
+  const columns: Column<BudgetDetail>[] = [
     {
       key: 'quarter',
       label: 'Квартал',
@@ -200,7 +200,7 @@ function BudgetContent({ qData, data, page, setPage, dark }: { qData: BudgetQuar
       <Card className="overflow-hidden">
         <DataTable
           columns={columns}
-          data={paged as unknown as Record<string, unknown>[]}
+          data={paged}
           sortKey={sortConfig.key}
           sortDir={sortConfig.dir}
           onSort={handleSort}

@@ -8,6 +8,7 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 from ..models import AuthRequest, AuthResponse, UserResponse
+from ..services.db import get_conn
 
 router = APIRouter()
 
@@ -19,27 +20,15 @@ REFRESH_TOKEN_EXPIRE_DAYS = 7
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer(auto_error=False)
 
-# Demo users (replace with DB in production)
-DEMO_USERS = {
-    "admin": {
-        "username": "admin",
-        "password_hash": pwd_context.hash("admin123"),
-        "role": "admin",
-        "display_name": "Администратор",
-    },
-    "analyst": {
-        "username": "analyst",
-        "password_hash": pwd_context.hash("analyst123"),
-        "role": "analyst",
-        "display_name": "Аналитик",
-    },
-    "viewer": {
-        "username": "viewer",
-        "password_hash": pwd_context.hash("viewer123"),
-        "role": "viewer",
-        "display_name": "Наблюдатель",
-    },
-}
+
+def _get_user(username: str) -> dict | None:
+    with get_conn() as conn:
+        conn.row_factory = None
+        cur = conn.execute("SELECT id, username, password_hash, role, display_name FROM users WHERE username = ?", (username,))
+        row = cur.fetchone()
+        if not row:
+            return None
+        return {"id": row[0], "username": row[1], "password_hash": row[2], "role": row[3], "display_name": row[4]}
 
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
@@ -73,9 +62,9 @@ async def get_current_user(
     if not payload or payload.get("type") != "access":
         return None
     username = payload.get("sub")
-    if not username or username not in DEMO_USERS:
+    if not username:
         return None
-    return DEMO_USERS[username]
+    return _get_user(username)
 
 
 async def require_auth(user: dict | None = Depends(get_current_user)) -> dict:
@@ -102,9 +91,18 @@ def require_role(role: str):
     return checker
 
 
+def get_user_id(user: dict | None) -> int:
+    """Return user id, or default admin id if no user."""
+    if user and "id" in user:
+        return user["id"]
+    with get_conn() as conn:
+        row = conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()
+        return row[0] if row else 1
+
+
 @router.post("/login", response_model=AuthResponse)
 def login(request: AuthRequest):
-    user = DEMO_USERS.get(request.username)
+    user = _get_user(request.username)
     if not user or not pwd_context.verify(request.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
@@ -130,7 +128,7 @@ def refresh_token(refresh_token: str):
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
     username = payload.get("sub")
-    user = DEMO_USERS.get(username)
+    user = _get_user(username)
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
 

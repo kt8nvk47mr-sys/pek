@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Card, PageHeader, Input } from '../components/ui'
+import ErrorState from '../components/shared/ErrorState'
 
 interface ReportType {
   type: string
@@ -21,36 +23,15 @@ function ReportCard({ report, onSelect, selected }: { report: ReportType; onSele
   return (
     <button
       onClick={onSelect}
-      className={`p-4 rounded-lg border text-left transition-all ${
+      className={`p-4 rounded-xl border text-left transition-all ${
         selected
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+          ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 shadow-sm'
           : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300 dark:hover:border-neutral-600'
       }`}
     >
-      <h3 className="font-medium text-neutral-900 dark:text-white">{report.name}</h3>
-      <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">{report.description}</p>
+      <h3 className="font-medium text-slate-800 dark:text-slate-100">{report.name}</h3>
+      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">{report.description}</p>
     </button>
-  )
-}
-
-function ReportSummary({ data }: { data: ReportData }) {
-  if (!data.summary && !data.metrics) return null
-
-  const metrics = data.metrics || data.summary || {}
-  return (
-    <div className="mt-4 p-4 bg-neutral-50 dark:bg-neutral-800 rounded-lg">
-      <h4 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Сводка</h4>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {Object.entries(metrics).map(([key, value]) => (
-          <div key={key}>
-            <div className="text-xs text-neutral-500 dark:text-neutral-400">{key}</div>
-            <div className="text-lg font-semibold text-neutral-900 dark:text-white">
-              {typeof value === 'number' ? value.toLocaleString('ru-RU') : String(value)}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }
 
@@ -65,7 +46,7 @@ function ReportTable({ items }: { items: Record<string, unknown>[] }) {
         <thead>
           <tr className="border-b border-neutral-200 dark:border-neutral-700">
             {columns.map(col => (
-              <th key={col} className="text-left py-2 px-3 text-neutral-500 dark:text-neutral-400 font-medium">
+              <th key={col} className="text-left py-2 px-3 text-xs font-medium text-neutral-500 dark:text-neutral-400">
                 {col}
               </th>
             ))}
@@ -73,7 +54,7 @@ function ReportTable({ items }: { items: Record<string, unknown>[] }) {
         </thead>
         <tbody>
           {items.slice(0, 20).map((item, i) => (
-            <tr key={i} className="border-b border-neutral-100 dark:border-neutral-800">
+            <tr key={i} className="border-b border-neutral-100 dark:border-neutral-800/50 hover:bg-neutral-50 dark:hover:bg-neutral-800/30 transition-colors">
               {columns.map(col => (
                 <td key={col} className="py-2 px-3 text-neutral-700 dark:text-neutral-300">
                   {typeof item[col] === 'number' ? (item[col] as number).toLocaleString('ru-RU') : String(item[col] ?? '')}
@@ -83,6 +64,9 @@ function ReportTable({ items }: { items: Record<string, unknown>[] }) {
           ))}
         </tbody>
       </table>
+      {items.length > 20 && (
+        <p className="text-xs text-neutral-400 mt-2 px-3">...ещё {items.length - 20} строк</p>
+      )}
     </div>
   )
 }
@@ -92,7 +76,7 @@ export default function Reports() {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
 
-  const { data: reportTypes } = useQuery<{ reports: ReportType[] }>({
+  const { data: reportTypes, isError: typesError, refetch: refetchTypes } = useQuery<{ reports: ReportType[] }>({
     queryKey: ['reportTypes'],
     queryFn: () => fetch('/api/reports/available/list').then(r => r.json()),
   })
@@ -108,17 +92,27 @@ export default function Reports() {
     enabled: !!selectedType,
   })
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">Отчёты</h1>
-        <p className="text-neutral-500 dark:text-neutral-400 mt-1">
-          Генерация отчётов по закупкам, качеству и KPI
-        </p>
+  if (typesError) {
+    return (
+      <div className="p-6 sm:p-8">
+        <PageHeader title="Отчёты" description="Генерация отчётов по закупкам, качеству и KPI" />
+        <ErrorState
+          message="Не удалось загрузить список отчётов"
+          onRetry={refetchTypes}
+        />
       </div>
+    )
+  }
+
+  return (
+    <div className="p-6 sm:p-8 space-y-6">
+      <PageHeader
+        title="Отчёты"
+        description="Генерация отчётов по закупкам, качеству и KPI"
+      />
 
       {/* Report type selection */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {reportTypes?.reports.map(report => (
           <ReportCard
             key={report.type}
@@ -131,26 +125,26 @@ export default function Reports() {
 
       {/* Date filters */}
       {selectedType && (
-        <div className="flex gap-4 items-end">
-          <div>
-            <label className="block text-sm text-neutral-500 dark:text-neutral-400 mb-1">С</label>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={e => setDateFrom(e.target.value)}
-              className="px-3 py-2 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white"
-            />
+        <Card className="p-4">
+          <div className="flex flex-wrap gap-4 items-end">
+            <div>
+              <label className="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">С</label>
+              <Input
+                type="date"
+                value={dateFrom}
+                onChange={e => setDateFrom(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">По</label>
+              <Input
+                type="date"
+                value={dateTo}
+                onChange={e => setDateTo(e.target.value)}
+              />
+            </div>
           </div>
-          <div>
-            <label className="block text-sm text-neutral-500 dark:text-neutral-400 mb-1">По</label>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={e => setDateTo(e.target.value)}
-              className="px-3 py-2 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white"
-            />
-          </div>
-        </div>
+        </Card>
       )}
 
       {/* Report content */}
@@ -161,17 +155,30 @@ export default function Reports() {
       )}
 
       {reportData && !isLoading && (
-        <div className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-700 p-6">
+        <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">{reportData.title}</h2>
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
-              Сгенерировано: {new Date(reportData.generated_at).toLocaleString('ru-RU')}
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{reportData.title}</h2>
+            <span className="text-xs text-neutral-400">
+              {new Date(reportData.generated_at).toLocaleString('ru-RU')}
             </span>
           </div>
 
-          <ReportSummary data={reportData} />
+          {/* Metrics summary */}
+          {(reportData.metrics || reportData.summary) && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              {Object.entries(reportData.metrics || reportData.summary || {}).slice(0, 4).map(([key, value]) => (
+                <div key={key} className="p-3 bg-neutral-50 dark:bg-neutral-800/50 rounded-lg">
+                  <div className="text-[10px] font-medium uppercase tracking-wide text-neutral-400 mb-1">{key}</div>
+                  <div className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+                    {typeof value === 'number' ? value.toLocaleString('ru-RU') : String(value)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {reportData.items && <ReportTable items={reportData.items} />}
-        </div>
+        </Card>
       )}
     </div>
   )

@@ -5,6 +5,24 @@ import { Send, Play, BarChart3, Bot, User, Lightbulb, RotateCcw, History, Volume
 import { Card, PageHeader, Button, Input } from '../components/ui'
 import { useTrainingSession } from '../hooks/useTrainingSession'
 import { useTTS } from '../hooks/useTTS'
+import { useToast } from '../components/Toast'
+import firstTrainingIcon from '../assets/badges/first-training.svg'
+import firstWinIcon from '../assets/badges/first-win.svg'
+import score10Icon from '../assets/badges/score-10.svg'
+import avg8PlusIcon from '../assets/badges/avg-8-plus.svg'
+import allOpponentsIcon from '../assets/badges/all-opponents.svg'
+import trainings10Icon from '../assets/badges/trainings-10.svg'
+import trainings50Icon from '../assets/badges/trainings-50.svg'
+
+const BADGE_ICONS: Record<string, string> = {
+  first_training: firstTrainingIcon,
+  first_win: firstWinIcon,
+  score_10: score10Icon,
+  avg_8_plus: avg8PlusIcon,
+  all_opponents: allOpponentsIcon,
+  trainings_10: trainings10Icon,
+  trainings_50: trainings50Icon,
+}
 
 interface Opponent {
   id: number
@@ -27,6 +45,20 @@ export default function Training() {
 
   const session = useTrainingSession()
   const tts = useTTS()
+  const { addToast } = useToast()
+
+  const handleEvaluate = async () => {
+    const badges = await session.evaluate()
+    if (badges && badges.length > 0) {
+      for (const badge of badges) {
+        addToast({
+          title: `Достижение: ${badge.name}`,
+          description: badge.description,
+          icon: BADGE_ICONS[badge.achievement_type],
+        })
+      }
+    }
+  }
 
   const { data: opponentsData } = useQuery<{ opponents: Opponent[] }>({
     queryKey: ['opponents'],
@@ -64,7 +96,7 @@ export default function Training() {
   }
 
   return (
-    <div>
+    <div className="p-6 sm:p-8">
       <PageHeader
         title="Тренировка переговоров"
         description="Виртуальный оппонент для практики"
@@ -254,7 +286,7 @@ export default function Training() {
               <Button onClick={() => opponentId && session.getHint(opponentId)} disabled={session.hintLoading || session.loading} variant="ghost" size="sm" title="Подсказка">
                 <Lightbulb className={`w-4 h-4 ${session.hintLoading ? 'animate-pulse' : ''}`} />
               </Button>
-              <Button onClick={session.evaluate} disabled={session.loading || session.messages.length < 2} variant="ghost" size="sm">
+              <Button onClick={handleEvaluate} disabled={session.loading || session.messages.length < 2} variant="ghost" size="sm">
                 <BarChart3 className="w-4 h-4 mr-1" />
                 Оценить
               </Button>

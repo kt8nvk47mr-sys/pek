@@ -18,6 +18,7 @@ _CONN_PATCH_PATHS = [
     "backend.services.negotiation.analytics.get_conn",
     "backend.services.negotiation.training.get_conn",
     "backend.services.negotiation.audio.get_conn",
+    "backend.services.negotiation.knowledge.get_conn",
 ]
 
 
@@ -122,6 +123,33 @@ def db():
             score REAL,
             feedback TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE opponent_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            negotiation_id INTEGER NOT NULL,
+            author TEXT NOT NULL,
+            text TEXT NOT NULL,
+            category TEXT DEFAULT 'insight',
+            sentiment REAL,
+            importance INTEGER DEFAULT 3,
+            linked_segment_id INTEGER,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE reference_examples (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opponent_id INTEGER,
+            transcript_segment_id INTEGER,
+            context TEXT,
+            action TEXT NOT NULL,
+            outcome TEXT,
+            tags TEXT,
+            confirmed_by TEXT,
+            is_confirmed INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
     conn.execute("""
@@ -818,6 +846,104 @@ class TestTraining:
         lb = svc.get_leaderboard()
         assert len(lb) == 1
         assert lb[0]["opponent_name"] == "Иванов"
+
+
+class TestKnowledge:
+    def test_add_and_list_notes(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
+        note_id = svc.add_note(nid, "Иван", "Он злится на тему объёмов", "trigger", sentiment=-0.5, importance=4)
+        notes = svc.list_notes(nid)
+        assert len(notes) == 1
+        assert notes[0]["author"] == "Иван"
+        assert notes[0]["category"] == "trigger"
+        assert notes[0]["importance"] == 4
+
+    def test_get_note(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
+        note_id = svc.add_note(nid, "Иван", "Текст")
+        note = svc.get_note(note_id)
+        assert note["text"] == "Текст"
+
+    def test_delete_note(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
+        note_id = svc.add_note(nid, "Иван", "Текст")
+        svc.delete_note(note_id)
+        with pytest.raises(NotFoundError):
+            svc.get_note(note_id)
+
+    def test_aggregate_notes(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid1 = svc.create_negotiation(oid, "2025-01-01", "Встреча 1")
+        nid2 = svc.create_negotiation(oid, "2025-02-01", "Встреча 2")
+        svc.add_note(nid1, "Иван", "Заметка 1", importance=5)
+        svc.add_note(nid2, "Пётр", "Заметка 2", importance=3)
+        result = svc.aggregate_notes(oid)
+        assert "Заметка 1" in result
+        assert "Заметка 2" in result
+        assert "Встреча 1" in result
+
+    def test_add_note_empty_text_raises(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
+        with pytest.raises(ValidationError):
+            svc.add_note(nid, "Иван", "")
+
+    def test_list_notes_empty(self, svc):
+        assert svc.list_notes(999) == []
+
+    def test_get_notes_summary(self, svc, db, monkeypatch):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        nid = svc.create_negotiation(oid, "2025-01-01", "Тема")
+        svc.add_note(nid, "Иван", "Заметка для саммари")
+
+        mock_response = MagicMock()
+        mock_response.choices = [MagicMock()]
+        mock_response.choices[0].message.content = "1. Ключевой инсайт: ..."
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        monkeypatch.setattr("backend.services.openai_client.get_client", lambda: mock_client)
+        monkeypatch.setattr("backend.services.openai_client.get_model", lambda: "gpt-4o")
+
+        result = svc.get_notes_summary(oid)
+        assert "инсайт" in result.lower()
+
+
+class TestReferenceExamples:
+    def test_propose_and_confirm(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        ex_id = svc.propose_example(oid, "Использовал тишину как инструмент", outcome="Опонент снизил цену", tags=["silence", "pressure"])
+        examples = svc.list_examples(oid, confirmed_only=True)
+        assert len(examples) == 0  # not confirmed yet
+        svc.confirm_example(ex_id, "Иван")
+        examples = svc.list_examples(oid, confirmed_only=True)
+        assert len(examples) == 1
+        assert examples[0]["confirmed_by"] == "Иван"
+
+    def test_list_unconfirmed(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        svc.propose_example(oid, "Действие")
+        examples = svc.list_examples(oid, confirmed_only=False)
+        assert len(examples) == 1
+
+    def test_delete_example(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        ex_id = svc.propose_example(oid, "Действие")
+        svc.delete_example(ex_id)
+        assert svc.list_examples(oid, confirmed_only=False) == []
+
+    def test_get_examples_context(self, svc, db):
+        oid = svc.create_opponent("A", "Роль", "Компания")
+        ex_id = svc.propose_example(oid, "Использовал тишину", outcome="Скидка 3%", tags=["silence"])
+        svc.confirm_example(ex_id, "Иван")
+        ctx = svc.get_examples_context(oid)
+        assert "тишину" in ctx
+        assert "Скидка 3%" in ctx
+
+    def test_get_examples_context_empty(self, svc):
+        assert svc.get_examples_context(999) == ""
 
 
 class TestTts:

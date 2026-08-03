@@ -2,6 +2,7 @@ import { Truck, AlertTriangle, Package } from 'lucide-react'
 import { Card, Badge, PageHeader, DataTable, type Column } from '../components/ui'
 import ErrorState from '../components/shared/ErrorState'
 import { useZakupshchikDashboard } from '../hooks'
+import type { ZakupshchikTransitItem, ZakupshchikOverdueItem, ZakupshchikInventoryItem } from '../api/types'
 
 export default function DashboardZakupshchik() {
   const { data, isLoading, isError } = useZakupshchikDashboard()
@@ -21,7 +22,7 @@ export default function DashboardZakupshchik() {
     (i) => i.volume_tons < i.min_safety_stock_tons
   )
 
-  const transitColumns: Column<Record<string, unknown>>[] = [
+  const transitColumns: Column<ZakupshchikTransitItem>[] = [
     {
       key: 'purchase_id',
       label: 'Закупка',
@@ -80,7 +81,7 @@ export default function DashboardZakupshchik() {
     },
   ]
 
-  const overdueColumns: Column<Record<string, unknown>>[] = [
+  const overdueColumns: Column<ZakupshchikOverdueItem>[] = [
     {
       key: 'purchase_id',
       label: 'Закупка',
@@ -125,7 +126,7 @@ export default function DashboardZakupshchik() {
     },
   ]
 
-  const inventoryColumns: Column<Record<string, unknown>>[] = [
+  const inventoryColumns: Column<ZakupshchikInventoryItem>[] = [
     {
       key: 'plant',
       label: 'Площадка',
@@ -295,7 +296,7 @@ export default function DashboardZakupshchik() {
           <Card className="overflow-hidden">
             <DataTable
               columns={transitColumns}
-              data={inTransit as unknown as Record<string, unknown>[]}
+              data={inTransit}
               emptyMessage="Нет поставок в пути"
               emptyIcon={<Truck className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
             />
@@ -310,7 +311,7 @@ export default function DashboardZakupshchik() {
           <Card className="overflow-hidden">
             <DataTable
               columns={overdueColumns}
-              data={overdue as unknown as Record<string, unknown>[]}
+              data={overdue}
               emptyMessage="Нет опоздавших поставок"
               emptyIcon={<AlertTriangle className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
             />
@@ -325,7 +326,7 @@ export default function DashboardZakupshchik() {
           <Card className="overflow-hidden">
             <DataTable
               columns={inventoryColumns}
-              data={inventory as unknown as Record<string, unknown>[]}
+              data={inventory}
               emptyMessage="Нет данных об остатках"
               emptyIcon={<Package className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
             />

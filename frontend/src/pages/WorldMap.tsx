@@ -5,6 +5,7 @@ import ErrorState from '../components/shared/ErrorState'
 import Pagination from '../components/Pagination'
 import { useGlobalFlows } from '../hooks'
 import { PAGE_SIZE } from '../lib/constants'
+import type { TradeFlow } from '../api/types'
 
 const MATERIAL_LABELS: Record<string, string> = {
   pitch: 'Пек',
@@ -54,7 +55,7 @@ export default function WorldMap() {
     )
   }
 
-  const columns: Column<Record<string, unknown>>[] = [
+  const columns: Column<TradeFlow>[] = [
     {
       key: 'source_country',
       label: 'Откуда',
@@ -123,7 +124,7 @@ export default function WorldMap() {
       <Card className="overflow-hidden">
         <DataTable
           columns={columns}
-          data={paged as unknown as Record<string, unknown>[]}
+          data={paged}
           emptyMessage="Нет данных о торговых потоках"
           emptyIcon={<Globe className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />}
           footer={<Pagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />}

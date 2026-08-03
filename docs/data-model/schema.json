@@ -1,0 +1,3351 @@
+{
+  "version": "2026-07-29",
+  "tables": {
+    "purchases": {
+      "description": "История закупок сырья — основной датасет для аналитики закупок",
+      "row_count": 60,
+      "columns": {
+        "purchase_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Уникальный идентификатор закупки"
+        },
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "supplier_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "supplier_name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Название поставщика"
+        },
+        "material_grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка/тип материала"
+        },
+        "volume_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём по контракту, тонн"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "total_cost": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Общая стоимость"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        },
+        "planned_delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Плановая дата поставки"
+        },
+        "contract_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Номер контракта (внешний ключ)"
+        },
+        "transport_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип транспорта (ж/д, авто, море)"
+        },
+        "incoterm": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Условия поставки (Incoterms)"
+        },
+        "warehouse": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Склад получения"
+        },
+        "plant": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Площадка получения"
+        },
+        "status": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Статус (delivered/cancelled/pending)"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        },
+        "material_category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'carbon'",
+          "description": ""
+        },
+        "unit": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'tons'",
+          "description": ""
+        }
+      },
+      "foreign_keys": []
+    },
+    "quality": {
+      "description": "Результаты лабораторного анализа качества каждой поставки",
+      "row_count": 43,
+      "columns": {
+        "purchase_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Уникальный идентификатор закупки"
+        },
+        "analysis_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата анализа"
+        },
+        "softening_temp_c": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Температура размягчения, °C"
+        },
+        "ash_content_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Зольность, %"
+        },
+        "carbon_content_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание углерода, %"
+        },
+        "toluene_insolubles_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Нерастворимые в толуоле, %"
+        },
+        "quinoline_insolubles_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Нерастворимые в хинолине, %"
+        },
+        "density_g_cm3": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Плотность, г/см³"
+        },
+        "moisture_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Влажность, %"
+        },
+        "sulfur_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание серы, %"
+        },
+        "metanthracene_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Метилантрацен, %"
+        },
+        "pass_tu": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Соответствие ТУ (1=да, 0=нет)"
+        },
+        "tu_number": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Номер ТУ/ГОСТ"
+        },
+        "lab_name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Название лаборатории"
+        },
+        "non_conformance_note": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Описание несоответствия"
+        },
+        "material_category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'carbon'",
+          "description": ""
+        }
+      },
+      "foreign_keys": []
+    },
+    "suppliers": {
+      "description": "Справочник поставщиков сырья (единственный для всех типов)",
+      "row_count": 12,
+      "columns": {
+        "supplier_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Название"
+        },
+        "country": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Страна"
+        },
+        "city": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Город"
+        },
+        "production_capacity_tons_year": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Производственная мощность, тонн/год"
+        },
+        "reliability_score": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Индекс надёжности (0-100)"
+        },
+        "payment_terms_days": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Условия оплаты, дней"
+        },
+        "quality_rating": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Средний балл качества (0-5)"
+        },
+        "certifications": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Сертификаты (через |)"
+        },
+        "contact_person": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Контактное лицо"
+        },
+        "contact_email": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Email"
+        },
+        "contract_types": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Типы контрактов"
+        },
+        "material_category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "is_active": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Активен ли поставщик (1=да, 0=нет)"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        },
+        "category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'carbon'",
+          "description": "Категория расходов"
+        }
+      },
+      "foreign_keys": []
+    },
+    "market_prices": {
+      "description": "Рыночные котировки пека для сравнения с нашими закупками",
+      "row_count": 72,
+      "columns": {
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "region": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Регион котировки"
+        },
+        "grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка"
+        },
+        "price_usd_per_mt": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена USD за метрическую тонну"
+        },
+        "price_rub_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена RUB за тонну"
+        },
+        "source": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Источник котировки"
+        },
+        "basis": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "База поставки"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "production_plan": {
+      "description": "План производства алюминия и потребности в пеке",
+      "row_count": 54,
+      "columns": {
+        "month": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Месяц (YYYY-MM)"
+        },
+        "plant": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Площадка получения"
+        },
+        "aluminum_output_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "План выпуска алюминия, тонн"
+        },
+        "anode_consumption_factor": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Коэффициент расхода анодов"
+        },
+        "pitch_content_in_anode_pct": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание пека в аноде, %"
+        },
+        "pitch_demand_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Потребность в пеке, тонн"
+        },
+        "actual_pitch_consumed_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактически израсходовано пека, тонн"
+        },
+        "efficiency_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Коэффициент эффективности, %"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "contracts": {
+      "description": "Рамочные и разовые контракты с поставщиками",
+      "row_count": 5,
+      "columns": {
+        "contract_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Номер контракта (внешний ключ)"
+        },
+        "supplier_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "date_signed": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата подписания"
+        },
+        "date_start": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата начала действия"
+        },
+        "date_end": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата окончания действия"
+        },
+        "volume_tons": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём по контракту, тонн"
+        },
+        "price_per_ton": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "payment_terms_days": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Условия оплаты, дней"
+        },
+        "delivery_schedule": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "График поставок"
+        },
+        "quality_requirements": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Требования к качеству"
+        },
+        "penalty_clause": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Штрафные санкции"
+        },
+        "status": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Статус (delivered/cancelled/pending)"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        },
+        "material_category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'carbon'",
+          "description": ""
+        },
+        "pricing_basis": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'fixed'",
+          "description": ""
+        }
+      },
+      "foreign_keys": []
+    },
+    "inventory": {
+      "description": "Остатки сырья на складах по площадкам",
+      "row_count": 234,
+      "columns": {
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "plant": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Площадка получения"
+        },
+        "warehouse": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Склад получения"
+        },
+        "material_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип материала (cryolite/aluminum_fluoride)"
+        },
+        "material_grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка/тип материала"
+        },
+        "volume_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём по контракту, тонн"
+        },
+        "min_safety_stock_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Минимальный запас, тонн"
+        },
+        "max_capacity_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Максимальная вместимость, тонн"
+        },
+        "days_of_stock": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Запас в днях"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        },
+        "material_category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'carbon'",
+          "description": ""
+        },
+        "shelf_life_days": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Срок хранения, дней"
+        },
+        "expiration_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата истечения срока"
+        }
+      },
+      "foreign_keys": []
+    },
+    "logistics": {
+      "description": "Трекинг доставки каждой партии",
+      "row_count": 60,
+      "columns": {
+        "purchase_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Уникальный идентификатор закупки"
+        },
+        "ship_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата отгрузки"
+        },
+        "current_status": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Текущий статус"
+        },
+        "eta_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Ожидаемая дата прибытия"
+        },
+        "actual_arrival_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата прибытия"
+        },
+        "transporter": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Перевозчик"
+        },
+        "transport_number": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Номер транспорта"
+        },
+        "deviation_days": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Отклонение, дней"
+        },
+        "deviation_reason": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Причина отклонения"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "budget_plan": {
+      "description": "Годовой бюджет закупок по категориям и площадкам",
+      "row_count": 22,
+      "columns": {
+        "year": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Год"
+        },
+        "quarter": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Квартал"
+        },
+        "category": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Категория расходов"
+        },
+        "plant": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Площадка получения"
+        },
+        "planned_volume_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Плановый объём, тонн"
+        },
+        "planned_amount_rub": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Плановая сумма, RUB"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "contract_pricing_formulas": {
+      "description": "Формулы ценообразования в контрактах (базовая цена + индексация + премии)",
+      "row_count": 6,
+      "columns": {
+        "formula_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Уникальный ID формулы"
+        },
+        "contract_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Номер контракта (внешний ключ)"
+        },
+        "supplier_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "formula_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип формулы (fixed/indexed/blended)"
+        },
+        "base_price_component": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Базовая компонента цены"
+        },
+        "base_price_value": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Значение базовой цены"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "indexation_method": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Метод индексации"
+        },
+        "indexation_index": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Индекс индексации (LME, Argus, ...)"
+        },
+        "indexation_frequency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Периодичность индексации"
+        },
+        "premium_or_discount": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Премия/скидка, абсолютная"
+        },
+        "premium_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Премия/скидка, %"
+        },
+        "volume_discount_threshold_tons": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Порог объёмной скидки, тонн"
+        },
+        "volume_discount_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объёмная скидка, %"
+        },
+        "penalty_per_day_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Пеня за просрочку, %/день"
+        },
+        "logistics_included": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Логистика включена (да/нет)"
+        },
+        "logistics_cost_per_ton": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Стоимость логистики, RUB/тонна"
+        },
+        "currency_hedge": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Хеджирование валюты"
+        },
+        "valid_from": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Действует с"
+        },
+        "valid_to": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Действует по"
+        },
+        "is_active": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Активен ли поставщик (1=да, 0=нет)"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "petroleum_coke": {
+      "description": "Закупки нефтяного кокса (вторичное сырьё для анодов)",
+      "row_count": 40,
+      "columns": {
+        "coke_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Уникальный ID закупки кокса"
+        },
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "supplier_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "supplier_name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Название поставщика"
+        },
+        "coke_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип кокса (fuel/calcined/green)"
+        },
+        "volume_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём по контракту, тонн"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "sulfur_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание серы, %"
+        },
+        "ash_content_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Зольность, %"
+        },
+        "volatile_matter_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Летучие вещества, %"
+        },
+        "real_density": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Истинная плотность"
+        },
+        "cte_coefficient": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Коэффициент теплового расширения"
+        },
+        "status": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Статус (delivered/cancelled/pending)"
+        }
+      },
+      "foreign_keys": []
+    },
+    "lme_prices": {
+      "description": "Котировки LME — биржевые цены алюминия",
+      "row_count": 54,
+      "columns": {
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "metal": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Металл (Al, Cu, ...)"
+        },
+        "contract_month": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Месяц контракта"
+        },
+        "price_usd_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена USD за тонну"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "exchange": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Биржа"
+        },
+        "price_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип цены (cash/3month)"
+        },
+        "volume_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём по контракту, тонн"
+        },
+        "open_interest": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Открытый интерес"
+        },
+        "source": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Источник котировки"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "production_log": {
+      "description": "Журнал инцидентов производства (брак, простои, рекламации)",
+      "row_count": 23,
+      "columns": {
+        "incident_id": {
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "Уникальный ID инцидента"
+        },
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "plant": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Площадка получения"
+        },
+        "line": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Производственная линия"
+        },
+        "shift": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Смена"
+        },
+        "incident_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип инцидента (defect/downtime/quality)"
+        },
+        "severity": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Серьёзность (low/medium/high/critical)"
+        },
+        "description": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Описание"
+        },
+        "root_cause": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Корневая причина"
+        },
+        "ash_content_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Зольность, %"
+        },
+        "pitch_grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка пека (если связана)"
+        },
+        "supplier_name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Название поставщика"
+        },
+        "downtime_hours": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Простой, часов"
+        },
+        "defect_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Брак, тонн"
+        },
+        "corrective_action": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Корректирующее действие"
+        },
+        "status": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Статус (delivered/cancelled/pending)"
+        },
+        "resolved_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата урегулирования"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "global_trade_flows": {
+      "description": "Мировые торговые потоки сырья",
+      "row_count": 17,
+      "columns": {
+        "source_country": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Страна-источник"
+        },
+        "dest_country": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Страна назначения"
+        },
+        "material": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Материал"
+        },
+        "volume_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём по контракту, тонн"
+        },
+        "year": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Год"
+        }
+      },
+      "foreign_keys": []
+    },
+    "exchange_rates": {
+      "description": "Курсы валют (RUB/USD, RUB/CNY)",
+      "row_count": 49,
+      "columns": {
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "currency_pair": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валютная пара (RUB/USD)"
+        },
+        "rate": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Курс"
+        },
+        "source": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Источник котировки"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "baaninfo_prices": {
+      "description": "Котировки BaanInfo — аналитика рынка пека",
+      "row_count": 30,
+      "columns": {
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "product": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Продукт"
+        },
+        "grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка"
+        },
+        "region": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Регион котировки"
+        },
+        "price_usd_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена USD за тонну"
+        },
+        "price_rub_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена RUB за тонну"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "basis": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "База поставки"
+        },
+        "source": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Источник котировки"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "argus_prices": {
+      "description": "Котировки Argus — международные цены на углеводородное сырьё",
+      "row_count": 26,
+      "columns": {
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "product": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Продукт"
+        },
+        "grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка"
+        },
+        "region": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Регион котировки"
+        },
+        "price_usd_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена USD за тонну"
+        },
+        "price_rub_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена RUB за тонну"
+        },
+        "currency": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Валюта (RUB/USD/CNY)"
+        },
+        "basis": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "База поставки"
+        },
+        "assessment": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Оценка (Argus-specific)"
+        },
+        "source": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Источник котировки"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        }
+      },
+      "foreign_keys": []
+    },
+    "bauxite": {
+      "description": "Бокситы — исходная руда для производства глинозёма",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "deposit": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Месторождение"
+        },
+        "Al2O3_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание Al₂O₃, %"
+        },
+        "SiO2_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание SiO₂, %"
+        },
+        "Fe2O3_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание Fe₂O₃, %"
+        },
+        "TiO2_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание TiO₂, %"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "moisture_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Влажность, %"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "alumina": {
+      "description": "Глинозём (Al₂O₃) — промежуточный продукт перед электролизом",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "Al2O3_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание Al₂O₃, %"
+        },
+        "Na2O_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание Na₂O, %"
+        },
+        "Fe2O3_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание Fe₂O₃, %"
+        },
+        "SiO2_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание SiO₂, %"
+        },
+        "LOI_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Потери при прокаливании, %"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "anodes": {
+      "description": "Сangganоды — расходный материал для электролизных ванн",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "anode_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип анода"
+        },
+        "recipe_id": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID рецептуры"
+        },
+        "coke_consumption_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Расход кокса, тонн"
+        },
+        "pitch_consumption_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Расход пека, тонн"
+        },
+        "baking_cost": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Стоимость обжига"
+        },
+        "quality_grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Группа качества"
+        },
+        "production_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата производства"
+        }
+      },
+      "foreign_keys": []
+    },
+    "oil_products": {
+      "description": "Нефтепродукты (мазут, солярка) — энергетическое сырьё",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "product_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип нефтепродукта"
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "density": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Плотность"
+        },
+        "sulfur_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание серы, %"
+        },
+        "flash_point": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Температура вспышки"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "coal": {
+      "description": "Уголь коксующийся и уголь для энергетики",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "coal_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип угля"
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "calorific_value_kcal": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Теплота сгорания, ккал"
+        },
+        "ash_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "moisture_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Влажность, %"
+        },
+        "sulfur_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Содержание серы, %"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "gas_contracts": {
+      "description": "Контракты на газ — энергоснабжение производств",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "tariff_per_m3": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тариф за м³"
+        },
+        "volume_m3": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём, м³"
+        },
+        "heating_value": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Теплотворная способность"
+        },
+        "period": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "pressure_mpa": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Давление, МПа"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "energy_contracts": {
+      "description": "Контракты на электроэнергию — тарифы и объёмы",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "tariff_per_mwh": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тариф за МВт·ч"
+        },
+        "peak_offpeak_ratio": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Соотношение пик/полупик"
+        },
+        "capacity_mw": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Мощность, МВт"
+        },
+        "voltage_class": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Класс напряжения"
+        },
+        "period": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "energy_consumption": {
+      "description": "Потребление энергоресурсов по площадкам",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "plant_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID площадки"
+        },
+        "month": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Месяц (YYYY-MM)"
+        },
+        "electricity_mwh": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Электроэнергия, МВт·ч"
+        },
+        "gas_m3": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Газ, м³"
+        },
+        "fuel_tons": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Топливо, тонн"
+        },
+        "production_volume": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Объём производства"
+        },
+        "intensity_kwh_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Энергоёмкость, кВт·ч/тонна"
+        }
+      },
+      "foreign_keys": []
+    },
+    "caustic_soda": {
+      "description": "Едкий натр (NaOH) — реагент для переработки бокситов",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "NaOH_concentration_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Концентрация NaOH, %"
+        },
+        "purity_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Чистота, %"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "cryolite_fluorides": {
+      "description": "Криолит и фториды — электролитная ванна",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "material_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип материала (cryolite/aluminum_fluoride)"
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "purity_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Чистота, %"
+        },
+        "moisture_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Влажность, %"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "ligature": {
+      "description": "Лигатура (сплавы алюминия) — добавки в расплав",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "alloy_element": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Легирующий элемент"
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "purity_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Чистота, %"
+        },
+        "grade": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Марка"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "flux_additives": {
+      "description": "Флюсы и присадки — рафинирующие добавки",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "material_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип материала (cryolite/aluminum_fluoride)"
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "purity_pct": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Чистота, %"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "refractory": {
+      "description": "Огнеупорные материалы — футеровка электролизных ванн",
+      "row_count": 5,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "material_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тип материала (cryolite/aluminum_fluoride)"
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "price_per_ton": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Цена за тонну"
+        },
+        "lifespan_hours": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Срок службы, часов"
+        },
+        "temperature_rating": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Рабочая температура, °C"
+        },
+        "delivery_date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Фактическая дата поставки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "opponents": {
+      "description": "Каталог оппонентов для переговоров (Digital Twin)",
+      "row_count": 3,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "supplier_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID поставщика (внешний ключ)"
+        },
+        "name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Название"
+        },
+        "role": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Должность/роль"
+        },
+        "company": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Компания"
+        },
+        "contact_info": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Контактная информация"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        },
+        "created_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата создания записи"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "supplier_id",
+          "table": "suppliers",
+          "to": "id"
+        }
+      ]
+    },
+    "negotiations": {
+      "description": "Журнал переговоров с поставщиками",
+      "row_count": 3,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "opponent_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID оппонента (внешний ключ)"
+        },
+        "date": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Дата"
+        },
+        "topic": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тема переговоров"
+        },
+        "our_goals": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Наши цели"
+        },
+        "outcome": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Исход переговоров"
+        },
+        "notes": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Комментарии"
+        },
+        "audio_file_path": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Путь к аудиофайлу"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "opponent_id",
+          "table": "opponents",
+          "to": "id"
+        }
+      ]
+    },
+    "audio_recordings": {
+      "description": "Аудиозаписи переговоров для NLP-анализа",
+      "row_count": 3,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "negotiation_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID переговоров (внешний ключ)"
+        },
+        "file_path": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Путь к файлу"
+        },
+        "duration_sec": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Длительность, секунды"
+        },
+        "format": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Формат аудио"
+        },
+        "transcription_status": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'pending'",
+          "description": "Статус транскрипции"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "negotiation_id",
+          "table": "negotiations",
+          "to": "id"
+        }
+      ]
+    },
+    "transcripts": {
+      "description": "Транскрипции аудиозаписей",
+      "row_count": 2,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "recording_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID записи (внешний ключ)"
+        },
+        "text": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Полный текст"
+        },
+        "language": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'ru'",
+          "description": "Язык"
+        },
+        "word_count": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Количество слов"
+        },
+        "created_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата создания записи"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "recording_id",
+          "table": "audio_recordings",
+          "to": "id"
+        }
+      ]
+    },
+    "transcript_segments": {
+      "description": "Сегменты транскрипции (по спикерам и временным меткам)",
+      "row_count": 0,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "transcript_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID транскрипции (внешний ключ)"
+        },
+        "speaker": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Спикер"
+        },
+        "text": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Полный текст"
+        },
+        "start_time": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Время начала, сек"
+        },
+        "end_time": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Время окончания, сек"
+        },
+        "sentiment": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тональность (positive/negative/neutral)"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "transcript_id",
+          "table": "transcripts",
+          "to": "id"
+        }
+      ]
+    },
+    "opponent_profiles": {
+      "description": "NLP-профили оппонентов (стиль, тактики, слабости)",
+      "row_count": 0,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "opponent_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID оппонента (внешний ключ)"
+        },
+        "negotiation_style": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Стиль ведения переговоров"
+        },
+        "pressure_tactics": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тактики давления"
+        },
+        "weaknesses": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Слабые стороны"
+        },
+        "strengths": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Сильные стороны"
+        },
+        "communication_patterns": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Паттерны коммуникации"
+        },
+        "risk_tolerance": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Тolerantность к рискам"
+        },
+        "created_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата создания записи"
+        },
+        "updated_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата обновления записи"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "opponent_id",
+          "table": "opponents",
+          "to": "id"
+        }
+      ]
+    },
+    "negotiation_strategies": {
+      "description": "Рекомендуемые стратегии переговоров",
+      "row_count": 0,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "opponent_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID оппонента (внешний ключ)"
+        },
+        "scenario": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Сценарий"
+        },
+        "recommended_approach": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Рекомендуемый подход"
+        },
+        "dos_and_donts": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Что делать / чего избегать"
+        },
+        "opening_lines": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Вступительные фразы"
+        },
+        "concessions_strategy": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Стратегия уступок"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "opponent_id",
+          "table": "opponents",
+          "to": "id"
+        }
+      ]
+    },
+    "users": {
+      "description": "",
+      "row_count": 3,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "username": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "description": ""
+        },
+        "password_hash": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "description": ""
+        },
+        "role": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'viewer'",
+          "description": "Должность/роль"
+        },
+        "display_name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "created_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата создания записи"
+        }
+      },
+      "foreign_keys": []
+    },
+    "simulation_sessions": {
+      "description": "Сессии тренировки с AI-оппонентом",
+      "row_count": 0,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "user_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID пользователя"
+        },
+        "opponent_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "ID оппонента (внешний ключ)"
+        },
+        "scenario": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Сценарий"
+        },
+        "messages": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Сообщения сессии (JSON)"
+        },
+        "score": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Оценка (0-100)"
+        },
+        "feedback": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Обратная связь"
+        },
+        "created_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата создания записи"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "user_id",
+          "table": "users",
+          "to": "id"
+        },
+        {
+          "from": "opponent_id",
+          "table": "opponents",
+          "to": "id"
+        }
+      ]
+    },
+    "achievements": {
+      "description": "",
+      "row_count": 0,
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": ""
+        },
+        "user_id": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "description": "ID пользователя"
+        },
+        "achievement_type": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "description": "Тип достижения"
+        },
+        "achievement_name": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "description": "Название достижения"
+        },
+        "description": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "description": "Описание"
+        },
+        "points": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": "0",
+          "description": "Баллы"
+        },
+        "unlocked_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата разблокировки"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "user_id",
+          "table": "users",
+          "to": "id"
+        }
+      ]
+    },
+    "user_levels": {
+      "description": "",
+      "row_count": 0,
+      "columns": {
+        "user_id": {
+          "type": "INTEGER",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "description": "ID пользователя"
+        },
+        "level": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": "1",
+          "description": "Уровень"
+        },
+        "experience": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": "0",
+          "description": "Опыт"
+        },
+        "total_sessions": {
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": "0",
+          "description": "Всего сессий"
+        },
+        "total_score": {
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": "0",
+          "description": "Общий балл"
+        },
+        "updated_at": {
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Дата обновления записи"
+        }
+      },
+      "foreign_keys": [
+        {
+          "from": "user_id",
+          "table": "users",
+          "to": "id"
+        }
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "from_table": "bauxite",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "alumina",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "oil_products",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "coal",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "gas_contracts",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "energy_contracts",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "caustic_soda",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "cryolite_fluorides",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "ligature",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "flux_additives",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "refractory",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "opponents",
+      "from_column": "supplier_id",
+      "to_table": "suppliers",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "negotiations",
+      "from_column": "opponent_id",
+      "to_table": "opponents",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "audio_recordings",
+      "from_column": "negotiation_id",
+      "to_table": "negotiations",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "transcripts",
+      "from_column": "recording_id",
+      "to_table": "audio_recordings",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "transcript_segments",
+      "from_column": "transcript_id",
+      "to_table": "transcripts",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "opponent_profiles",
+      "from_column": "opponent_id",
+      "to_table": "opponents",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "negotiation_strategies",
+      "from_column": "opponent_id",
+      "to_table": "opponents",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "simulation_sessions",
+      "from_column": "user_id",
+      "to_table": "users",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "simulation_sessions",
+      "from_column": "opponent_id",
+      "to_table": "opponents",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "achievements",
+      "from_column": "user_id",
+      "to_table": "users",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "user_levels",
+      "from_column": "user_id",
+      "to_table": "users",
+      "to_column": "id",
+      "type": "FK"
+    },
+    {
+      "from_table": "purchases",
+      "from_column": "purchase_id",
+      "to_table": "quality",
+      "to_column": "purchase_id",
+      "type": "1:1"
+    },
+    {
+      "from_table": "purchases",
+      "from_column": "purchase_id",
+      "to_table": "logistics",
+      "to_column": "purchase_id",
+      "type": "1:1"
+    },
+    {
+      "from_table": "purchases",
+      "from_column": "plant",
+      "to_table": "production_plan",
+      "to_column": "plant",
+      "type": "N:1"
+    },
+    {
+      "from_table": "market_prices",
+      "from_column": "date",
+      "to_table": "lme_prices",
+      "to_column": "date",
+      "type": "M:N (логическая)"
+    },
+    {
+      "from_table": "quality",
+      "from_column": "date",
+      "to_table": "production_log",
+      "to_column": "date",
+      "type": "M:N (логическая)"
+    }
+  ]
+}

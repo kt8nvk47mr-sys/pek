@@ -1,6 +1,7 @@
 """FastAPI приложение для GenBI: Снабжение алюминиевого производства."""
 import logging
 import os
+import sys
 import time
 import uuid
 from collections import defaultdict
@@ -19,10 +20,18 @@ logging.basicConfig(
 )
 logger = logging.getLogger("genbi")
 
-from .routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, import_csv, negotiations, auth, chat_history
-from .routers.auth import current_user_if_required
-from .services.db import DB_PATH
-from .websocket import event_bus
+# Ensure relative imports work regardless of how uvicorn is invoked.
+# When running `uvicorn main:app` from inside backend/, Python loads this
+# file as a top-level module and relative imports fail. Fix by adding the
+# project root to sys.path so `backend` is importable as a package.
+_project_root = str(Path(__file__).parent.parent)
+if _project_root not in sys.path:
+    sys.path.insert(0, _project_root)
+
+from backend.routers import purchases, quality, suppliers, chat, analytics, inventory, logistics, coke, pricing, export, forecast, alerts, budget, digest, contracts, reports, import_csv, negotiations, auth, chat_history, dashboard
+from backend.routers.auth import current_user_if_required
+from backend.services.db import DB_PATH
+from backend.websocket import event_bus
 
 app = FastAPI(
     title="GenBI API",
@@ -143,6 +152,7 @@ app.include_router(import_csv.router, prefix="/api/import", tags=["CSV Import"])
 app.include_router(negotiations.router, prefix="/api/negotiations", tags=["Negotiations"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(chat_history.router, prefix="/api/chat/history", tags=["Chat History"])
+app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Dashboard"])
 
 
 @app.get("/")
@@ -156,13 +166,13 @@ def get_kpi(
     date_to: str | None = None,
     plant: str | None = None,
 ):
-    from .services.data_service import get_kpi_metrics
+    from backend.services.data_service import get_kpi_metrics
     return get_kpi_metrics(date_from=date_from, date_to=date_to, plant=plant)
 
 
 @app.get("/api/schema", dependencies=[Depends(current_user_if_required)])
 def get_schema():
-    from .services.data_service import get_schema_description
+    from backend.services.data_service import get_schema_description
     return {"schema": get_schema_description()}
 
 
@@ -171,7 +181,7 @@ def health_check():
     """Проверка здоровья сервиса: DB + OpenAI."""
     import sqlite3
     from pathlib import Path
-    from .services.db import DB_PATH
+    from backend.services.db import DB_PATH
 
     checks = {"db": "ok", "openai_key": "ok"}
     status = "healthy"
@@ -191,7 +201,14 @@ def health_check():
         status = "degraded"
 
     demo_mode = not bool(os.getenv("OPENAI_API_KEY"))
-    return {"status": status, "checks": checks, "version": "1.0.0", "demo_mode": demo_mode}
+    base_url = os.getenv("OPENAI_BASE_URL")
+    return {
+        "status": status,
+        "checks": checks,
+        "version": "1.0.0",
+        "demo_mode": demo_mode,
+        "openai_base_url": base_url or "default (api.openai.com)",
+    }
 
 
 @app.get("/metrics")

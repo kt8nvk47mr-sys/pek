@@ -53,7 +53,7 @@ export default function Negotiations() {
     setForm({ name: '', role: '', company: '', contact_info: '', notes: '' })
   }
 
-  const columns: Column<Record<string, unknown>>[] = [
+  const columns: Column<Opponent>[] = [
     {
       key: 'name',
       label: 'Имя',
@@ -120,7 +120,7 @@ export default function Negotiations() {
   ]
 
   return (
-    <div>
+    <div className="p-6 sm:p-8">
       <PageHeader
         title="Оппоненты"
         description="Каталог оппонентов для переговоров"
@@ -180,7 +180,7 @@ export default function Negotiations() {
       <Card>
         <DataTable
           columns={columns}
-          data={sorted as unknown as Record<string, unknown>[]}
+          data={sorted}
           sortKey={sortConfig.key}
           sortDir={sortConfig.dir}
           onSort={handleSort}

@@ -1,4 +1,5 @@
 """Tests for openai_client module."""
+import os
 from unittest.mock import patch, MagicMock
 import pytest
 
@@ -90,3 +91,20 @@ class TestResetClient:
         reset_client()
         c2 = get_client(api_key="k2")
         assert c1 is not c2
+
+
+class TestBaseUrl:
+    def test_base_url_from_env(self):
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "k", "OPENAI_BASE_URL": "http://localhost:11434/v1"}, clear=True):
+            client = get_client()
+            assert "localhost:11434/v1" in str(client.base_url)
+
+    def test_base_url_default_is_openai(self):
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "k"}, clear=True):
+            client = get_client()
+            assert "api.openai.com" in str(client.base_url)
+
+    def test_base_url_not_passed_when_absent(self):
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "k"}, clear=True):
+            client = get_client()
+            assert str(client.base_url) == "https://api.openai.com/v1/"

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenBI — Модель данных</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; overflow: hidden; }
+
+        #header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: #1e293b; border-bottom: 1px solid #334155;
+            padding: 12px 24px; display: flex; align-items: center; gap: 16px;
+        }
+        #header h1 { font-size: 18px; font-weight: 600; color: #f8fafc; }
+        #header .stats { font-size: 13px; color: #94a3b8; margin-left: auto; }
+        #header .stats span { color: #38bdf8; font-weight: 600; }
+
+        #controls {
+            position: fixed; top: 56px; left: 0; right: 0; z-index: 99;
+            background: #1e293b; border-bottom: 1px solid #334155;
+            padding: 8px 24px; display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 4px 12px; border-radius: 6px; border: 1px solid #475569;
+            background: transparent; color: #94a3b8; cursor: pointer; font-size: 12px;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+        .filter-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 600; }
+
+        #search {
+            margin-left: auto; padding: 4px 12px; border-radius: 6px;
+            border: 1px solid #475569; background: #0f172a; color: #e2e8f0;
+            font-size: 12px; width: 200px;
+        }
+        #search::placeholder { color: #64748b; }
+
+        #graph { width: 100vw; height: calc(100vh - 96px); margin-top: 96px; }
+
+        .link { fill: none; stroke: #475569; stroke-width: 2.5px; opacity: 0.8; }
+        .link.highlight { stroke: #38bdf8; stroke-width: 3.5px; opacity: 1; }
+        .link-arrow { fill: #475569; }
+        .link-arrow.highlight { fill: #38bdf8; }
+
+        #tooltip {
+            position: fixed; z-index: 200; background: #1e293b; border: 1px solid #475569;
+            border-radius: 8px; padding: 16px; max-width: 400px; display: none;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        #tooltip h3 { color: #38bdf8; font-size: 14px; margin-bottom: 8px; }
+        #tooltip p { color: #94a3b8; font-size: 12px; line-height: 1.5; }
+        #tooltip .col-list { margin-top: 8px; max-height: 200px; overflow-y: auto; }
+        #tooltip .col-item {
+            display: flex; justify-content: space-between; padding: 3px 0;
+            border-bottom: 1px solid #1e293b; font-size: 11px;
+        }
+        #tooltip .col-item .name { color: #e2e8f0; }
+        #tooltip .col-item .type { color: #64748b; font-family: monospace; }
+        #tooltip .col-item.pk .name { color: #fbbf24; }
+        #tooltip .col-item.fk .name { color: #38bdf8; }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>GenBI — Модель данных</h1>
+        <div class="stats" id="stats"></div>
+    </div>
+    <div id="controls">
+        <button class="filter-btn active" data-cat="all">Все</button>
+        <input type="text" id="search" placeholder="Поиск таблицы...">
+    </div>
+    <svg id="graph"></svg>
+    <div id="tooltip"></div>
+
+    <script>
+    const nodes = [{"id": "purchases", "label": "purchases", "category": "MVP (Закупки)", "columns": ["purchase_id", "date", "supplier_id", "supplier_name", "material_grade", "volume_tons", "price_per_ton", "currency", "total_cost", "delivery_date", "planned_delivery_date", "contract_id", "transport_type", "incoterm", "warehouse", "plant", "status", "notes", "material_category", "unit"], "column_types": {"purchase_id": "TEXT", "date": "TEXT", "supplier_id": "TEXT", "supplier_name": "TEXT", "material_grade": "TEXT", "volume_tons": "REAL", "price_per_ton": "REAL", "currency": "TEXT", "total_cost": "REAL", "delivery_date": "TEXT", "planned_delivery_date": "TEXT", "contract_id": "TEXT", "transport_type": "TEXT", "incoterm": "TEXT", "warehouse": "TEXT", "plant": "TEXT", "status": "TEXT", "notes": "TEXT", "material_category": "TEXT", "unit": "TEXT"}, "pk": ["purchase_id"], "row_count": 60, "description": "История закупок сырья — основной датасет для аналитики закупок"}, {"id": "quality", "label": "quality", "category": "MVP (Закупки)", "columns": ["purchase_id", "analysis_date", "softening_temp_c", "ash_content_pct", "carbon_content_pct", "toluene_insolubles_pct", "quinoline_insolubles_pct", "density_g_cm3", "moisture_pct", "sulfur_pct", "metanthracene_pct", "pass_tu", "tu_number", "lab_name", "non_conformance_note", "material_category"], "column_types": {"purchase_id": "TEXT", "analysis_date": "TEXT", "softening_temp_c": "REAL", "ash_content_pct": "REAL", "carbon_content_pct": "REAL", "toluene_insolubles_pct": "REAL", "quinoline_insolubles_pct": "REAL", "density_g_cm3": "REAL", "moisture_pct": "REAL", "sulfur_pct": "REAL", "metanthracene_pct": "REAL", "pass_tu": "INTEGER", "tu_number": "TEXT", "lab_name": "TEXT", "non_conformance_note": "TEXT", "material_category": "TEXT"}, "pk": ["purchase_id"], "row_count": 43, "description": "Результаты лабораторного анализа качества каждой поставки"}, {"id": "suppliers", "label": "suppliers", "category": "MVP (Закупки)", "columns": ["supplier_id", "name", "country", "city", "production_capacity_tons_year", "reliability_score", "payment_terms_days", "quality_rating", "certifications", "contact_person", "contact_email", "contract_types", "material_category", "is_active", "notes", "category"], "column_types": {"supplier_id": "TEXT", "name": "TEXT", "country": "TEXT", "city": "TEXT", "production_capacity_tons_year": "INTEGER", "reliability_score": "REAL", "payment_terms_days": "INTEGER", "quality_rating": "REAL", "certifications": "TEXT", "contact_person": "TEXT", "contact_email": "TEXT", "contract_types": "TEXT", "material_category": "TEXT", "is_active": "INTEGER", "notes": "TEXT", "category": "TEXT"}, "pk": ["supplier_id"], "row_count": 12, "description": "Справочник поставщиков сырья (единственный для всех типов)"}, {"id": "market_prices", "label": "market_prices", "category": "MVP (Закупки)", "columns": ["date", "region", "grade", "price_usd_per_mt", "price_rub_per_ton", "source", "basis", "notes"], "column_types": {"date": "TEXT", "region": "TEXT", "grade": "TEXT", "price_usd_per_mt": "REAL", "price_rub_per_ton": "REAL", "source": "TEXT", "basis": "TEXT", "notes": "TEXT"}, "pk": [], "row_count": 72, "description": "Рыночные котировки пека для сравнения с нашими закупками"}, {"id": "production_plan", "label": "production_plan", "category": "MVP (Закупки)", "columns": ["month", "plant", "aluminum_output_tons", "anode_consumption_factor", "pitch_content_in_anode_pct", "pitch_demand_tons", "actual_pitch_consumed_tons", "efficiency_pct", "notes"], "column_types": {"month": "TEXT", "plant": "TEXT", "aluminum_output_tons": "REAL", "anode_consumption_factor": "REAL", "pitch_content_in_anode_pct": "INTEGER", "pitch_demand_tons": "REAL", "actual_pitch_consumed_tons": "REAL", "efficiency_pct": "REAL", "notes": "TEXT"}, "pk": [], "row_count": 54, "description": "План производства алюминия и потребности в пеке"}, {"id": "contracts", "label": "contracts", "category": "MVP (Закупки)", "columns": ["contract_id", "supplier_id", "date_signed", "date_start", "date_end", "volume_tons", "price_per_ton", "currency", "payment_terms_days", "delivery_schedule", "quality_requirements", "penalty_clause", "status", "notes", "material_category", "pricing_basis"], "column_types": {"contract_id": "TEXT", "supplier_id": "TEXT", "date_signed": "TEXT", "date_start": "TEXT", "date_end": "TEXT", "volume_tons": "INTEGER", "price_per_ton": "INTEGER", "currency": "TEXT", "payment_terms_days": "INTEGER", "delivery_schedule": "TEXT", "quality_requirements": "TEXT", "penalty_clause": "TEXT", "status": "TEXT", "notes": "TEXT", "material_category": "TEXT", "pricing_basis": "TEXT"}, "pk": ["contract_id"], "row_count": 5, "description": "Рамочные и разовые контракты с поставщиками"}, {"id": "inventory", "label": "inventory", "category": "Post-MVP (Операции)", "columns": ["date", "plant", "warehouse", "material_type", "material_grade", "volume_tons", "min_safety_stock_tons", "max_capacity_tons", "days_of_stock", "notes", "material_category", "shelf_life_days", "expiration_date"], "column_types": {"date": "TEXT", "plant": "TEXT", "warehouse": "TEXT", "material_type": "TEXT", "material_grade": "TEXT", "volume_tons": "REAL", "min_safety_stock_tons": "REAL", "max_capacity_tons": "REAL", "days_of_stock": "REAL", "notes": "TEXT", "material_category": "TEXT", "shelf_life_days": "INTEGER", "expiration_date": "TEXT"}, "pk": [], "row_count": 234, "description": "Остатки сырья на складах по площадкам"}, {"id": "logistics", "label": "logistics", "category": "Post-MVP (Операции)", "columns": ["purchase_id", "ship_date", "current_status", "eta_date", "actual_arrival_date", "transporter", "transport_number", "deviation_days", "deviation_reason", "notes"], "column_types": {"purchase_id": "TEXT", "ship_date": "TEXT", "current_status": "TEXT", "eta_date": "TEXT", "actual_arrival_date": "TEXT", "transporter": "TEXT", "transport_number": "TEXT", "deviation_days": "INTEGER", "deviation_reason": "TEXT", "notes": "TEXT"}, "pk": ["purchase_id"], "row_count": 60, "description": "Трекинг доставки каждой партии"}, {"id": "budget_plan", "label": "budget_plan", "category": "Post-MVP (Операции)", "columns": ["year", "quarter", "category", "plant", "planned_volume_tons", "planned_amount_rub", "currency", "notes"], "column_types": {"year": "INTEGER", "quarter": "TEXT", "category": "TEXT", "plant": "TEXT", "planned_volume_tons": "REAL", "planned_amount_rub": "INTEGER", "currency": "TEXT", "notes": "TEXT"}, "pk": [], "row_count": 22, "description": "Годовой бюджет закупок по категориям и площадкам"}, {"id": "contract_pricing_formulas", "label": "contract_pricing_formulas", "category": "Post-MVP (Операции)", "columns": ["formula_id", "contract_id", "supplier_id", "formula_type", "base_price_component", "base_price_value", "currency", "indexation_method", "indexation_index", "indexation_frequency", "premium_or_discount", "premium_pct", "volume_discount_threshold_tons", "volume_discount_pct", "penalty_per_day_pct", "logistics_included", "logistics_cost_per_ton", "currency_hedge", "valid_from", "valid_to", "is_active", "notes"], "column_types": {"formula_id": "TEXT", "contract_id": "TEXT", "supplier_id": "TEXT", "formula_type": "TEXT", "base_price_component": "TEXT", "base_price_value": "INTEGER", "currency": "TEXT", "indexation_method": "TEXT", "indexation_index": "TEXT", "indexation_frequency": "TEXT", "premium_or_discount": "REAL", "premium_pct": "REAL", "volume_discount_threshold_tons": "INTEGER", "volume_discount_pct": "REAL", "penalty_per_day_pct": "REAL", "logistics_included": "TEXT", "logistics_cost_per_ton": "INTEGER", "currency_hedge": "TEXT", "valid_from": "TEXT", "valid_to": "TEXT", "is_active": "INTEGER", "notes": "TEXT"}, "pk": ["formula_id"], "row_count": 6, "description": "Формулы ценообразования в контрактах (базовая цена + индексация + премии)"}, {"id": "petroleum_coke", "label": "petroleum_coke", "category": "Post-MVP (Операции)", "columns": ["coke_id", "date", "supplier_id", "supplier_name", "coke_type", "volume_tons", "price_per_ton", "currency", "sulfur_pct", "ash_content_pct", "volatile_matter_pct", "real_density", "cte_coefficient", "status"], "column_types": {"coke_id": "TEXT", "date": "TEXT", "supplier_id": "TEXT", "supplier_name": "TEXT", "coke_type": "TEXT", "volume_tons": "REAL", "price_per_ton": "REAL", "currency": "TEXT", "sulfur_pct": "REAL", "ash_content_pct": "REAL", "volatile_matter_pct": "REAL", "real_density": "REAL", "cte_coefficient": "REAL", "status": "TEXT"}, "pk": ["coke_id"], "row_count": 40, "description": "Закупки нефтяного кокса (вторичное сырьё для анодов)"}, {"id": "lme_prices", "label": "lme_prices", "category": "Внешние данные", "columns": ["date", "metal", "contract_month", "price_usd_per_ton", "currency", "exchange", "price_type", "volume_tons", "open_interest", "source", "notes"], "column_types": {"date": "TEXT", "metal": "TEXT", "contract_month": "TEXT", "price_usd_per_ton": "REAL", "currency": "TEXT", "exchange": "TEXT", "price_type": "TEXT", "volume_tons": "REAL", "open_interest": "REAL", "source": "TEXT", "notes": "TEXT"}, "pk": [], "row_count": 54, "description": "Котировки LME — биржевые цены алюминия"}, {"id": "production_log", "label": "production_log", "category": "Производство", "columns": ["incident_id", "date", "plant", "line", "shift", "incident_type", "severity", "description", "root_cause", "ash_content_pct", "pitch_grade", "supplier_name", "downtime_hours", "defect_tons", "corrective_action", "status", "resolved_date", "notes"], "column_types": {"incident_id": "TEXT", "date": "TEXT", "plant": "TEXT", "line": "TEXT", "shift": "TEXT", "incident_type": "TEXT", "severity": "TEXT", "description": "TEXT", "root_cause": "TEXT", "ash_content_pct": "REAL", "pitch_grade": "TEXT", "supplier_name": "TEXT", "downtime_hours": "REAL", "defect_tons": "REAL", "corrective_action": "TEXT", "status": "TEXT", "resolved_date": "TEXT", "notes": "TEXT"}, "pk": ["incident_id"], "row_count": 23, "description": "Журнал инцидентов производства (брак, простои, рекламации)"}, {"id": "global_trade_flows", "label": "global_trade_flows", "category": "Внешние данные", "columns": ["source_country", "dest_country", "material", "volume_tons", "year"], "column_types": {"source_country": "TEXT", "dest_country": "TEXT", "material": "TEXT", "volume_tons": "REAL", "year": "INTEGER"}, "pk": [], "row_count": 17, "description": "Мировые торговые потоки сырья"}, {"id": "exchange_rates", "label": "exchange_rates", "category": "Внешние данные", "columns": ["date", "currency_pair", "rate", "source", "notes"], "column_types": {"date": "TEXT", "currency_pair": "TEXT", "rate": "REAL", "source": "TEXT", "notes": "TEXT"}, "pk": [], "row_count": 49, "description": "Курсы валют (RUB/USD, RUB/CNY)"}, {"id": "baaninfo_prices", "label": "baaninfo_prices", "category": "Внешние данные", "columns": ["date", "product", "grade", "region", "price_usd_per_ton", "price_rub_per_ton", "currency", "basis", "source", "notes"], "column_types": {"date": "TEXT", "product": "TEXT", "grade": "TEXT", "region": "TEXT", "price_usd_per_ton": "REAL", "price_rub_per_ton": "REAL", "currency": "TEXT", "basis": "TEXT", "source": "TEXT", "notes": "TEXT"}, "pk": [], "row_count": 30, "description": "Котировки BaanInfo — аналитика рынка пека"}, {"id": "argus_prices", "label": "argus_prices", "category": "Внешние данные", "columns": ["date", "product", "grade", "region", "price_usd_per_ton", "price_rub_per_ton", "currency", "basis", "assessment", "source", "notes"], "column_types": {"date": "TEXT", "product": "TEXT", "grade": "TEXT", "region": "TEXT", "price_usd_per_ton": "REAL", "price_rub_per_ton": "REAL", "currency": "TEXT", "basis": "TEXT", "assessment": "TEXT", "source": "TEXT", "notes": "TEXT"}, "pk": [], "row_count": 26, "description": "Котировки Argus — международные цены на углеводородное сырьё"}, {"id": "bauxite", "label": "bauxite", "category": "Производство", "columns": ["id", "supplier_id", "deposit", "Al2O3_pct", "SiO2_pct", "Fe2O3_pct", "TiO2_pct", "price_per_ton", "moisture_pct", "delivery_date"], "column_types": {"id": "INTEGER", "supplier_id": "INTEGER", "deposit": "TEXT", "Al2O3_pct": "REAL", "SiO2_pct": "REAL", "Fe2O3_pct": "REAL", "TiO2_pct": "REAL", "price_per_ton": "REAL", "moisture_pct": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Бокситы — исходная руда для производства глинозёма"}, {"id": "alumina", "label": "alumina", "category": "Производство", "columns": ["id", "supplier_id", "grade", "price_per_ton", "Al2O3_pct", "Na2O_pct", "Fe2O3_pct", "SiO2_pct", "LOI_pct", "delivery_date"], "column_types": {"id": "INTEGER", "supplier_id": "INTEGER", "grade": "TEXT", "price_per_ton": "REAL", "Al2O3_pct": "REAL", "Na2O_pct": "REAL", "Fe2O3_pct": "REAL", "SiO2_pct": "REAL", "LOI_pct": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Глинозём (Al₂O₃) — промежуточный продукт перед электролизом"}, {"id": "anodes", "label": "anodes", "category": "Производство", "columns": ["id", "anode_type", "recipe_id", "coke_consumption_tons", "pitch_consumption_tons", "baking_cost", "quality_grade", "production_date"], "column_types": {"id": "INTEGER", "anode_type": "TEXT", "recipe_id": "TEXT", "coke_consumption_tons": "REAL", "pitch_consumption_tons": "REAL", "baking_cost": "REAL", "quality_grade": "TEXT", "production_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Сangganоды — расходный материал для электролизных ванн"}, {"id": "oil_products", "label": "oil_products", "category": "Энергетика", "columns": ["id", "product_type", "supplier_id", "price_per_ton", "density", "sulfur_pct", "flash_point", "delivery_date"], "column_types": {"id": "INTEGER", "product_type": "TEXT", "supplier_id": "INTEGER", "price_per_ton": "REAL", "density": "REAL", "sulfur_pct": "REAL", "flash_point": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Нефтепродукты (мазут, солярка) — энергетическое сырьё"}, {"id": "coal", "label": "coal", "category": "Энергетика", "columns": ["id", "coal_type", "supplier_id", "price_per_ton", "calorific_value_kcal", "ash_pct", "moisture_pct", "sulfur_pct", "delivery_date"], "column_types": {"id": "INTEGER", "coal_type": "TEXT", "supplier_id": "INTEGER", "price_per_ton": "REAL", "calorific_value_kcal": "REAL", "ash_pct": "REAL", "moisture_pct": "REAL", "sulfur_pct": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Уголь коксующийся и уголь для энергетики"}, {"id": "gas_contracts", "label": "gas_contracts", "category": "Энергетика", "columns": ["id", "supplier_id", "tariff_per_m3", "volume_m3", "heating_value", "period", "pressure_mpa"], "column_types": {"id": "INTEGER", "supplier_id": "INTEGER", "tariff_per_m3": "REAL", "volume_m3": "REAL", "heating_value": "REAL", "period": "TEXT", "pressure_mpa": "REAL"}, "pk": ["id"], "row_count": 5, "description": "Контракты на газ — энергоснабжение производств"}, {"id": "energy_contracts", "label": "energy_contracts", "category": "Энергетика", "columns": ["id", "supplier_id", "tariff_per_mwh", "peak_offpeak_ratio", "capacity_mw", "voltage_class", "period"], "column_types": {"id": "INTEGER", "supplier_id": "INTEGER", "tariff_per_mwh": "REAL", "peak_offpeak_ratio": "REAL", "capacity_mw": "REAL", "voltage_class": "TEXT", "period": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Контракты на электроэнергию — тарифы и объёмы"}, {"id": "energy_consumption", "label": "energy_consumption", "category": "Энергетика", "columns": ["id", "plant_id", "month", "electricity_mwh", "gas_m3", "fuel_tons", "production_volume", "intensity_kwh_per_ton"], "column_types": {"id": "INTEGER", "plant_id": "INTEGER", "month": "TEXT", "electricity_mwh": "REAL", "gas_m3": "REAL", "fuel_tons": "REAL", "production_volume": "REAL", "intensity_kwh_per_ton": "REAL"}, "pk": ["id"], "row_count": 5, "description": "Потребление энергоресурсов по площадкам"}, {"id": "caustic_soda", "label": "caustic_soda", "category": "Химреагенты", "columns": ["id", "supplier_id", "price_per_ton", "NaOH_concentration_pct", "purity_pct", "delivery_date"], "column_types": {"id": "INTEGER", "supplier_id": "INTEGER", "price_per_ton": "REAL", "NaOH_concentration_pct": "REAL", "purity_pct": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Едкий натр (NaOH) — реагент для переработки бокситов"}, {"id": "cryolite_fluorides", "label": "cryolite_fluorides", "category": "Химреагенты", "columns": ["id", "material_type", "supplier_id", "price_per_ton", "purity_pct", "moisture_pct", "delivery_date"], "column_types": {"id": "INTEGER", "material_type": "TEXT", "supplier_id": "INTEGER", "price_per_ton": "REAL", "purity_pct": "REAL", "moisture_pct": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Криолит и фториды — электролитная ванна"}, {"id": "ligature", "label": "ligature", "category": "Химреагенты", "columns": ["id", "alloy_element", "supplier_id", "price_per_ton", "purity_pct", "grade", "delivery_date"], "column_types": {"id": "INTEGER", "alloy_element": "TEXT", "supplier_id": "INTEGER", "price_per_ton": "REAL", "purity_pct": "REAL", "grade": "TEXT", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Лигатура (сплавы алюминия) — добавки в расплав"}, {"id": "flux_additives", "label": "flux_additives", "category": "Химреагенты", "columns": ["id", "material_type", "supplier_id", "price_per_ton", "purity_pct", "delivery_date"], "column_types": {"id": "INTEGER", "material_type": "TEXT", "supplier_id": "INTEGER", "price_per_ton": "REAL", "purity_pct": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Флюсы и присадки — рафинирующие добавки"}, {"id": "refractory", "label": "refractory", "category": "Химреагенты", "columns": ["id", "material_type", "supplier_id", "price_per_ton", "lifespan_hours", "temperature_rating", "delivery_date"], "column_types": {"id": "INTEGER", "material_type": "TEXT", "supplier_id": "INTEGER", "price_per_ton": "REAL", "lifespan_hours": "REAL", "temperature_rating": "REAL", "delivery_date": "TEXT"}, "pk": ["id"], "row_count": 5, "description": "Огнеупорные материалы — футеровка электролизных ванн"}, {"id": "opponents", "label": "opponents", "category": "Переговоры (Digital Twin)", "columns": ["id", "supplier_id", "name", "role", "company", "contact_info", "notes", "created_at"], "column_types": {"id": "INTEGER", "supplier_id": "INTEGER", "name": "TEXT", "role": "TEXT", "company": "TEXT", "contact_info": "TEXT", "notes": "TEXT", "created_at": "TEXT"}, "pk": ["id"], "row_count": 3, "description": "Каталог оппонентов для переговоров (Digital Twin)"}, {"id": "negotiations", "label": "negotiations", "category": "Переговоры (Digital Twin)", "columns": ["id", "opponent_id", "date", "topic", "our_goals", "outcome", "notes", "audio_file_path"], "column_types": {"id": "INTEGER", "opponent_id": "INTEGER", "date": "TEXT", "topic": "TEXT", "our_goals": "TEXT", "outcome": "TEXT", "notes": "TEXT", "audio_file_path": "TEXT"}, "pk": ["id"], "row_count": 3, "description": "Журнал переговоров с поставщиками"}, {"id": "audio_recordings", "label": "audio_recordings", "category": "Переговоры (Digital Twin)", "columns": ["id", "negotiation_id", "file_path", "duration_sec", "format", "transcription_status"], "column_types": {"id": "INTEGER", "negotiation_id": "INTEGER", "file_path": "TEXT", "duration_sec": "INTEGER", "format": "TEXT", "transcription_status": "TEXT"}, "pk": ["id"], "row_count": 3, "description": "Аудиозаписи переговоров для NLP-анализа"}, {"id": "transcripts", "label": "transcripts", "category": "Переговоры (Digital Twin)", "columns": ["id", "recording_id", "text", "language", "word_count", "created_at"], "column_types": {"id": "INTEGER", "recording_id": "INTEGER", "text": "TEXT", "language": "TEXT", "word_count": "INTEGER", "created_at": "TEXT"}, "pk": ["id"], "row_count": 2, "description": "Транскрипции аудиозаписей"}, {"id": "transcript_segments", "label": "transcript_segments", "category": "Переговоры (Digital Twin)", "columns": ["id", "transcript_id", "speaker", "text", "start_time", "end_time", "sentiment"], "column_types": {"id": "INTEGER", "transcript_id": "INTEGER", "speaker": "TEXT", "text": "TEXT", "start_time": "REAL", "end_time": "REAL", "sentiment": "TEXT"}, "pk": ["id"], "row_count": 0, "description": "Сегменты транскрипции (по спикерам и временным меткам)"}, {"id": "opponent_profiles", "label": "opponent_profiles", "category": "Переговоры (Digital Twin)", "columns": ["id", "opponent_id", "negotiation_style", "pressure_tactics", "weaknesses", "strengths", "communication_patterns", "risk_tolerance", "created_at", "updated_at"], "column_types": {"id": "INTEGER", "opponent_id": "INTEGER", "negotiation_style": "TEXT", "pressure_tactics": "TEXT", "weaknesses": "TEXT", "strengths": "TEXT", "communication_patterns": "TEXT", "risk_tolerance": "TEXT", "created_at": "TEXT", "updated_at": "TEXT"}, "pk": ["id"], "row_count": 0, "description": "NLP-профили оппонентов (стиль, тактики, слабости)"}, {"id": "negotiation_strategies", "label": "negotiation_strategies", "category": "Переговоры (Digital Twin)", "columns": ["id", "opponent_id", "scenario", "recommended_approach", "dos_and_donts", "opening_lines", "concessions_strategy"], "column_types": {"id": "INTEGER", "opponent_id": "INTEGER", "scenario": "TEXT", "recommended_approach": "TEXT", "dos_and_donts": "TEXT", "opening_lines": "TEXT", "concessions_strategy": "TEXT"}, "pk": ["id"], "row_count": 0, "description": "Рекомендуемые стратегии переговоров"}, {"id": "users", "label": "users", "category": "Прочее", "columns": ["id", "username", "password_hash", "role", "display_name", "created_at"], "column_types": {"id": "INTEGER", "username": "TEXT", "password_hash": "TEXT", "role": "TEXT", "display_name": "TEXT", "created_at": "TEXT"}, "pk": ["id"], "row_count": 3, "description": ""}, {"id": "simulation_sessions", "label": "simulation_sessions", "category": "Переговоры (Digital Twin)", "columns": ["id", "user_id", "opponent_id", "scenario", "messages", "score", "feedback", "created_at"], "column_types": {"id": "INTEGER", "user_id": "INTEGER", "opponent_id": "INTEGER", "scenario": "TEXT", "messages": "TEXT", "score": "REAL", "feedback": "TEXT", "created_at": "TEXT"}, "pk": ["id"], "row_count": 0, "description": "Сессии тренировки с AI-оппонентом"}, {"id": "achievements", "label": "achievements", "category": "Прочее", "columns": ["id", "user_id", "achievement_type", "achievement_name", "description", "points", "unlocked_at"], "column_types": {"id": "INTEGER", "user_id": "INTEGER", "achievement_type": "TEXT", "achievement_name": "TEXT", "description": "TEXT", "points": "INTEGER", "unlocked_at": "TEXT"}, "pk": ["id"], "row_count": 0, "description": ""}, {"id": "user_levels", "label": "user_levels", "category": "Прочее", "columns": ["user_id", "level", "experience", "total_sessions", "total_score", "updated_at"], "column_types": {"user_id": "INTEGER", "level": "INTEGER", "experience": "INTEGER", "total_sessions": "INTEGER", "total_score": "REAL", "updated_at": "TEXT"}, "pk": ["user_id"], "row_count": 0, "description": ""}];
+    const links = [{"source": "bauxite", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "alumina", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "oil_products", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "coal", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "gas_contracts", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "energy_contracts", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "caustic_soda", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "cryolite_fluorides", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "ligature", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "flux_additives", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "refractory", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "opponents", "target": "suppliers", "sourceField": "supplier_id", "targetField": "id", "type": "FK"}, {"source": "negotiations", "target": "opponents", "sourceField": "opponent_id", "targetField": "id", "type": "FK"}, {"source": "audio_recordings", "target": "negotiations", "sourceField": "negotiation_id", "targetField": "id", "type": "FK"}, {"source": "transcripts", "target": "audio_recordings", "sourceField": "recording_id", "targetField": "id", "type": "FK"}, {"source": "transcript_segments", "target": "transcripts", "sourceField": "transcript_id", "targetField": "id", "type": "FK"}, {"source": "opponent_profiles", "target": "opponents", "sourceField": "opponent_id", "targetField": "id", "type": "FK"}, {"source": "negotiation_strategies", "target": "opponents", "sourceField": "opponent_id", "targetField": "id", "type": "FK"}, {"source": "simulation_sessions", "target": "users", "sourceField": "user_id", "targetField": "id", "type": "FK"}, {"source": "simulation_sessions", "target": "opponents", "sourceField": "opponent_id", "targetField": "id", "type": "FK"}, {"source": "achievements", "target": "users", "sourceField": "user_id", "targetField": "id", "type": "FK"}, {"source": "user_levels", "target": "users", "sourceField": "user_id", "targetField": "id", "type": "FK"}, {"source": "purchases", "target": "quality", "sourceField": "purchase_id", "targetField": "purchase_id", "type": "1:1"}, {"source": "purchases", "target": "logistics", "sourceField": "purchase_id", "targetField": "purchase_id", "type": "1:1"}, {"source": "purchases", "target": "production_plan", "sourceField": "plant", "targetField": "plant", "type": "N:1"}, {"source": "market_prices", "target": "lme_prices", "sourceField": "date", "targetField": "date", "type": "M:N (логическая)"}, {"source": "quality", "target": "production_log", "sourceField": "date", "targetField": "date", "type": "M:N (логическая)"}];
+
+    const catColors = {
+        "MVP (Закупки)": "#22c55e",
+        "Post-MVP (Операции)": "#3b82f6",
+        "Внешние данные": "#a855f7",
+        "Производство": "#f59e0b",
+        "Энергетика": "#ef4444",
+        "Химреагенты": "#06b6d4",
+        "Переговоры (Digital Twin)": "#ec4899",
+        "Прочее": "#64748b",
+    };
+
+    const categories = [...new Set(nodes.map(n => n.category))];
+    const controlsEl = document.getElementById("controls");
+    categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn";
+        btn.dataset.cat = cat;
+        btn.textContent = cat;
+        controlsEl.insertBefore(btn, document.getElementById("search"));
+    });
+
+    const totalRows = nodes.reduce((s, n) => s + n.row_count, 0);
+    document.getElementById("stats").innerHTML =
+        `<span>${nodes.length}</span> таблиц · <span>${totalRows}</span> записей · <span>${links.length}</span> связей`;
+
+    const width = window.innerWidth;
+    const height = window.innerHeight - 96;
+    const nodeW = 200;
+    const nodePadY = 20;
+
+    const svg = d3.select("#graph").attr("width", width).attr("height", height);
+    const defs = svg.append("defs");
+
+    // Arrow marker — bigger and brighter
+    defs.append("marker")
+        .attr("id", "arrow")
+        .attr("viewBox", "0 0 12 8")
+        .attr("refX", 12).attr("refY", 4)
+        .attr("markerWidth", 14).attr("markerHeight", 10)
+        .attr("orient", "auto")
+        .append("path").attr("d", "M0,0 L12,4 L0,8 Z").attr("fill", "#38bdf8");
+
+    const g = svg.append("g");
+
+    // Zoom
+    svg.call(d3.zoom().scaleExtent([0.15, 4]).on("zoom", e => g.attr("transform", e.transform)));
+
+    // Simulation
+    const simulation = d3.forceSimulation(nodes)
+        .force("link", d3.forceLink(links).id(d => d.id).distance(200).strength(0.5))
+        .force("charge", d3.forceManyBody().strength(-800))
+        .force("center", d3.forceCenter(width / 2, height / 2))
+        .force("collision", d3.forceCollide().radius(d => {
+            const cols = Math.min(d.columns.length, 8);
+            return Math.max(nodeW, 30 + cols * 16 + 40) / 2 + 30;
+        }))
+        .force("x", d3.forceX(width / 2).strength(0.04))
+        .force("y", d3.forceY(height / 2).strength(0.04));
+
+    // Links (render first, behind nodes)
+    const linkG = g.append("g");
+    const link = linkG.selectAll("line")
+        .data(links).join("line")
+        .attr("class", "link")
+        .attr("fill", "none")
+        .attr("stroke", "#38bdf8")
+        .attr("stroke-width", "4")
+        .attr("opacity", "1")
+        .attr("marker-end", "url(#arrow)");
+
+    // Nodes
+    const nodeG = g.append("g");
+    const node = nodeG.selectAll("g")
+        .data(nodes).join("g")
+        .call(d3.drag()
+            .on("start", (e, d) => { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+            .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+            .on("end", (e, d) => { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }));
+
+    node.each(function(d) {
+        const el = d3.select(this);
+        const colH = 15;
+        const headerH = 26;
+        const visibleCols = d.columns.slice(0, 8);
+        const totalH = headerH + visibleCols.length * colH + (d.columns.length > 8 ? colH : 0) + 10;
+
+        d._w = nodeW;
+        d._h = totalH;
+        d._cx = nodeW / 2;
+        d._cy = totalH / 2;
+
+        // Shadow
+        el.append("rect")
+            .attr("width", nodeW + 4).attr("height", totalH + 4)
+            .attr("x", -2).attr("y", -2)
+            .attr("rx", 10).attr("ry", 10)
+            .attr("fill", "rgba(0,0,0,0.3)");
+
+        // Body
+        el.append("rect")
+            .attr("class", "node-body")
+            .attr("width", nodeW).attr("height", totalH)
+            .attr("rx", 8).attr("ry", 8)
+            .attr("fill", "#1e293b")
+            .attr("stroke", catColors[d.category] || "#475569")
+            .attr("stroke-width", 1.5);
+
+        // Header bg
+        el.append("rect")
+            .attr("class", "node-header")
+            .attr("width", nodeW).attr("height", headerH)
+            .attr("rx", 8).attr("ry", 8)
+            .attr("fill", catColors[d.category] || "#475569");
+
+        // Header fill (cover bottom corners)
+        el.append("rect")
+            .attr("y", headerH - 8).attr("width", nodeW).attr("height", 8)
+            .attr("fill", catColors[d.category] || "#475569");
+
+        // Table name
+        el.append("text")
+            .attr("x", 8).attr("y", 17)
+            .attr("font-size", "12px").attr("font-weight", "700").attr("fill", "#0f172a")
+            .text(d.label);
+
+        // Row count
+        el.append("text")
+            .attr("x", nodeW - 6).attr("y", 17)
+            .attr("text-anchor", "end")
+            .attr("font-size", "9px").attr("fill", "rgba(0,0,0,0.5)")
+            .text(d.row_count + " rows");
+
+        // Columns
+        visibleCols.forEach((col, i) => {
+            const isPK = d.pk.includes(col);
+            const isFK = links.some(l =>
+                (l.source.id === d.id && l.sourceField === col) ||
+                (l.target.id === d.id && l.targetField === col));
+            const color = isPK ? "#fbbf24" : isFK ? "#38bdf8" : "#94a3b8";
+            const prefix = isPK ? "PK " : isFK ? "FK " : "   ";
+
+            el.append("text")
+                .attr("x", 8)
+                .attr("y", headerH + 10 + i * colH)
+                .attr("font-size", "11px").attr("fill", color)
+                .text(prefix + col);
+        });
+
+        if (d.columns.length > 8) {
+            el.append("text")
+                .attr("x", 8)
+                .attr("y", headerH + 10 + visibleCols.length * colH)
+                .attr("font-size", "10px").attr("fill", "#64748b")
+                .text(`+${d.columns.length - 8} more`);
+        }
+    });
+
+    // Click
+    node.on("click", (event, d) => {
+        event.stopPropagation();
+        node.selectAll(".node-body").attr("stroke-width", 1.5);
+        d3.select(event.currentTarget).select(".node-body").attr("stroke-width", 3).attr("stroke", "#f59e0b");
+
+        link.classed("highlight", l => l.source.id === d.id || l.target.id === d.id);
+
+        const tooltip = document.getElementById("tooltip");
+        const fkLinks = links.filter(l => l.source.id === d.id || l.target.id === d.id);
+        let colHtml = d.columns.map(col => {
+            const isPK = d.pk.includes(col);
+            const isFK = fkLinks.some(l => l.sourceField === col || l.targetField === col);
+            const cls = isPK ? "pk" : isFK ? "fk" : "";
+            const icon = isPK ? "PK " : isFK ? "FK " : "";
+            const type = d.column_types[col] || "TEXT";
+            return `<div class="col-item ${cls}"><span class="name">${icon}${col}</span><span class="type">${type}</span></div>`;
+        }).join("");
+
+        tooltip.innerHTML = `
+            <h3>${d.label}</h3>
+            <p>${d.description || "Нет описания"}</p>
+            <div style="margin-top:8px;font-size:11px;color:#64748b;">${d.row_count} записей · ${d.columns.length} полей · ${d.category}</div>
+            <div class="col-list">${colHtml}</div>
+        `;
+        tooltip.style.display = "block";
+        tooltip.style.left = Math.min(event.pageX + 16, window.innerWidth - 420) + "px";
+        tooltip.style.top = Math.min(event.pageY + 16, window.innerHeight - 300) + "px";
+    });
+
+    svg.on("click", () => {
+        node.selectAll(".node-body").attr("stroke-width", 1.5).attr("stroke", d => catColors[d.category] || "#475569");
+        link.classed("highlight", false);
+        document.getElementById("tooltip").style.display = "none";
+    });
+
+    // Tick — links connect to node edges, not centers
+    simulation.on("tick", () => {
+        link.each(function(d) {
+            const sx = d.source.x, sy = d.source.y;
+            const tx = d.target.x, ty = d.target.y;
+            const sw = d.source._w || nodeW, sh = d.source._h || 80;
+            const tw = d.target._w || nodeW, th = d.target._h || 80;
+
+            const dx = tx - sx, dy = ty - sy;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const nx = dx / dist, ny = dy / dist;
+
+            const BIG = 1e6;
+
+            // Source edge
+            const ha_s = sw / 2, va_s = sh / 2;
+            const ts_s = Math.min(
+                Math.abs(nx) > 1e-6 ? ha_s / Math.abs(nx) : BIG,
+                Math.abs(ny) > 1e-6 ? va_s / Math.abs(ny) : BIG
+            );
+            const x1 = sx + nx * ts_s;
+            const y1 = sy + ny * ts_s;
+
+            // Target edge
+            const ha_t = tw / 2, va_t = th / 2;
+            const ts_t = Math.min(
+                Math.abs(nx) > 1e-6 ? ha_t / Math.abs(nx) : BIG,
+                Math.abs(ny) > 1e-6 ? va_t / Math.abs(ny) : BIG
+            );
+            const x2 = tx - nx * ts_t;
+            const y2 = ty - ny * ts_t;
+
+            d3.select(this)
+                .attr("x1", x1).attr("y1", y1)
+                .attr("x2", x2).attr("y2", y2);
+        });
+
+        // Nodes: translate to center them on (x, y)
+        node.attr("transform", d => `translate(${d.x - d._w / 2},${d.y - d._h / 2})`);
+    });
+
+    // Filters
+    document.addEventListener("click", (e) => {
+        if (!e.target.classList.contains("filter-btn")) return;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        const cat = e.target.dataset.cat;
+        node.style("display", d => cat === "all" || d.category === cat ? null : "none");
+        link.style("display", l =>
+            cat === "all" || l.source.category === cat || l.target.category === cat ? null : "none");
+    });
+
+    // Search
+    document.getElementById("search").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase();
+        node.style("display", d =>
+            d.id.includes(q) || d.description.toLowerCase().includes(q) ? null : "none");
+    });
+    </script>
+</body>
+</html>

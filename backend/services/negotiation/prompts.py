@@ -82,12 +82,30 @@ use your tactics, concede only when convincingly pressed on
 your weaknesses. Be brief, direct, in Russian."""
 
 
-def session_evaluation(conversation: str) -> str:
+def coach_hint(profile: dict, conversation: str, examples_context: str = "") -> str:
+    """Generate a single tactical hint during training."""
+    return f"""Ты — тренер по переговорам. Дай ОДНУ краткую подсказку (1-2 предложения) закупщику.
+
+Профиль оппонента: стиль={profile.get('negotiation_style')}, тактики={profile.get('pressure_tactics')}, слабости={profile.get('weaknesses')}
+
+{examples_context}
+
+Последние реплики:
+{conversation}
+
+Подсказка должна быть конкретной: что делать сейчас, чего избегать, какую тактику применить.
+Если есть релевантные примеры успешного поведения — используй их.
+Верни ТОЛЬКО текст подсказки, без JSON и форматирования."""
+
+
+def session_evaluation(conversation: str, examples_context: str = "") -> str:
     """Evaluate a training session → scores JSON."""
     return f"""Evaluate this negotiation training session.
 
 Dialogue:
 {conversation[:6000]}
+
+{examples_context}
 
 Rate 1-10:
 - tactic_score: tactic usage
@@ -98,17 +116,21 @@ Rate 1-10:
 - improvements: what to improve
 - recommendations: recommendations before real meeting
 
+If reference examples are provided, compare the user's behavior against them.
 Return ONLY valid JSON."""
 
 
-def coach_hint(profile: dict, conversation: str) -> str:
-    """Generate a single tactical hint during training."""
-    return f"""Ты — тренер по переговорам. Дай ОДНУ краткую подсказку (1-2 предложения) закупщику.
+def notes_summary(opponent_name: str, notes_text: str) -> str:
+    """AI summary of accumulated notes about an opponent."""
+    return f"""Ты — аналитик по переговорам. Сделай краткую аналитическую сводку по заметкам об оппоненте {opponent_name}.
 
-Профиль оппонента: стиль={profile.get('negotiation_style')}, тактики={profile.get('pressure_tactics')}, слабости={profile.get('weaknesses')}
+Заметки:
+{notes_text[:6000]}
 
-Последние реплики:
-{conversation}
+Выдели:
+1. Ключевые инсайты (что мы знаем об этом человеке)
+2. Тренды (что меняется со временем)
+3. Триггеры (что вызывает реакцию)
+4. Рекомендации (что делать на следующей встрече)
 
-Подсказка должна быть конкретной: что делать сейчас, чего избегать, какую тактику применить.
-Верни ТОЛЬКО текст подсказки, без JSON и форматирования."""
+Формат: структурированный текст с заголовками."""
